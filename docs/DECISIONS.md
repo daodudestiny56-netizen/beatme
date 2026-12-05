@@ -73,3 +73,45 @@ Every technical decision we make, with the reason. Newest at the bottom. If a de
 **Decision:** added `POST /auth/challenge` (sign-in nonce), `POST /auth/logout`, `GET /me`, `POST /me/age` (18+ confirmation), `GET /me/bounties`, `GET /bounties/:id` and `POST /bounties/:id/cancel`; WebSocket `respond_draw`, `draw_offered`, `draw_declined`, `move_rejected`, `opponent_connection` and `error`.
 
 **Why:** each one is needed by a screen or a flow in the PRD (sign-in, the 18+ checkbox, draw offers, disconnect countdowns, the accept page opened from a link). The PRD listed the minimum.
+
+## D13. Local Fiber nodes run the native binary, one process per node (5 Dec 2026)
+
+**Decision:** in development, `infra/fiber` downloads the official fnn v0.10.1 release for the current OS (checked against its published SHA-256) and runs a hub plus two wallet nodes as plain processes. Docker is for the server deploy (Session 28).
+
+**Why:** the official release ships a Windows build, Docker Desktop was not running, and plain processes make logs and restarts simpler while we learn how Fiber behaves.
+
+## D14. Hold invoices use sha256 (5 Dec 2026)
+
+**Decision:** the referee hashes the preimage with SHA-256 and creates invoices with `hash_algorithm: "sha256"`.
+
+**Why:** Fiber's default is `ckb_hash` (Blake2b with a CKB personalisation). SHA-256 is built into Node and browsers, so the server and a future self-custody browser node need no extra hashing library.
+
+## D15. Releasing a bounty uses `cancel_invoice` on a held payment (5 Dec 2026)
+
+**Decision:** we keep PRD section 8's design: cancel the hold invoice to release the challenger's funds.
+
+**Why:** the RPC docs say only `Open` invoices can be cancelled, which would break the design. The v0.10.1 source (`NetworkActorState::cancel_invoice`) only refuses `Paid`, `Cancelled`, or `Received` **with a stored preimage**. A hold invoice never has a stored preimage, so a held (`Received`) payment can be cancelled, and the node then fails the held payment back to the payer. The Day 1 spike confirms this on testnet; until it does, this is INFERRED from source.
+
+## D16. Biscuit RPC auth off locally, on for deployed nodes (5 Dec 2026)
+
+**Decision:** local nodes bind RPC to 127.0.0.1 without Biscuit. The deployed nodes and the backend's RPC client add Biscuit tokens (Sessions 13 and 28).
+
+**Why:** Fiber only requires Biscuit when RPC listens on a public address. Locally it adds key management for no security gain.
+
+## D17. Changes to the GameModule contract (5 Dec 2026)
+
+**Decision:** compared with PRD section 10, the interface gains `moveSchema` (zod), `toMove(state)` (the seats that may move, instead of one turn), and `legalMoves(state, seat)`. `bountyAllowed` stays in the shared game catalog only. `view` takes `null` for spectators.
+
+**Why:** moves come from untrusted clients, so each game must declare its move shape. `toMove` covers simultaneous games (RPS) and tells the server whose clock runs. `legalMoves` powers move hints and lets one conformance kit fuzz every game with random playouts.
+
+## D18. Chess draws by repetition and the fifty-move rule are automatic (5 Dec 2026)
+
+**Decision:** threefold repetition and the fifty-move rule end the game at once, with no claim needed.
+
+**Why:** matches chess.com, keeps games short, and avoids disputes over a bounty about whether a draw should have been claimed.
+
+## D19. Ayo uses Oware Abapa rules, plus a 100-move limit (5 Dec 2026)
+
+**Decision:** Abapa rules (lap skip, 2-or-3 captures, grand slam captures nothing, must feed). Online addition: 100 moves without a capture end the game, and each player keeps the seeds on their side.
+
+**Why:** Abapa is the written, widely agreed form. The limit replaces the face-to-face agreement to stop endless cycles, which strangers cannot negotiate. See docs/rules/ayo.md.

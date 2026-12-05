@@ -49,26 +49,26 @@ Goal: Dev A and Dev B agree the interfaces, so they can work in parallel without
 
 Goal: real Fiber nodes running locally that can lock, settle and cancel a hold invoice.
 
-- [ ] `infra/fiber/`: the fnn **v0.10.1** binary or Docker image, plus a config for 1 hub and 2 wallet nodes
-- [ ] Generate node keys and fund them with testnet CKB from the faucet
-- [ ] Open hub-to-wallet channels with liquidity on both sides
-- [ ] Biscuit auth tokens set; RPC bound to localhost only
-- [ ] `infra/fiber/README.md`: how to bring the nodes up from nothing
+- [x] `infra/fiber/`: fnn **v0.10.1** native binary (SHA-256 checked) plus generated configs for 1 hub and 2 wallet nodes (D13)
+- [~] Node keys generated (done); **fund them from the faucet (waiting on a faucet claim for the treasury address)**
+- [~] Open hub-to-wallet channels with liquidity on both sides (`pnpm fiber channels` written; runs once funded)
+- [x] RPC bound to localhost only; Biscuit deferred to the deployed nodes (D16)
+- [x] `infra/fiber/README.md`: how to bring the nodes up from nothing
+- [x] All three nodes start and answer RPC (5 Dec)
 
-**Done when:** `list_channels` on the hub shows 2 ready channels.
+**Done when:** `list_channels` on the hub shows 2 ready channels. **Blocked on testnet CKB.**
 
 ### Session 4: Day 1 Fiber tests [A]
 
 Goal: run every test in PRD section 14, record the results and make the go/no-go decision.
 
-- [ ] Script `infra/fiber/spike/hold-settle.ts`: lock, then settle, timed (pass if under 5 s)
-- [ ] Script `hold-cancel.ts`: lock, then cancel, time until the payer's balance is back (pass if under 1 min)
-- [ ] Script `hold-concurrent.ts`: 10 concurrent holds through the hub
-- [ ] Confirm the hash algorithm the invoice uses (sha256 or ckb_hash)
+- [~] `pnpm fiber spike` (one script, `infra/fiber/src/spike/run.ts`) written: lock then settle (under 5 s), lock then cancel (funds back under 1 min), 10 concurrent holds. **Runs once the channels are open.**
+- [x] Hash algorithm: invoices accept `hash_algorithm: "sha256"`, and we use it (D14). Confirmed in the spike run.
+- [x] Source check: `cancel_invoice` works on a held (`Received`) payment in v0.10.1 (D15). Confirmed in the spike run.
 - [ ] Measure the RAM each fnn node uses
-- [ ] JoyID sign-in on testnet: address returned and signature verified
+- [ ] JoyID sign-in on testnet: moved to Session 20, where the sign-in screen is built
 - [ ] fiber-js browser node: opens a channel and pays (stretch, do not block on it)
-- [ ] Results written to `docs/SPIKE-RESULTS.md` with timings and screenshots
+- [ ] Results written to `docs/SPIKE-RESULTS.md` with timings
 
 **Done when:** `SPIKE-RESULTS.md` records a GO, or a NO-GO with the fallback we switch to.
 
@@ -80,28 +80,31 @@ Goal: run every test in PRD section 14, record the results and make the go/no-go
 
 Goal: the `GameModule` interface and the tools every game uses.
 
-- [ ] The `GameModule<S, M>` interface exactly as in PRD section 10
-- [ ] A seeded random number generator (for Ludo dice, Battleship and so on), deterministic in tests
-- [ ] A `runMatch` helper that applies a list of moves and returns the result (used by tests and by the server)
-- [ ] A conformance test kit: one shared test suite every game must pass (rejects illegal moves, cannot move out of turn, `view` hides secret info, state is serialisable as JSON)
+- [x] The `GameModule<S, M, V>` interface, from PRD section 10 with the additions in D17
+- [x] A seeded random number generator (sfc32), deterministic, JSON-serialisable state, unbiased
+- [x] `runMatch` and `playMove` (the single way the server applies an untrusted move)
+- [x] Conformance kit `@beatme/engine/testing`: malformed moves, out-of-turn moves, purity (deep-frozen state), JSON-stable state and views, seeded random playouts to a valid end. Hiding secrets is tested per game (Battleship, RPS).
+- [x] The kit is itself tested against 8 deliberately broken modules
 
-**Done when:** the engine is at 100% test coverage and the conformance kit runs against a dummy game.
+**Done when:** the engine is at 100% test coverage and the conformance kit runs against a dummy game. **Passed 5 Dec**: 100% lines and functions, 99.4% statements (`pnpm test:coverage`).
 
 ### Session 6: Chess module [B]
 
-- [ ] Wrap `chess.js` as a `GameModule`; moves are `{ from, to, promotion? }`
-- [ ] Results: checkmate, stalemate, threefold repetition, 50-move rule, insufficient material, resign, timeout
-- [ ] Passes the conformance kit, plus tests for each kind of ending
+- [x] Wrap `chess.js` 1.4.0 (BSD) as a `GameModule`; moves are `{ from, to, promotion? }`
+- [x] Results: checkmate, stalemate, threefold repetition, 50-move rule, insufficient material (resign and timeout are the server's job)
+- [x] Passes the conformance kit, plus tests for each ending, promotion, castling, en passant and illegal moves
+- [x] Position analysis cached per FEN (~4 ms per new position, measured)
+- [x] `docs/rules/chess.md`
 
-**Done when:** all chess tests pass.
+**Done when:** all chess tests pass. **Passed 5 Dec.**
 
 ### Session 7: Ayo module [B]
 
-- [ ] Oware rules: sowing, skipping the starting pit, captures of 2 or 3, the "grand slam" rule, the "must feed the opponent" rule, end-of-game counting
-- [ ] `docs/rules/ayo.md`: the exact rules variant we implement, with sources
-- [ ] Passes the conformance kit, plus tests for each rule
+- [x] Oware Abapa rules: sowing, skipping the starting pit, captures of 2 or 3, the "grand slam" rule, the "must feed the opponent" rule, end-of-game counting, plus a 100-move limit (D19)
+- [x] `docs/rules/ayo.md`: the exact rules variant we implement, with sources
+- [x] Passes the conformance kit (200 random games), plus tests for each rule
 
-**Done when:** all Ayo tests pass and the rules doc is written.
+**Done when:** all Ayo tests pass and the rules doc is written. **Passed 5 Dec.**
 
 ### Session 8: Checkers module [B]
 

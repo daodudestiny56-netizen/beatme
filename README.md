@@ -70,6 +70,8 @@ Workspace packages export their TypeScript source under the `@beatme/source` con
 - [docs/BUILD-CHECKLIST.md](docs/BUILD-CHECKLIST.md): the session-by-session build plan and progress
 - [docs/API.md](docs/API.md): the REST, WebSocket and bounty lifecycle contract
 - [docs/DECISIONS.md](docs/DECISIONS.md): every technical decision and why we made it
+- [docs/rules/](docs/rules/): the exact rules of each game, as the code enforces them
+- [infra/fiber/README.md](infra/fiber/README.md): running local Fiber testnet nodes
 
 ## Team
 

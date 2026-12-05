@@ -1,0 +1,141 @@
+# API contract
+
+The contract between the server (Dev A) and the web app (Dev B). The source of truth is the code in [`packages/shared/src`](../packages/shared/src): every request, response and message below has a zod schema there, and both sides validate against it. If this page and the code disagree, the code wins and this page has a bug.
+
+## Conventions
+
+- **Amounts** are strings of **shannons** (1 CKB = 100,000,000 shannons), for example `"1000000000"` for 10 CKB. JSON has no bigint. Use `ckbToShannons` and `formatCkb` to convert.
+- **Timestamps** are ISO 8601 strings in UTC.
+- **Ids** are opaque strings.
+- **Auth** uses an HTTP-only session cookie set by `POST /auth/joyid`. The WebSocket uses the same cookie.
+- **Errors**: every non-2xx response has the body `{ "error": { "code": ErrorCode, "message": string } }`. `message` is safe to show to the user.
+
+## REST endpoints
+
+Defined in `API_ROUTES` (`api.ts`). 🔒 means a session is required.
+
+| Method | Path                   |     | Request                                                              | Response                                      |
+| ------ | ---------------------- | --- | -------------------------------------------------------------------- | --------------------------------------------- |
+| POST   | `/auth/challenge`      |     | none                                                                 | `{ nonce, message, expiresAt }`               |
+| POST   | `/auth/joyid`          |     | `{ address, message, signature: { signature, identity, signType } }` | `{ me }`                                      |
+| POST   | `/auth/logout`         | 🔒  | none                                                                 | none                                          |
+| GET    | `/me`                  | 🔒  | none                                                                 | `{ me }`                                      |
+| POST   | `/me/age`              | 🔒  | `{ confirmed: true }`                                                | `{ me }`                                      |
+| GET    | `/me/bounties`         | 🔒  | none                                                                 | `{ bounties }`                                |
+| GET    | `/wallet`              | 🔒  | none                                                                 | `{ wallet, recent }` (20 newest transactions) |
+| POST   | `/wallet/faucet`       | 🔒  | none                                                                 | `{ txn }`                                     |
+| POST   | `/wallet/withdraw`     | 🔒  | `{ amount }`                                                         | `{ txn }`                                     |
+| POST   | `/bounties`            | 🔒  | `{ gameId, amount, mode }`                                           | `{ bounty }`                                  |
+| GET    | `/bounties/open`       |     | none                                                                 | `{ bounties }`                                |
+| GET    | `/bounties/:id`        |     | none                                                                 | `{ bounty }`                                  |
+| POST   | `/bounties/:id/accept` | 🔒  | none                                                                 | `{ bounty }`                                  |
+| POST   | `/bounties/:id/cancel` | 🔒  | none                                                                 | `{ bounty }`                                  |
+| GET    | `/games/:id`           | 🔒  | none                                                                 | `{ game }`                                    |
+
+### Sign-in flow
+
+1. `POST /auth/challenge` returns a one-time `message` containing a nonce.
+2. The web app asks JoyID (through CCC) to sign that message: `signer.signMessage(message)`.
+3. `POST /auth/joyid` with the address, message and CCC signature. The server verifies the signature, creates the user on first sign-in, assigns a hosted Fiber wallet (or puts the user on the waiting list) and sets the session cookie.
+4. Before creating or accepting a bounty, the user must confirm they are 18+ (`POST /me/age`).
+
+### Bounty rules checked by `CreateBountyRequestSchema`
+
+- `amount` is `"0"` for free play, otherwise between **1 and 1,000 CKB**.
+- Games with `bountyAllowed: false` (Ludo) accept free play only.
+- `mode` is `friend` (unlisted, anyone with the link can accept) or `open` (listed on the open bounties board).
+
+## Bounty lifecycle
+
+`transitionBounty(bounty, event)` in `bounty.ts` is the only way to change a bounty's status. It throws `BountyTransitionError` on an illegal move.
+
+```
+Paid bounty
+  posted --accept--> accepted --start_lock--> locking --lock_succeeded--> locked --start_game--> in_game
+  in_game --settle--> paid          (opponent won: invoice settled, opponent paid)
+  in_game --release--> released     (anything else: invoice cancelled, challenger's funds back)
+  locked --release--> released      (the game never started)
+  accepted | locking --lock_failed--> lock_failed   (nothing moved)
+  posted --cancel--> cancelled
+
+Free play (amount "0")
+  posted --accept--> accepted --start_game--> in_game --finish--> finished
+  posted --cancel--> cancelled
+```
+
+Terminal statuses: `paid`, `released`, `finished`, `lock_failed`, `cancelled`.
+
+### Who gets paid
+
+`payoutForOutcome(outcome, challengerSeat)` decides between **settle** and **release**:
+
+| Outcome                                                         | Result                    |
+| --------------------------------------------------------------- | ------------------------- |
+| Opponent wins, for any reason (rules, resign, timeout, abandon) | **settle**: opponent paid |
+| Challenger wins, for any reason                                 | release                   |
+| Draw, by rules or agreement                                     | release                   |
+| Void: flagged, reported, server error, no-show                  | release                   |
+
+Abandoning (disconnected for more than 60 s) and running out of time are **losses for the player who left**. See decision D8.
+
+## WebSocket
+
+Connect to `/ws`. Every message is JSON with a `type` field. Schemas: `ClientMessageSchema` and `ServerMessageSchema` in `ws.ts`.
+
+### Client to server
+
+| type           | Fields                     | Meaning                                                         |
+| -------------- | -------------------------- | --------------------------------------------------------------- |
+| `join`         | `gameId`                   | Subscribe to a game. The server replies with `state`.           |
+| `move`         | `gameId`, `moveId`, `move` | Make a move. `move` is game-specific and checked on the server. |
+| `resign`       | `gameId`                   | Resign the game.                                                |
+| `offer_draw`   | `gameId`                   | Offer a draw.                                                   |
+| `respond_draw` | `gameId`, `accept`         | Accept or decline the opponent's draw offer.                    |
+
+### Server to client
+
+| type                  | Fields                             | Meaning                                                                             |
+| --------------------- | ---------------------------------- | ----------------------------------------------------------------------------------- |
+| `state`               | `game` (GameSnapshot)              | Full game state for this player. Sent on join and after every move.                 |
+| `move_rejected`       | `gameId`, `moveId`, `reason`       | The move was illegal. The UI undoes it.                                             |
+| `clock`               | `gameId`, `clock`                  | Clock resync.                                                                       |
+| `draw_offered`        | `gameId`, `by`                     | The opponent offered a draw.                                                        |
+| `draw_declined`       | `gameId`, `by`                     | A draw offer was declined.                                                          |
+| `opponent_connection` | `gameId`, `connected`, `forfeitAt` | The opponent dropped or came back. `forfeitAt` is when they lose if they stay away. |
+| `result`              | `gameId`, `outcome`                | The game is over.                                                                   |
+| `payment_update`      | `bountyId`, `status`, `amount`     | The bounty moved on Fiber (locked, paid, released).                                 |
+| `error`               | `code`, `message`                  | Something went wrong.                                                               |
+
+### GameSnapshot
+
+| Field                      | Meaning                                                                                           |
+| -------------------------- | ------------------------------------------------------------------------------------------------- |
+| `id`, `bountyId`, `gameId` | Which game room, bounty and game type                                                             |
+| `status`                   | `waiting`, `active` or `finished`                                                                 |
+| `players`                  | Both seats, with the user and whether they are connected                                          |
+| `yourSeat`                 | The viewer's seat (0 or 1), or null for a spectator                                               |
+| `turn`                     | Whose move it is; null if both move at once or the game is over                                   |
+| `view`                     | Game-specific board from the module's `view(state, seat)`. Never contains the opponent's secrets. |
+| `moveCount`                | Number of moves played                                                                            |
+| `clock`                    | `remainingMs` for both seats, which clocks are `running`, and `serverTime`                        |
+| `drawOfferBy`              | Seat with a pending draw offer, or null                                                           |
+| `outcome`                  | Set when the game is over                                                                         |
+
+Seat 0 always moves first. Which seat the challenger takes is stored in the bounty as `challengerSeat`.
+
+## Games
+
+`GAME_LIST` in `games.ts` is the catalog: id, name, tier, whether bounties are allowed, a tagline and the default clock.
+
+| id                     | Name                 | Bounty         | Clock       |
+| ---------------------- | -------------------- | -------------- | ----------- |
+| `chess`                | Chess                | yes            | 5 min + 3 s |
+| `checkers`             | Checkers             | yes            | 5 min + 3 s |
+| `ayo`                  | Ayo                  | yes            | 3 min + 2 s |
+| `connect-four`         | Connect Four         | yes            | 2 min + 2 s |
+| `ultimate-tic-tac-toe` | Ultimate Tic-Tac-Toe | yes            | 3 min + 2 s |
+| `dots-and-boxes`       | Dots and Boxes       | yes            | 3 min + 2 s |
+| `reversi`              | Reversi              | yes            | 4 min + 2 s |
+| `rock-paper-scissors`  | Rock-Paper-Scissors  | yes            | 60 s + 5 s  |
+| `battleship`           | Battleship           | yes            | 5 min + 2 s |
+| `ludo`                 | Ludo                 | free play only | 5 min + 3 s |

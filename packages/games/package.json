@@ -19,6 +19,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@beatme/engine": "workspace:*"
+    "@beatme/engine": "workspace:*",
+    "@beatme/shared": "workspace:*",
+    "chess.js": "1.4.0",
+    "zod": "4.6.7"
   }
 }

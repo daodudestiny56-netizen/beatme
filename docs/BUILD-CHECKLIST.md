@@ -1,0 +1,305 @@
+# BeatMe Build Checklist
+
+The plan for building BeatMe, one session at a time. Each session has one goal, a list of tasks, and a **Done when** test. We do not start the next session until the current one passes its test.
+
+- **Source of truth:** the BeatMe PRD (v2, shared with the team separately), plus [API.md](API.md) and [DECISIONS.md](DECISIONS.md) where they refine it
+- **Owner tags:** **[A]** is Dev A (Fiber, backend, wallet), **[B]** is Dev B (games, frontend), **[A+B]** is both.
+- **Deadline:** submission closes Fri 18 Dec 2026, 23:59 UTC. Our internal deadline is 18 Dec, 12:00 UTC.
+- **Tools on this machine (checked 5 Dec):** Node 24.11, pnpm 11.17, git 2.56, Docker 29.1.
+
+Status key: `[ ]` not started, `[~]` in progress, `[x]` done.
+
+---
+
+## Phase 0: Foundations
+
+### Session 1: Repository and tooling [A+B]
+
+Goal: an empty monorepo that installs, builds, lints and tests cleanly.
+
+- [x] `git init`, `.gitignore`, `.gitattributes`, `.editorconfig`, `.nvmrc` (Node 24 LTS, see D2)
+- [x] pnpm workspace: `apps/web`, `apps/server`, `packages/engine`, `packages/games`, `packages/shared`, `infra/`
+- [x] Shared TypeScript config (strict mode), ESLint (type-aware), Prettier
+- [x] Vitest set up at the root, with one passing placeholder test per package
+- [x] Root scripts: `dev`, `build`, `test`, `lint`, `typecheck`, `format`, `check`
+- [x] First `README.md` skeleton: what BeatMe is, repo layout, how to run
+- [x] `docs/` folder with `DECISIONS.md`, a log of every technical decision and why
+- [~] GitHub repo created (done) and both devs can push (teammate still to be added as a collaborator)
+
+**Done when:** a fresh clone runs `pnpm install && pnpm build && pnpm test && pnpm lint` with no errors. **Passed 5 Dec** (`pnpm install --frozen-lockfile && pnpm check` on a fresh clone).
+
+### Session 2: Shared contracts [A+B]
+
+Goal: Dev A and Dev B agree the interfaces, so they can work in parallel without blocking each other.
+
+- [x] `packages/shared`: `PublicUser`, `Me`, `Wallet`, `WalletTxn`, `Bounty`, `BountyStatus`, `GameSnapshot`, `GameOutcome`, the game catalog, money helpers (`Payment` stays server-side, in the database only)
+- [x] REST request and response schemas for every endpoint, in one route table (`API_ROUTES`)
+- [x] WebSocket message schemas for both directions
+- [x] The bounty state machine (`transitionBounty`) and the payout rule (`payoutForOutcome`) as pure functions, with every status x event x mode combination tested
+- [x] `docs/API.md` matching the types
+- [ ] Both devs review and sign off (see D8-D12 for the changes from the PRD)
+
+**Done when:** both devs have reviewed and signed off the contracts, and every illegal bounty state transition is rejected by a test. **Tests passed 5 Dec** (251 tests); **sign-off pending**.
+
+---
+
+## Phase 1: Fiber spike (go/no-go by end of 6 Dec)
+
+### Session 3: Fiber nodes on testnet [A]
+
+Goal: real Fiber nodes running locally that can lock, settle and cancel a hold invoice.
+
+- [ ] `infra/fiber/`: the fnn **v0.10.1** binary or Docker image, plus a config for 1 hub and 2 wallet nodes
+- [ ] Generate node keys and fund them with testnet CKB from the faucet
+- [ ] Open hub-to-wallet channels with liquidity on both sides
+- [ ] Biscuit auth tokens set; RPC bound to localhost only
+- [ ] `infra/fiber/README.md`: how to bring the nodes up from nothing
+
+**Done when:** `list_channels` on the hub shows 2 ready channels.
+
+### Session 4: Day 1 Fiber tests [A]
+
+Goal: run every test in PRD section 14, record the results and make the go/no-go decision.
+
+- [ ] Script `infra/fiber/spike/hold-settle.ts`: lock, then settle, timed (pass if under 5 s)
+- [ ] Script `hold-cancel.ts`: lock, then cancel, time until the payer's balance is back (pass if under 1 min)
+- [ ] Script `hold-concurrent.ts`: 10 concurrent holds through the hub
+- [ ] Confirm the hash algorithm the invoice uses (sha256 or ckb_hash)
+- [ ] Measure the RAM each fnn node uses
+- [ ] JoyID sign-in on testnet: address returned and signature verified
+- [ ] fiber-js browser node: opens a channel and pays (stretch, do not block on it)
+- [ ] Results written to `docs/SPIKE-RESULTS.md` with timings and screenshots
+
+**Done when:** `SPIKE-RESULTS.md` records a GO, or a NO-GO with the fallback we switch to.
+
+---
+
+## Phase 2: Game engine and games (Dev B starts here in parallel with Phase 1)
+
+### Session 5: Engine package [B]
+
+Goal: the `GameModule` interface and the tools every game uses.
+
+- [ ] The `GameModule<S, M>` interface exactly as in PRD section 10
+- [ ] A seeded random number generator (for Ludo dice, Battleship and so on), deterministic in tests
+- [ ] A `runMatch` helper that applies a list of moves and returns the result (used by tests and by the server)
+- [ ] A conformance test kit: one shared test suite every game must pass (rejects illegal moves, cannot move out of turn, `view` hides secret info, state is serialisable as JSON)
+
+**Done when:** the engine is at 100% test coverage and the conformance kit runs against a dummy game.
+
+### Session 6: Chess module [B]
+
+- [ ] Wrap `chess.js` as a `GameModule`; moves are `{ from, to, promotion? }`
+- [ ] Results: checkmate, stalemate, threefold repetition, 50-move rule, insufficient material, resign, timeout
+- [ ] Passes the conformance kit, plus tests for each kind of ending
+
+**Done when:** all chess tests pass.
+
+### Session 7: Ayo module [B]
+
+- [ ] Oware rules: sowing, skipping the starting pit, captures of 2 or 3, the "grand slam" rule, the "must feed the opponent" rule, end-of-game counting
+- [ ] `docs/rules/ayo.md`: the exact rules variant we implement, with sources
+- [ ] Passes the conformance kit, plus tests for each rule
+
+**Done when:** all Ayo tests pass and the rules doc is written.
+
+### Session 8: Checkers module [B]
+
+- [ ] English draughts 8x8: forced captures, multi-jumps, kinging, no legal moves means a loss, draw rule
+- [ ] `docs/rules/checkers.md`; conformance kit and rule tests
+
+### Session 9: Connect Four module [B]
+
+- [ ] 7x6 board, gravity drops, win detection in 4 directions, full board is a draw
+- [ ] Conformance kit and tests
+
+### Session 10: Quick games, part 1 [B]
+
+- [ ] Ultimate Tic-Tac-Toe (send-to-board rule, full mini-board means free choice)
+- [ ] Dots and Boxes (5x5 dots; completing a box gives an extra turn)
+- [ ] Reversi (8x8, flips, pass when there is no legal move, game ends when neither player can move)
+- [ ] Conformance kit and tests for each
+
+### Session 11: Quick games, part 2 [B]
+
+- [ ] Rock-Paper-Scissors best of 5 (moves hidden until both submit; `view` never leaks the other move)
+- [ ] Battleship (ship placement phase, `view` hides the opponent's ships, hit/miss/sunk)
+- [ ] Ludo, 2 players, free play only (`bountyAllowed: false`, dice from the server seed)
+- [ ] Conformance kit and tests for each
+
+**Done when (sessions 8-11):** every game passes the conformance kit and its own rule tests.
+
+---
+
+## Phase 3: Backend
+
+### Session 12: Server skeleton [A]
+
+- [ ] Fastify app with config loaded from env (validated with zod), structured logging (pino), `/health`
+- [ ] Prisma schema for `users`, `wallet_nodes`, `bounties`, `games`, `payments`, plus the first migration
+- [ ] Docker Compose for local dev: Postgres plus the server
+- [ ] Error handling and rate limiting
+
+**Done when:** `docker compose up` gives a healthy server connected to Postgres.
+
+### Session 13: Fiber RPC client [A]
+
+- [ ] Typed client for only the methods we use (`new_invoice`, `get_invoice`, `settle_invoice`, `cancel_invoice`, `send_payment`, `list_channels`, `node_info`)
+- [ ] Method whitelist, Biscuit token, timeouts and retries
+- [ ] Tests against a mock RPC server, plus one live test against the testnet nodes
+
+### Session 14: Auth [A]
+
+- [ ] `POST /auth/joyid`: verify the signed challenge from CCC/JoyID (or the fallback chosen in Session 4)
+- [ ] Session tokens (HTTP-only cookie), `GET /me`
+- [ ] First sign-in assigns a hosted wallet node; if none are free, the user joins a waiting list
+
+### Session 15: Wallet service [A]
+
+- [ ] `GET /wallet`: balance from the user's channel, plus history
+- [ ] `POST /wallet/faucet`: testnet top-up, rate-limited per user
+- [ ] `POST /wallet/withdraw`: to the JoyID address
+- [ ] Tests for each endpoint
+
+### Session 16: Bounty service and referee [A]
+
+The core of the product. We go slowly here.
+
+- [ ] `POST /bounties`: create a bounty (friend link or open), with limits checked
+- [ ] `POST /bounties/:id/accept`: generate the preimage and hash, store the preimage encrypted, create the hold invoice on the opponent's node, pay from the challenger's node
+- [ ] Poller: `get_invoice` until `Received`, then the bounty becomes `locked`; if it fails, `lock_failed`
+- [ ] Referee: on the game result, `settle_invoice` (opponent won) or `cancel_invoice` (challenger won, draw, abandoned, flagged)
+- [ ] Recovery on restart: any bounty left in `locking`, `locked` or `in_game` is resumed or released
+- [ ] Every payment step written to the `payments` table
+- [ ] End-to-end test on testnet: opponent wins and is paid; challenger wins and the funds are released
+
+**Done when:** both end-to-end tests pass on testnet three times in a row.
+
+### Session 17: Game server over WebSocket [A]
+
+- [ ] Authenticated WebSocket rooms, one per game
+- [ ] Moves checked by the game module; the server is the only authority
+- [ ] Server clocks; timeout is a loss
+- [ ] Disconnects: 60 s away means abandoned, and the bounty is released
+- [ ] On game end, call the referee and send `result` and `payment_update` to both players
+- [ ] Spectator-safe: each player only receives `view(state, player)`
+
+**Done when:** two scripted clients play a full chess game over WebSocket and the bounty settles.
+
+---
+
+## Phase 4: Frontend
+
+### Session 18: Design system [B]
+
+Goal: decide how BeatMe looks before building screens, so every screen is consistent.
+
+- [ ] Brand: name, logo mark, colour tokens (light and dark), type scale, spacing, radius, motion
+- [ ] Mockups of the key screens: sign-in, Games home, create challenge, accept, game screen, result card, Wallet
+- [ ] Core components: Button, Card, Sheet, Dialog, Toast, Badge, Avatar, Amount (CKB), StatusPill (locked, paid, released), Skeleton
+- [ ] Accessibility rules: contrast, focus states, tap targets of at least 44 px, reduced motion
+
+**Done when:** the mockups are approved by both devs.
+
+### Session 19: App shell [B]
+
+- [ ] Vite, React, TypeScript, Tailwind, React Router, TanStack Query
+- [ ] PWA: manifest, icons, install prompt, offline page
+- [ ] Bottom navigation with the Games and Wallet tabs; mobile-first layout that also works on desktop
+- [ ] API client and WebSocket client built from `packages/shared` types
+
+### Session 20: Sign-in and onboarding [B]
+
+- [ ] "Continue with JoyID" through `@ckb-ccc/connector-react`
+- [ ] 18+ checkbox and short "how bounties work" explainer (3 screens at most)
+- [ ] Clear "Hosted wallet (custodial, testnet)" label
+
+### Session 21: Wallet tab [B]
+
+- [ ] Balance, history list, claim test CKB, withdraw
+- [ ] Loading, empty and error states for each
+
+### Session 22: Games tab and challenges [B]
+
+- [ ] Games grid with all 10 games; Ludo marked "free play"
+- [ ] Create challenge: pick a game, a bounty amount and friend link or open bounty; share the link
+- [ ] Open bounties list
+- [ ] Accept screen for the opponent, with the locking progress shown step by step (accepted, locking, "10 CKB locked")
+
+### Session 23: Game screen and chess board [B]
+
+- [ ] Shared game screen: players, clocks, bounty status, resign, offer draw, connection status
+- [ ] Chess board with `react-chessboard`: legal-move hints, promotion picker, last-move highlight, sounds
+
+**Done when:** two phones play a real chess game for a real testnet bounty end to end.
+
+### Session 24: Boards for the headline games [B]
+
+- [ ] Ayo board (sowing animation), Checkers board, Connect Four board (drop animation)
+
+### Session 25: Boards for the quick games and Ludo [B]
+
+- [ ] Ultimate Tic-Tac-Toe, Dots and Boxes, Reversi, RPS, Battleship (placement screen), Ludo
+
+### Session 26: Result card, share and rematch [B]
+
+- [ ] Result screen: winner, payment status, time to payout
+- [ ] Shareable result card image (for X, WhatsApp and Telegram)
+- [ ] Rematch button and head-to-head record
+
+---
+
+## Phase 5: Safety, deployment and quality
+
+### Session 27: Open bounties, limits and anti-cheat [A]
+
+- [ ] Bounty caps that grow with account age; a cap on open bounties
+- [ ] Chess move-time heuristic; flagged games are cancelled
+- [ ] Report button: cancels the bounty while the game is under review
+
+### Session 28: Deploy [A]
+
+- [ ] VPS (4 vCPU / 8 GB): Docker Compose with the hub, about 10 wallet nodes, server, Postgres and Caddy (TLS)
+- [ ] Frontend deployed (same VPS or Vercel), with a real domain
+- [ ] Backups of the database and node keys; a restart runbook in `infra/README.md`
+
+**Done when:** a stranger on mobile data can sign in, claim CKB and play a bounty game on the live URL.
+
+### Session 29: Hardening and testing [A+B]
+
+- [ ] Failure handling with clear messages: route failure, node offline, lock timeout, disconnect mid-game
+- [ ] End-to-end browser tests (Playwright) for the main journey
+- [ ] Mobile QA on Android and iPhone, slow-network test
+- [ ] Load test: 10 concurrent bounty games
+- [ ] First real-player sessions; fix what they trip over
+
+---
+
+## Phase 6: Documentation and submission
+
+### Session 30: Documentation [A+B]
+
+- [ ] Final `README.md`: what it is, a screenshot or GIF, live link, how it works, how to run locally, tech stack, team
+- [ ] `docs/ARCHITECTURE.md`: diagram and the payment flow with the real Fiber calls
+- [ ] `docs/TECHNICAL-BREAKDOWN.md` for the judges
+- [ ] `docs/REAL-VS-MOCKED.md` (PRD section 16)
+- [ ] `docs/rules/` complete for all 10 games
+- [ ] Licence file and third-party licences (chess.js BSD, react-chessboard MIT)
+
+### Session 31: Demo video and submission [A+B]
+
+- [ ] Demo script: sign-in, challenge, lock, play, payout in seconds, release on a loss, all 10 games shown briefly
+- [ ] Record and edit the video; record a fallback video in case the live demo fails
+- [ ] Submission text on CKBoost, checked against every judging criterion
+- [ ] Submit before the internal deadline (18 Dec, 12:00 UTC)
+
+---
+
+## Open questions (we need answers before the session that uses them)
+
+| Question                                                                | Needed by                                     |
+| ----------------------------------------------------------------------- | --------------------------------------------- |
+| Do we have a VPS, or do we buy one?                                     | Session 28 (Sessions 3-4 can run on a laptop) |
+| GitHub organisation or personal account for the repo?                   | Session 1                                     |
+| What is the CKBoost campaign page text (exact submission requirements)? | Session 31                                    |
+| Final product name: keep "BeatMe"?                                      | Session 18                                    |

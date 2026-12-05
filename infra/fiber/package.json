@@ -1,0 +1,23 @@
+{
+  "name": "@beatme/fiber-dev",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local Fiber testnet nodes for development and the Day 1 hold-invoice spike.",
+  "type": "module",
+  "scripts": {
+    "download": "tsx src/scripts/download.ts",
+    "setup": "tsx src/scripts/setup.ts",
+    "fund": "tsx src/scripts/fund.ts",
+    "start": "tsx src/scripts/start.ts",
+    "channels": "tsx src/scripts/channels.ts",
+    "status": "tsx src/scripts/status.ts",
+    "spike": "tsx src/spike/run.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ckb-ccc/core": "1.24.0"
+  },
+  "devDependencies": {
+    "tsx": "4.23.15"
+  }
+}

@@ -23,3 +23,8 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Local Fiber dev nodes: binaries, keys, node data and the key password
+infra/fiber/bin/
+infra/fiber/nodes/
+infra/fiber/.env

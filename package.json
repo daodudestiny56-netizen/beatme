@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev": "pnpm --parallel --filter \"./apps/*\" dev",
+    "fiber": "pnpm --filter @beatme/fiber-dev run",
     "build": "pnpm -r build",
     "test": "vitest run",
     "test:watch": "vitest",

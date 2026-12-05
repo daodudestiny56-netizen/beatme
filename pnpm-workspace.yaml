@@ -1,6 +1,7 @@
 packages:
   - "apps/*"
   - "packages/*"
+  - "infra/fiber"
 
 # pnpm blocks dependency install scripts by default. Allow only the ones we have reviewed.
 allowBuilds:

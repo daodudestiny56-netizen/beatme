@@ -1,4 +1,9 @@
-import { APP_NAME } from "@beatme/shared";
-
-// Placeholder until Session 5 adds the GameModule contract.
-export const ENGINE_NAME = `${APP_NAME} engine`;
+export type { AnyGameModule, GameModule, RulesResult } from "./module.js";
+export {
+  IllegalMoveError,
+  playMove,
+  runMatch,
+  type PlayResult,
+  type ScriptedMove,
+} from "./play.js";
+export { nextInt, rollDie, seedRng, shuffle, type RngState } from "./rng.js";

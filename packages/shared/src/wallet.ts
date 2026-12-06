@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { IdSchema, TimestampSchema } from "./common.js";
-import { ShannonsSchema } from "./money.js";
+import { SHANNONS_PER_CKB, ShannonsSchema } from "./money.js";
 
 export const WalletSchema = z.object({
   /** Spendable balance on the user's side of their Fiber channel. */
@@ -34,6 +34,11 @@ export const WalletTxnSchema = z.object({
   amount: ShannonsSchema,
   status: WalletTxnStatusSchema,
   bountyId: IdSchema.nullable(),
+  /** On-chain transaction hash for withdrawals, for an explorer link. */
+  reference: z.string().nullable(),
   createdAt: TimestampSchema,
 });
 export type WalletTxn = z.infer<typeof WalletTxnSchema>;
+
+/** Withdrawals create an ordinary CKB cell, which must hold at least 61 CKB. */
+export const MIN_WITHDRAW = 61n * SHANNONS_PER_CKB;

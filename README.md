@@ -137,7 +137,7 @@ The full threat model, every fix, and the known limits (custodial wallets, testn
 
 | What                       | How                                                                                                                                                                                                       |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **580+ automated tests**   | Rules of every game, the bounty state machine, sign-in, wallet, deposits, the referee and the game server, against an in-memory Fiber network and Postgres (`pnpm test`)                                  |
+| **570+ automated tests**   | Rules of every game, the bounty state machine, sign-in, wallet, deposits, the referee and the game server, against an in-memory Fiber network and Postgres (`pnpm test`)                                  |
 | **Real money, end to end** | A browser script plays a 10 CKB chess bounty on CKB testnet with two players, checks both balances to the shannon and verifies the Fiber receipt ([`e2e/full-flow.mjs`](e2e/full-flow.mjs))               |
 | **All ten boards**         | Two players play every game to the end through the UI ([`e2e/all-boards.mjs`](e2e/all-boards.mjs))                                                                                                        |
 | **Wallet**                 | Faucet over Fiber, deposit from an on-chain address, withdrawal confirmed on the testnet explorer ([`e2e/wallet.mjs`](e2e/wallet.mjs), [`e2e/deposit.mjs`](e2e/deposit.mjs))                              |

@@ -18,10 +18,18 @@ await signIn(p);
 const start = BigInt((await wallet(p)).available);
 await p.page.getByRole("link", { name: "Wallet" }).last().click();
 await p.page.getByRole("button", { name: "Claim test CKB" }).click();
-await p.page.getByText("100 test CKB added over Fiber").waitFor({ timeout: 60_000 });
+// One claim an hour per player: a rerun within the hour sees the cooldown instead.
+const claimed = p.page.getByText("100 test CKB added over Fiber");
+const cooldown = p.page.getByText(/You can claim test CKB again in \d+ minutes/);
+await claimed.or(cooldown).waitFor({ timeout: 60_000 });
 const afterFaucet = BigInt((await wallet(p)).available);
-if (afterFaucet - start !== 100n * CKB) throw new Error(`faucet added ${afterFaucet - start}`);
-log("claimed test CKB over Fiber", `${start / CKB} -> ${afterFaucet / CKB} CKB`);
+if (await claimed.isVisible()) {
+  if (afterFaucet - start !== 100n * CKB) throw new Error(`faucet added ${afterFaucet - start}`);
+  log("claimed test CKB over Fiber", `${start / CKB} -> ${afterFaucet / CKB} CKB`);
+} else {
+  if (afterFaucet !== start) throw new Error("a refused claim changed the balance");
+  log("faucet cooldown enforced (claimed within the last hour)", `${start / CKB} CKB unchanged`);
+}
 
 // 2. Withdraw: off-chain to the hub, then on-chain from the treasury to the user's address.
 await p.page.getByRole("button", { name: "Withdraw", exact: true }).click();

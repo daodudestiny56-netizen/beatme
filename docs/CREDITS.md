@@ -1,15 +1,12 @@
 # Credits
 
-## Photography (hero video)
+## Chess pieces
 
-All four photos are from [Pexels](https://www.pexels.com) under the [Pexels licence](https://www.pexels.com/license/) (free to use, attribution appreciated). The hero video crops, grades and animates them; see [`apps/web/scripts/make_hero.py`](../apps/web/scripts/make_hero.py).
+The chess pieces in the game and in the hero's fallback board (`apps/web/public/pieces`) are [Cburnett's set](https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces) from Wikimedia Commons, by [Colin M.L. Burnett](https://commons.wikimedia.org/wiki/User:Cburnett), used unchanged under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 
-| Game     | Photo                                                                                                                                       | Photographer   |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| Ayo      | [Hands playing Ayoayo, Abeokuta, Ogun State](https://www.pexels.com/photo/20382298/)                                                        | Amusan John    |
-| Chess    | [Outdoor chess game in Ado Ekiti, Ekiti State](https://www.pexels.com/photo/outdoor-chess-game-in-ado-ekiti-nigeria-31115389/)              | Kold Shots     |
-| Draughts | [Two young men engaged in a checkers game outdoors](https://www.pexels.com/photo/two-young-men-engaged-in-checkers-game-outdoors-33364886/) | Made by Pixels |
-| Ludo     | [Men playing a board game on a street](https://www.pexels.com/photo/men-playing-board-game-on-a-street-20380445/)                           | Eze Joshua     |
+## Libraries in the hero
+
+The 3D chessboard uses [three.js](https://threejs.org) (MIT) and [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause). Its pieces and wood are generated in code.
 
 ## Fonts
 

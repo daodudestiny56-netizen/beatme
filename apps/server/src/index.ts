@@ -21,6 +21,17 @@ async function main() {
       .catch((error: unknown) => app.log.error({ err: error }, "expiry sweep failed"));
   }, 60_000);
   sweeper.unref();
+  // Credit on-chain deposits: one pass at a time, never overlapping.
+  let depositsRunning = false;
+  const depositWatcher = setInterval(() => {
+    if (!app.deposits || depositsRunning) return;
+    depositsRunning = true;
+    app.deposits
+      .checkAll()
+      .catch((error: unknown) => app.log.error({ err: error }, "deposit pass failed"))
+      .finally(() => (depositsRunning = false));
+  }, config.DEPOSIT_SCAN_SECONDS * 1000);
+  depositWatcher.unref();
 
   const shutdown = async (signal: string) => {
     app.log.info(`${signal} received, shutting down`);

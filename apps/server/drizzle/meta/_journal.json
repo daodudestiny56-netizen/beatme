@@ -29,6 +29,13 @@
       "when": 1796561421367,
       "tag": "0003_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796562089044,
+      "tag": "0004_deposits",
+      "breakpoints": true
     }
   ]
 }

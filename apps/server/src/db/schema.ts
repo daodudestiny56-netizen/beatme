@@ -16,6 +16,7 @@ import {
   smallint,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -56,6 +57,8 @@ export const users = pgTable("users", {
   walletNodeId: uuid("wallet_node_id")
     .unique()
     .references(() => walletNodes.id),
+  /** The user's deposit address is checked for new CKB until then (set when they open it). */
+  depositWatchUntil: timestamp("deposit_watch_until", { withTimezone: true }),
   createdAt: createdAt(),
 });
 
@@ -175,6 +178,32 @@ export const reports = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("reports_reporter_idx").on(t.reporterId, t.createdAt)],
+);
+
+/**
+ * On-chain CKB that arrived at a user's deposit address, one row per cell, so each cell is
+ * credited once. `credited` is how much has been paid into their game wallet over Fiber so far.
+ */
+export const deposits = pgTable(
+  "deposits",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    txHash: text("tx_hash").notNull(),
+    outputIndex: integer("output_index").notNull(),
+    amount: shannons("amount").notNull(),
+    credited: shannons("credited")
+      .notNull()
+      .default(sql`0`),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("deposits_outpoint_idx").on(t.txHash, t.outputIndex),
+    index("deposits_user_idx").on(t.userId),
+    check("deposits_credited_within_amount", sql`${t.credited} between 0 and ${t.amount}`),
+  ],
 );
 
 /** One-time sign-in messages. A nonce can be used once, within its lifetime. */

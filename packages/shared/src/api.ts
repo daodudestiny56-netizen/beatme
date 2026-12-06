@@ -81,6 +81,18 @@ export const CreateBountyRequestSchema = z
   });
 
 export const BountyResponseSchema = z.object({ bounty: BountySchema });
+/**
+ * Where to send on-chain CKB to fund the game wallet. `pending` is CKB that arrived on-chain but
+ * did not fit in the wallet's Fiber channel yet; it is credited as soon as there is room.
+ */
+export const DepositInfoSchema = z.object({
+  address: CkbAddressSchema,
+  pending: ShannonsSchema,
+  /** The address is watched until then; opening the deposit screen again extends it. */
+  watchingUntil: TimestampSchema,
+});
+export type DepositInfo = z.infer<typeof DepositInfoSchema>;
+
 export const BountyListResponseSchema = z.object({ bounties: z.array(BountySchema) });
 
 /**
@@ -171,6 +183,13 @@ export const API_ROUTES = {
     auth: true,
     request: WithdrawRequestSchema,
     response: WalletTxnResponseSchema,
+  },
+  deposit: {
+    method: "GET",
+    path: "/wallet/deposit",
+    auth: true,
+    request: null,
+    response: z.object({ deposit: DepositInfoSchema }),
   },
   createBounty: {
     method: "POST",

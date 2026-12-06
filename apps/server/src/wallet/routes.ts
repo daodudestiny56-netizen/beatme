@@ -3,11 +3,13 @@ import type { FastifyInstance } from "fastify";
 
 import { currentUser, requireUser } from "../auth/routes.js";
 import type { Db } from "../db/client.js";
+import { AppError } from "../errors.js";
+import type { DepositService } from "./deposits.js";
 import type { WalletService } from "./service.js";
 
 export function walletRoutes(
   app: FastifyInstance,
-  { db, wallet }: { db: Db; wallet: WalletService },
+  { db, wallet, deposits }: { db: Db; wallet: WalletService; deposits: DepositService | null },
 ) {
   const authenticated = { preHandler: requireUser(db) };
 
@@ -21,6 +23,17 @@ export function walletRoutes(
     async (request): Promise<ApiResponse<"faucet">> => ({
       txn: await wallet.claimFaucet(currentUser(request)),
     }),
+  );
+
+  app.get(
+    API_ROUTES.deposit.path,
+    authenticated,
+    async (request): Promise<ApiResponse<"deposit">> => {
+      if (!deposits) {
+        throw new AppError("wallet_unavailable", "Deposits are switched off on this server.");
+      }
+      return { deposit: await deposits.info(currentUser(request)) };
+    },
   );
 
   app.post(

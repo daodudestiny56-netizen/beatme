@@ -25,6 +25,8 @@ interface NodeState {
   local: bigint;
   offered: bigint;
   received: bigint;
+  /** The other side of the node's channel: how much more it can receive. */
+  remote: bigint;
 }
 
 interface Invoice {
@@ -65,6 +67,7 @@ export class FakeFiberNetwork implements FiberDirectory {
       local: balance,
       offered: 0n,
       received: 0n,
+      remote: 10_000n * 100_000_000n,
     });
     this.urls.set(rpcUrl, name);
     return this.api(name);
@@ -79,6 +82,11 @@ export class FakeFiberNetwork implements FiberDirectory {
   /** The next call to `method` on node `name` fails as if the node were unreachable. */
   failNext(name: string, method: FiberMethod) {
     this.failures.set(name, method);
+  }
+
+  /** Sets how much more a node can receive (the other side of its channel). */
+  setInbound(name: string, amount: bigint) {
+    this.state(name).remote = amount;
   }
 
   balance(name: string) {
@@ -131,7 +139,7 @@ export class FakeFiberNetwork implements FiberDirectory {
           peerPubkey: "02hub",
           state: "ChannelReady",
           localBalance: node.local,
-          remoteBalance: 0n,
+          remoteBalance: node.remote,
           offeredTlcBalance: node.offered,
           receivedTlcBalance: node.received,
         };
@@ -236,8 +244,10 @@ export class FakeFiberNetwork implements FiberDirectory {
     const payer = this.state(inv.payer!);
     const payee = this.state(inv.owner);
     payer.offered -= inv.amount;
+    payer.remote += inv.amount;
     payee.received -= inv.amount;
     payee.local += inv.amount;
+    payee.remote -= inv.amount;
     inv.status = "Paid";
     this.payments.set(hash, { payer: inv.payer!, status: "Success", failedError: null });
   }

@@ -107,8 +107,8 @@ export class WalletService {
   }
 
   async claimFaucet(user: UserRow): Promise<WalletTxn> {
-    const { db, config, fiber } = this.deps;
-    const userNode = await this.nodeFor(user);
+    const { db, config } = this.deps;
+    await this.nodeFor(user); // a waitlisted user hears that first
 
     const since = new Date(Date.now() - config.FAUCET_COOLDOWN_MINUTES * 60_000);
     const [recentClaim] = await db
@@ -134,10 +134,34 @@ export class WalletService {
     }
 
     const amount = BigInt(config.FAUCET_AMOUNT_CKB) * SHANNONS_PER_CKB;
-    return this.record(user, "faucet", amount, async () => {
+    return this.creditFromHub(user, "faucet", amount, null, "BeatMe test CKB");
+  }
+
+  /** How much more the user's wallet can receive now: the hub's side of their channels. */
+  async receivable(user: UserRow): Promise<bigint> {
+    const channels = await (await this.nodeFor(user)).listChannels();
+    return channels
+      .filter((c) => c.state === "ChannelReady")
+      .reduce((sum, c) => sum + c.remoteBalance, 0n);
+  }
+
+  /**
+   * Pays `amount` from the hub into the user's wallet over Fiber (their node issues an invoice,
+   * the hub pays it) and records it in their history. Used by the faucet and by deposits.
+   */
+  async creditFromHub(
+    user: UserRow,
+    kind: "faucet" | "deposit",
+    amount: bigint,
+    reference: string | null,
+    description: string,
+  ): Promise<WalletTxn> {
+    const { fiber } = this.deps;
+    const userNode = await this.nodeFor(user);
+    return this.record(user, kind, amount, async () => {
       const { invoice, paymentHash } = await userNode.newInvoice({
         amount,
-        description: "BeatMe test CKB",
+        description,
         expirySeconds: INVOICE_EXPIRY_SECONDS,
       });
       await fiber.hub.sendPayment({ invoice });
@@ -145,10 +169,10 @@ export class WalletService {
       if (payment.status !== "Success") {
         throw new AppError(
           "fiber_unavailable",
-          "The faucet could not pay you right now. Try again soon.",
+          "We could not pay into your wallet right now. Try again soon.",
         );
       }
-      return null;
+      return reference;
     });
   }
 

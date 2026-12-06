@@ -17,6 +17,8 @@ import { PreimageBox } from "./fiber/preimage-box.js";
 import { gameRoutes } from "./games/routes.js";
 import { GameServer, type GameServerOptions } from "./games/server.js";
 import { treasurySender, type OnchainSender } from "./wallet/onchain.js";
+import { testnetDepositChain, type DepositChain } from "./wallet/deposit-chain.js";
+import { DepositService } from "./wallet/deposits.js";
 import { walletRoutes } from "./wallet/routes.js";
 import { WalletService } from "./wallet/service.js";
 
@@ -29,6 +31,8 @@ export interface AppDeps {
   fiber?: FiberDirectory;
   /** Defaults to the treasury wallet if TREASURY_PRIVATE_KEY is set, else withdrawals are off. */
   onchain?: OnchainSender | null;
+  /** Deposit addresses on CKB; defaults to testnet if TREASURY_PRIVATE_KEY is set, else off. */
+  depositChain?: DepositChain | null;
   /** Game timings; tests shorten them. */
   gameOptions?: Partial<GameServerOptions>;
 }
@@ -51,6 +55,9 @@ export async function buildApp({
   checkJoyIdCredential = joyIdCredentialCheck(config.JOYID_SERVER_URL),
   fiber = fiberDirectory(config),
   onchain = config.TREASURY_PRIVATE_KEY ? treasurySender(config.TREASURY_PRIVATE_KEY) : null,
+  depositChain = config.TREASURY_PRIVATE_KEY
+    ? testnetDepositChain(config.TREASURY_PRIVATE_KEY)
+    : null,
   gameOptions = {},
 }: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({ logger: loggerOptions(config), trustProxy: config.TRUST_PROXY });
@@ -106,7 +113,11 @@ export async function buildApp({
 
   authRoutes(app, { db, config, checkJoyIdCredential });
   const wallet = new WalletService({ db, config, fiber, onchain, log: app.log });
-  walletRoutes(app, { db, wallet });
+  const deposits = depositChain
+    ? new DepositService({ db, wallet, chain: depositChain, log: app.log })
+    : null;
+  walletRoutes(app, { db, wallet, deposits });
+  app.decorate("deposits", deposits);
   const bounties = new BountyService({
     db,
     config,
@@ -138,5 +149,7 @@ declare module "fastify" {
     bounties: BountyService;
     /** The real-time game server. */
     games: GameServer;
+    /** On-chain deposits, or null when the server has no treasury key. */
+    deposits: DepositService | null;
   }
 }

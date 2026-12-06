@@ -16,6 +16,7 @@ export type Wallet = z.infer<typeof WalletSchema>;
 
 export const WALLET_TXN_KINDS = [
   "faucet",
+  "deposit",
   "withdraw",
   "bounty_locked",
   "bounty_released",

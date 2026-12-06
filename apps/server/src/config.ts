@@ -44,6 +44,8 @@ const ConfigSchema = z.object({
   FIBER_AUTH_TOKEN: z.string().optional(),
   FAUCET_AMOUNT_CKB: z.coerce.number().int().min(1).max(1_000).default(100),
   FAUCET_COOLDOWN_MINUTES: z.coerce.number().int().min(0).default(60),
+  /** How often watched deposit addresses are checked for new on-chain CKB. */
+  DEPOSIT_SCAN_SECONDS: z.coerce.number().int().min(5).max(3_600).default(20),
   /**
    * Testnet key that pays withdrawals on-chain (plain hex, no 0x). Without it, withdrawals are
    * switched off. Never set a mainnet key here.

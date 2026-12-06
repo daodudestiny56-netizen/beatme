@@ -6,7 +6,7 @@
  * Needs everything running: Fiber nodes, PostgreSQL, the API server and `vite preview`.
  *   node e2e/full-flow.mjs [baseUrl]
  */
-import { BASE, CKB, getGame, launch, log, player, signIn, wallet } from "./lib.mjs";
+import { CKB, getGame, launch, log, player, signIn, wallet } from "./lib.mjs";
 
 const started = Date.now();
 const browser = await launch();

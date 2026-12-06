@@ -3,12 +3,15 @@ import { existsSync } from "node:fs";
 import { buildApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import { connectDatabase } from "./db/client.js";
+import { fiberDirectory, syncWalletNodes } from "./fiber/nodes.js";
 
 async function main() {
   if (existsSync(".env")) process.loadEnvFile(".env");
   const config = loadConfig();
   const database = await connectDatabase(config.DATABASE_URL);
-  const app = await buildApp({ config, db: database.db });
+  const fiber = fiberDirectory(config);
+  const app = await buildApp({ config, db: database.db, fiber });
+  await syncWalletNodes(database.db, fiber, config.WALLET_NODES, app.log);
 
   const shutdown = async (signal: string) => {
     app.log.info(`${signal} received, shutting down`);

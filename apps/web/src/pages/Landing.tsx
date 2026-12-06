@@ -5,7 +5,7 @@ import { Link } from "wouter";
 import { InstallButton } from "../pwa/InstallButton.js";
 import { Badge } from "../ui/Badge.js";
 import { ButtonLink } from "../ui/Button.js";
-import { Logo } from "../ui/Logo.js";
+import { Logo, LogoMark } from "../ui/Logo.js";
 
 function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(
@@ -120,32 +120,55 @@ const NAV = [
   ["#how", "How it works"],
   ["#games", "Games"],
   ["#fair", "Fair play"],
+  ["#faq", "FAQ"],
 ] as const;
 
+/**
+ * A floating pill: the mark in a white circle, the section links and a white call to action.
+ * It stretches wider on hover, and turns a little more solid once the page scrolls.
+ */
 function Nav() {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 24);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-ink-950/70 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-center px-4 pt-[calc(env(safe-area-inset-top)+16px)]">
       <nav
-        className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5"
         aria-label="Main"
+        className={`group pointer-events-auto flex items-center gap-1 rounded-full border p-1.5 backdrop-blur-xl transition-all duration-500 ease-out-expo hover:gap-3 hover:px-3 ${scrolled ? "border-white/[0.12] bg-ink-900/90 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.9)]" : "border-white/[0.08] bg-ink-900/70"}`}
       >
-        <Link href="/" aria-label="BeatMe home">
-          <Logo />
+        <Link
+          href="/"
+          aria-label="BeatMe home"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink-50 transition-transform duration-500 ease-out-expo group-hover:-rotate-12"
+        >
+          <LogoMark size={24} />
         </Link>
-        <div className="hidden items-center gap-1 md:flex">
+        <div className="hidden items-center sm:flex">
           {NAV.map(([href, label]) => (
             <a
               key={href}
               href={href}
-              className="inline-flex h-8 items-center rounded-full px-3.5 text-[13px] font-medium text-ink-300 transition hover:bg-white/[0.05] hover:text-ink-50"
+              className="inline-flex h-10 items-center rounded-full px-3.5 text-[14px] font-medium text-ink-200 transition-all duration-500 ease-out-expo group-hover:px-5 hover:text-ink-50"
             >
               {label}
             </a>
           ))}
         </div>
-        <ButtonLink href="/app" variant="secondary" className="h-9 px-4 text-[13px]">
+        <span className="px-2 font-display text-[15px] font-medium text-ink-50 sm:hidden">
+          BeatMe
+        </span>
+        <Link
+          href="/app"
+          className="ml-1 inline-flex h-10 items-center rounded-full bg-ink-50 px-5 text-[14px] font-semibold text-ink-950 transition-all duration-500 ease-out-expo group-hover:px-7 hover:bg-white"
+        >
           Open app
-        </ButtonLink>
+        </Link>
       </nav>
     </header>
   );
@@ -154,7 +177,8 @@ function Nav() {
 function Hero() {
   return (
     <section className="page-glow relative overflow-hidden">
-      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-14 pb-20 md:grid-cols-[1.15fr_1fr] md:gap-16 md:pt-24 md:pb-28">
+      <div className="grid-lines absolute inset-0 opacity-60" aria-hidden />
+      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-32 pb-20 md:grid-cols-[1.15fr_1fr] md:gap-16 md:pt-40 md:pb-28">
         <div className="animate-rise">
           <h1 className="text-[2.9rem] sm:text-6xl md:text-[4.6rem]">
             <span className="text-fade">Beat me.</span>
@@ -172,9 +196,14 @@ function Hero() {
               Play in the browser
             </ButtonLink>
           </div>
-          <p className="mt-6 text-[13px] text-ink-500">
-            Runs on CKB testnet. Free to play, no app store.
-          </p>
+          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/[0.06] pt-6 text-[13px] text-ink-400">
+            <span className="flex items-center gap-2">
+              <span className="size-1.5 rounded-full bg-mint" aria-hidden />
+              Built on CKB
+            </span>
+            <span>Paid over Fiber Network</span>
+            <span>Testnet · free to play</span>
+          </div>
         </div>
         <div className="animate-rise mx-auto w-full max-w-sm [animation-delay:120ms] md:max-w-none">
           <HeroLoop />
@@ -244,7 +273,7 @@ const STEPS = [
 
 function HowItWorks() {
   return (
-    <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-24 md:py-32">
+    <section id="how" className="mx-auto max-w-6xl scroll-mt-28 px-5 py-24 md:py-32">
       <SectionHeading eyebrow="How it works" title="Bounties, not bets.">
         Only the challenger puts CKB down. Whoever accepts risks nothing, so every challenge is a
         gift to anyone good enough to take it.
@@ -272,7 +301,7 @@ const TIER_LABEL: Record<GameTier, string> = {
 
 function Games() {
   return (
-    <section id="games" className="scroll-mt-20 border-t border-white/[0.06] bg-ink-900">
+    <section id="games" className="scroll-mt-28 border-t border-white/[0.06] bg-ink-900">
       <div className="mx-auto max-w-6xl px-5 py-24 md:py-32">
         <SectionHeading eyebrow="The games" title="Ten games. Your call.">
           From Ayo, the sowing game played across Yorubaland, to a five-minute chess blitz.
@@ -326,7 +355,7 @@ const PRINCIPLES = [
 
 function FairPlay() {
   return (
-    <section id="fair" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-24 md:py-32">
+    <section id="fair" className="mx-auto max-w-6xl scroll-mt-28 px-5 py-24 md:py-32">
       <SectionHeading eyebrow="Fair by design" title="Built so the money is never in doubt." />
       <div className="mt-14 grid gap-3 sm:grid-cols-2">
         {PRINCIPLES.map((p) => (
@@ -362,12 +391,115 @@ function InstallSection() {
   );
 }
 
+const FAQ = [
+  {
+    q: "Is this gambling?",
+    a: "No. Only the challenger puts CKB down, as a bounty for anyone who can beat them. Whoever accepts risks nothing. Bounties are allowed only on games of skill; Ludo, a game of luck, is free play only.",
+  },
+  {
+    q: "What is Fiber Network?",
+    a: "Fiber is the payment network built on CKB, a bit like Lightning for Bitcoin. Payments settle in under a second for almost nothing, which is what lets a bounty be paid the moment a game ends.",
+  },
+  {
+    q: "Where is my CKB while we play?",
+    a: "In a Fiber hold invoice: the challenger's payment is locked on its way to the opponent. BeatMe's referee only holds the encrypted secret that completes it. A win completes the payment; anything else cancels it and the CKB goes back.",
+  },
+  {
+    q: "Do I need a crypto wallet?",
+    a: "Sign in with JoyID, a passkey wallet that uses your phone's fingerprint or face unlock: no seed phrase, no extension. BeatMe gives you a hosted game wallet, and you can withdraw to your own address any time.",
+  },
+  {
+    q: "Is it real money?",
+    a: "Not yet. BeatMe runs on CKB testnet, so the CKB has no value. Claim free test CKB in the app and play as much as you like.",
+  },
+];
+
+function Faq() {
+  return (
+    <section id="faq" className="scroll-mt-28 border-t border-white/[0.06]">
+      <div className="mx-auto grid max-w-6xl gap-12 px-5 py-24 md:grid-cols-[1fr_1.4fr] md:py-32">
+        <SectionHeading eyebrow="Questions" title="Good to know." />
+        <div className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
+          {FAQ.map((item) => (
+            <details key={item.q} className="group/faq py-5">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-medium text-ink-50 [&::-webkit-details-marker]:hidden">
+                {item.q}
+                <span
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full border border-white/15 text-ink-300 transition group-open/faq:rotate-45 group-open/faq:border-mint group-open/faq:text-mint"
+                  aria-hidden
+                >
+                  +
+                </span>
+              </summary>
+              <p className="mt-3 max-w-xl leading-relaxed text-ink-300">{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const FOOTER = [
+  {
+    title: "Product",
+    links: [
+      ["Open the app", "/app"],
+      ["How it works", "#how"],
+      ["The games", "#games"],
+      ["Fair play", "#fair"],
+    ],
+  },
+  {
+    title: "Learn",
+    links: [
+      ["Fiber Network", "https://www.fiber.world"],
+      ["Nervos CKB", "https://www.nervos.org"],
+      ["JoyID", "https://joy.id"],
+    ],
+  },
+  {
+    title: "Project",
+    links: [
+      ["Source code", "https://github.com/daodudestiny56-netizen/beatme"],
+      ["Testnet explorer", "https://testnet.explorer.nervos.org"],
+    ],
+  },
+] as const;
+
 function Footer() {
   return (
     <footer className="border-t border-white/[0.06] pb-[env(safe-area-inset-bottom)]">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 text-sm text-ink-400 sm:flex-row sm:items-center sm:justify-between">
-        <Logo />
-        <p>Built on CKB and Fiber Network for the Fiber Network Product Hackathon. Testnet only.</p>
+      <div className="mx-auto grid max-w-6xl gap-12 px-5 pt-16 pb-12 sm:grid-cols-3 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+        <div className="sm:col-span-3 md:col-span-1">
+          <Logo />
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink-400">
+            Challenge anyone to the games we grew up playing, with a CKB bounty paid over Fiber the
+            moment you win.
+          </p>
+        </div>
+        {FOOTER.map((column) => (
+          <div key={column.title}>
+            <p className="eyebrow text-ink-500">{column.title}</p>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              {column.links.map(([label, href]) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    className="text-ink-300 transition hover:text-ink-50"
+                    {...(href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="mx-auto flex max-w-6xl flex-col gap-2 border-t border-white/[0.06] px-5 py-6 text-xs text-ink-500 sm:flex-row sm:justify-between">
+        <p>© 2026 BeatMe. Testnet only: test CKB has no value.</p>
+        <p>Built for the Fiber Network &ldquo;Show Me the Use Case&rdquo; hackathon.</p>
       </div>
     </footer>
   );
@@ -383,6 +515,7 @@ export function Landing() {
         <HowItWorks />
         <Games />
         <FairPlay />
+        <Faq />
         <InstallSection />
       </main>
       <Footer />

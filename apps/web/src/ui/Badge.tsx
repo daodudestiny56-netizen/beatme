@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
 
-type Tone = "mint" | "gold" | "cream" | "neutral";
+type Tone = "mint" | "white" | "neutral";
 
 const tones: Record<Tone, string> = {
   mint: "border-mint/30 bg-mint/10 text-mint",
-  gold: "border-gold/30 bg-gold/10 text-gold",
-  cream: "border-cream/30 bg-cream/10 text-cream",
+  white: "border-white/25 bg-white/[0.08] text-ink-50",
   neutral: "border-white/10 bg-white/[0.04] text-ink-300",
 };
 

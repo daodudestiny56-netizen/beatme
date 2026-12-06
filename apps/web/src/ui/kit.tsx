@@ -23,19 +23,18 @@ export function Amount({ shannons, className = "" }: { shannons: string; classNa
   );
 }
 
-const STATUS: Record<BountyStatus, { label: string; tone: "mint" | "gold" | "cream" | "neutral" }> =
-  {
-    posted: { label: "Waiting", tone: "cream" },
-    accepted: { label: "Accepted", tone: "gold" },
-    locking: { label: "Locking", tone: "gold" },
-    locked: { label: "Locked", tone: "mint" },
-    in_game: { label: "Playing", tone: "mint" },
-    paid: { label: "Paid out", tone: "mint" },
-    released: { label: "Released", tone: "neutral" },
-    finished: { label: "Finished", tone: "neutral" },
-    lock_failed: { label: "Lock failed", tone: "neutral" },
-    cancelled: { label: "Cancelled", tone: "neutral" },
-  };
+const STATUS: Record<BountyStatus, { label: string; tone: "mint" | "white" | "neutral" }> = {
+  posted: { label: "Waiting", tone: "white" },
+  accepted: { label: "Accepted", tone: "white" },
+  locking: { label: "Locking", tone: "white" },
+  locked: { label: "Locked", tone: "mint" },
+  in_game: { label: "Playing", tone: "mint" },
+  paid: { label: "Paid out", tone: "mint" },
+  released: { label: "Released", tone: "neutral" },
+  finished: { label: "Finished", tone: "neutral" },
+  lock_failed: { label: "Lock failed", tone: "neutral" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
+};
 
 export function StatusPill({ status }: { status: BountyStatus }) {
   const { label, tone } = STATUS[status];
@@ -48,7 +47,7 @@ export function StatusPill({ status }: { status: BountyStatus }) {
 
 /** Initials on a colour picked from the user id, so each player is recognisable. */
 export function Avatar({ name, id, size = 36 }: { name: string; id: string; size?: number }) {
-  const hues = ["#18efb1", "#f2b544", "#ffe99b", "#98ffff", "#e0703c"];
+  const hues = ["#18efb1", "#b2ffe2", "#0b9e74", "#f6f6f3", "#a1a1aa"];
   const hue = hues[[...id].reduce((sum, c) => sum + c.charCodeAt(0), 0) % hues.length]!;
   const initials = name
     .replace(/^Player /, "")

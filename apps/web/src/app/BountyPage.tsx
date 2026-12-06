@@ -139,14 +139,14 @@ export function BountyPage({ id }: { id: string }) {
 
       <section className="surface relative overflow-hidden p-6 text-center">
         <div
-          className="absolute -top-24 left-1/2 size-64 -translate-x-1/2 rounded-full bg-gold/10 blur-3xl"
+          className="absolute -top-24 left-1/2 size-64 -translate-x-1/2 rounded-full bg-mint/10 blur-3xl"
           aria-hidden
         />
         <div className="relative">
           <div className="flex justify-center">
             <StatusPill status={bounty.status} />
           </div>
-          <p className="eyebrow mt-5 text-gold">{game.name}</p>
+          <p className="eyebrow mt-5 text-mint">{game.name}</p>
           <p className="mt-3 font-display text-5xl font-medium tracking-[-0.04em] text-ink-50">
             <Amount shannons={bounty.amount} />
           </p>

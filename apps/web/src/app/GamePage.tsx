@@ -223,7 +223,9 @@ export function GamePage({ id }: { id: string }) {
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-ink-50">
             {seat === me ? "You" : player.user.displayName}
-            {!player.connected && <span className="ml-2 text-xs font-normal text-cream">away</span>}
+            {!player.connected && (
+              <span className="ml-2 text-xs font-normal text-ink-100">away</span>
+            )}
           </p>
           <p className="text-xs text-ink-500">{seat === 0 ? "Moves first" : "Second"}</p>
         </div>
@@ -251,12 +253,12 @@ export function GamePage({ id }: { id: string }) {
       </div>
 
       {status !== "open" && !finished && (
-        <p className="rounded-md bg-cream/10 px-3 py-2 text-center text-sm text-cream">
+        <p className="rounded-md bg-white/[0.06] px-3 py-2 text-center text-sm text-ink-100">
           Reconnecting…
         </p>
       )}
       {away !== null && !finished && (
-        <p className="rounded-md bg-cream/10 px-3 py-2 text-center text-sm text-cream">
+        <p className="rounded-md bg-white/[0.06] px-3 py-2 text-center text-sm text-ink-100">
           Your opponent left. They forfeit in {Math.max(0, Math.ceil((away - now) / 1000))} s unless
           they come back.
         </p>
@@ -340,7 +342,7 @@ export function GamePage({ id }: { id: string }) {
       {result && (
         <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/60 p-4 backdrop-blur-sm sm:items-center">
           <div className="animate-rise surface w-full max-w-sm p-7 text-center">
-            <p className="eyebrow text-gold">{info.name}</p>
+            <p className="eyebrow text-mint">{info.name}</p>
             <h2 className={`mt-3 text-5xl ${iWon ? "text-mint" : "text-ink-50"}`}>
               {result.title}
             </h2>

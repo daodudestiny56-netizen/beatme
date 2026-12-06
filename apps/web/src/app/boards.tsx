@@ -1,7 +1,7 @@
 /**
  * The ten game boards. Each renders the player's view and sends moves; the server is the
  * referee. Move hints come from the same game modules the server uses, so they always agree.
- * Seat 0 is mint, seat 1 is gold.
+ * Seat 0 is mint, seat 1 is white.
  */
 import {
   BATTLESHIP_SIZE,
@@ -42,8 +42,8 @@ export interface BoardProps {
   onMove: (move: unknown) => void;
 }
 
-const SEAT_FILL = ["bg-mint", "bg-gold"] as const;
-const SEAT_TEXT = ["text-mint", "text-gold"] as const;
+const SEAT_FILL = ["bg-mint", "bg-ink-50"] as const;
+const SEAT_TEXT = ["text-mint", "text-ink-50"] as const;
 const other = (seat: Seat): Seat => (seat === 0 ? 1 : 0);
 
 // ---------------------------------------------------------------------------------------------
@@ -107,10 +107,10 @@ export function ChessBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
             <button
               key={square}
               onClick={() => click(square, piece)}
-              className={`relative flex aspect-square items-center justify-center text-[min(9vw,2.6rem)] leading-none ${dark ? "bg-[#a8774f]" : "bg-[#e9d3ae]"} ${selected === square ? "ring-4 ring-mint ring-inset" : ""}`}
+              className={`relative flex aspect-square items-center justify-center text-[min(9vw,2.6rem)] leading-none ${dark ? "bg-[#0f5c44]" : "bg-[#e6efe9]"} ${selected === square ? "ring-4 ring-mint ring-inset" : ""}`}
               aria-label={`${square}${piece ? ` ${piece}` : ""}${targets.has(square) ? ", move here" : ""}`}
             >
-              {last && <span className="absolute inset-0 bg-gold/35" />}
+              {last && <span className="absolute inset-0 bg-mint/35" />}
               {piece && (
                 <span
                   className={`relative ${piece === piece.toUpperCase() ? "text-[#fbfaf6] [text-shadow:0_0_2px_#000,0_1px_2px_#000]" : "text-[#1b1714] [text-shadow:0_0_1px_#fff8]"}`}
@@ -181,13 +181,13 @@ export function DraughtsBoard({ view, seat, myTurn, active, onMove }: BoardProps
                 setSelected(null);
               } else setSelected(legal.some((m) => m.path[0] === square) ? square : null);
             }}
-            className={`relative flex aspect-square items-center justify-center ${dark ? "bg-[#7a5232]" : "bg-[#e9d3ae]"} ${selected === square ? "ring-4 ring-mint ring-inset" : ""}`}
+            className={`relative flex aspect-square items-center justify-center ${dark ? "bg-[#0f5c44]" : "bg-[#e6efe9]"} ${selected === square ? "ring-4 ring-mint ring-inset" : ""}`}
             aria-label={`square ${square}${destinations.has(square) ? ", move here" : ""}`}
           >
-            {last && <span className="absolute inset-0 bg-gold/25" />}
+            {last && <span className="absolute inset-0 bg-mint/25" />}
             {piece && (
               <span
-                className={`relative flex size-[72%] items-center justify-center rounded-full border-2 shadow-[0_3px_0_rgb(0_0_0/0.35)] ${piece.seat === 0 ? "border-mint-deep bg-mint" : "border-[#b9822a] bg-gold"}`}
+                className={`relative flex size-[72%] items-center justify-center rounded-full border-2 shadow-[0_3px_0_rgb(0_0_0/0.35)] ${piece.seat === 0 ? "border-mint-deep bg-mint" : "border-ink-300 bg-ink-50"}`}
               >
                 {piece.king && <span className="text-sm font-black text-ink-950">♛</span>}
               </span>
@@ -212,7 +212,7 @@ function Seeds({ count }: { count: number }) {
       {Array.from({ length: Math.min(count, 12) }, (_, i) => (
         <span
           key={i}
-          className="size-2 rounded-full bg-[#d9c7a7] shadow-[inset_-1px_-1px_0_rgb(0_0_0/0.3)]"
+          className="size-2 rounded-full bg-ink-50 shadow-[inset_-1px_-1px_0_rgb(0_0_0/0.3)]"
         />
       ))}
     </span>
@@ -228,19 +228,19 @@ export function AyoBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
       key={absolute}
       disabled={!mine || !legal.has(index)}
       onClick={() => onMove(index)}
-      className={`relative flex aspect-square flex-col items-center justify-center gap-1 rounded-full bg-[#5a3a22] shadow-[inset_0_6px_14px_rgb(0_0_0/0.55)] transition ${mine && legal.has(index) ? "ring-2 ring-mint hover:bg-[#6b4629]" : ""} ${v.lastMove?.capturedPits.includes(absolute) ? "ring-2 ring-gold" : ""}`}
+      className={`relative flex aspect-square flex-col items-center justify-center gap-1 rounded-full bg-[#06241b] shadow-[inset_0_6px_14px_rgb(0_0_0/0.55)] transition ${mine && legal.has(index) ? "ring-2 ring-mint hover:bg-[#0a3226]" : ""} ${v.lastMove?.capturedPits.includes(absolute) ? "ring-2 ring-white" : ""}`}
       aria-label={`pit with ${v.pits[absolute]} seeds`}
     >
       <Seeds count={v.pits[absolute] ?? 0} />
-      <span className="absolute -bottom-0.5 text-[11px] font-semibold text-[#f3e4c8]">
+      <span className="absolute -bottom-0.5 text-[11px] font-semibold text-ink-100">
         {v.pits[absolute]}
       </span>
     </button>
   );
   const them = other(me);
   return (
-    <div className="rounded-2xl bg-[#8a5a33] p-3 shadow-[inset_0_2px_0_rgb(255_255_255/0.15),0_20px_40px_-20px_rgb(0_0_0/0.8)]">
-      <div className="mb-2 flex justify-between px-1 text-xs font-semibold text-[#f3e4c8]">
+    <div className="rounded-2xl bg-[#0e3b2d] p-3 shadow-[inset_0_2px_0_rgb(255_255_255/0.15),0_20px_40px_-20px_rgb(0_0_0/0.8)]">
+      <div className="mb-2 flex justify-between px-1 text-xs font-semibold text-ink-100">
         <span>Opponent captured: {v.captured[them]}</span>
       </div>
       <div className="grid grid-cols-6 gap-2">
@@ -250,7 +250,7 @@ export function AyoBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
       <div className="grid grid-cols-6 gap-2">
         {Array.from({ length: 6 }, (_, i) => pit(me * 6 + i, seat !== null, i))}
       </div>
-      <div className="mt-2 flex justify-between px-1 text-xs font-semibold text-[#f3e4c8]">
+      <div className="mt-2 flex justify-between px-1 text-xs font-semibold text-ink-100">
         <span>You captured: {v.captured[me]}</span>
         {v.lastMove?.grandSlam && <span>Grand slam: no capture</span>}
       </div>
@@ -267,7 +267,7 @@ export function ConnectFourBoard({ view, seat, myTurn, active, onMove }: BoardPr
   const legal = new Set(seat !== null && myTurn && active ? connectFour.legalMoves(v, seat) : []);
   const win = new Set(v.winLine ?? []);
   return (
-    <div className="grid grid-cols-7 gap-1.5 rounded-2xl bg-[#1b3a8a] p-2.5">
+    <div className="grid grid-cols-7 gap-1.5 rounded-2xl bg-[#0e3b2d] p-2.5">
       {Array.from({ length: 7 }, (_, col) => (
         <button
           key={col}
@@ -362,7 +362,7 @@ export function DotsBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
     const c = i % 5;
     return { x1: P + c * S, y1: P + r * S, x2: P + c * S, y2: P + (r + 1) * S };
   };
-  const colours = ["#18efb1", "#f2b544"];
+  const colours = ["#18efb1", "#f6f6f3"];
   return (
     <svg viewBox={`0 0 ${S * 4 + P * 2} ${S * 4 + P * 2}`} className="w-full rounded-xl bg-ink-900">
       {v.boxes.map((owner, box) =>
@@ -431,7 +431,7 @@ export function ReversiBoard({ view, seat, myTurn, active, onMove }: BoardProps)
           )}
           {legal.has(square) && <span className="size-1/4 rounded-full bg-mint/70" />}
           {v.lastMove?.square === square && (
-            <span className="absolute inset-0 rounded-sm ring-2 ring-gold ring-inset" />
+            <span className="absolute inset-0 rounded-sm ring-2 ring-white ring-inset" />
           )}
         </button>
       ))}
@@ -453,7 +453,7 @@ export function RpsBoard({ view, seat, active, onMove }: BoardProps) {
       <div className="flex items-center justify-center gap-6 font-display text-6xl font-medium">
         <span className="text-mint">{v.score[me]}</span>
         <span className="text-ink-500">:</span>
-        <span className="text-gold">{v.score[other(me)]}</span>
+        <span className="text-ink-50">{v.score[other(me)]}</span>
       </div>
       <p className="text-center text-sm text-ink-400">
         {v.yourChoice ? `You chose ${v.yourChoice}. ` : "Choose your move. "}
@@ -484,7 +484,7 @@ export function RpsBoard({ view, seat, active, onMove }: BoardProps) {
                 ) : round.winner === me ? (
                   <span className="text-mint">you won</span>
                 ) : (
-                  <span className="text-gold">they won</span>
+                  <span className="text-ink-50">they won</span>
                 )}
               </span>
             </li>
@@ -510,7 +510,7 @@ function placementCells(ships: ShipPlacement[]): number[][] {
 }
 
 function Grid({ children }: { children: ReactNode }) {
-  return <div className="grid grid-cols-10 gap-0.5 rounded-lg bg-[#0b2235] p-1">{children}</div>;
+  return <div className="grid grid-cols-10 gap-0.5 rounded-lg bg-ink-800 p-1">{children}</div>;
 }
 
 export function BattleshipBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
@@ -531,7 +531,7 @@ export function BattleshipBoard({ view, seat, myTurn, active, onMove }: BoardPro
           {Array.from({ length: 100 }, (_, cell) => (
             <span
               key={cell}
-              className={`aspect-square rounded-[2px] ${(v.placed[me] ? new Set((v.yourFleet ?? []).flat()) : mine).has(cell) ? "bg-ink-300" : "bg-[#123450]"}`}
+              className={`aspect-square rounded-[2px] ${(v.placed[me] ? new Set((v.yourFleet ?? []).flat()) : mine).has(cell) ? "bg-ink-300" : "bg-ink-900"}`}
             />
           ))}
         </Grid>
@@ -569,7 +569,7 @@ export function BattleshipBoard({ view, seat, myTurn, active, onMove }: BoardPro
                 key={cell}
                 disabled={!canFire || shot !== undefined}
                 onClick={() => onMove({ type: "fire", cell })}
-                className={`flex aspect-square items-center justify-center rounded-[2px] text-xs ${sunkTheirs.has(cell) ? "bg-clay" : shot ? "bg-gold" : shot === false ? "bg-[#123450] text-ink-500" : "bg-[#123450] enabled:hover:bg-[#1d4c70]"}`}
+                className={`flex aspect-square items-center justify-center rounded-[2px] text-xs ${sunkTheirs.has(cell) ? "bg-mint" : shot ? "bg-ink-50" : shot === false ? "bg-ink-900 text-ink-500" : "bg-ink-900 enabled:hover:bg-ink-700"}`}
               >
                 {shot === false && "•"}
               </button>
@@ -585,7 +585,7 @@ export function BattleshipBoard({ view, seat, myTurn, active, onMove }: BoardPro
             return (
               <span
                 key={cell}
-                className={`flex aspect-square items-center justify-center rounded-[2px] text-xs ${shot ? "bg-clay" : myFleet.has(cell) ? "bg-ink-400" : "bg-[#123450]"} ${shot === false ? "text-ink-500" : ""}`}
+                className={`flex aspect-square items-center justify-center rounded-[2px] text-xs ${shot ? "bg-ink-50" : myFleet.has(cell) ? "bg-ink-400" : "bg-ink-900"} ${shot === false ? "text-ink-500" : ""}`}
               >
                 {shot === false && "•"}
               </span>
@@ -652,7 +652,7 @@ export function LudoBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
         {row(me)}
       </div>
       <div>
-        <p className="eyebrow mb-2 text-gold">Opponent</p>
+        <p className="eyebrow mb-2 text-ink-50">Opponent</p>
         {row(other(me))}
       </div>
     </div>

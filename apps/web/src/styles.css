@@ -36,16 +36,11 @@
   --color-ink-100: #ececee;
   --color-ink-50: #f6f6f3;
 
-  /* Brand: CKB mint is the accent (and a nod to Nigeria's green); no purple anywhere */
+  /* Brand: white, green and black only. CKB mint is the one accent (and a nod to Nigeria's green) */
   --color-mint: #18efb1;
   --color-mint-soft: #b2ffe2;
   --color-mint-deep: #0b9e74;
-  /* Local warmth: the Ayo board's wood and the clay of a market stall */
-  --color-gold: #f2b544;
-  --color-clay: #e0703c;
   /* Status */
-  --color-cream: #ffe99b;
-  --color-sky: #98ffff;
   --color-danger: #ff6b6b;
 
   /* Shape: soft panels and pill controls (as on opencircle.cc and tokenaires.cc) */

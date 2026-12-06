@@ -76,7 +76,7 @@ export function SignIn() {
           </p>
         </div>
         <div className="mt-8 flex items-center justify-between">
-          <Badge tone="cream" dot>
+          <Badge tone="white" dot>
             Testnet
           </Badge>
           <Link href="~/" className="text-sm text-ink-400 hover:text-ink-50">

@@ -134,7 +134,7 @@ export function CreateChallenge({ game, onClose }: { game: GameInfo | null; onCl
             </div>
           </fieldset>
 
-          {problem && <p className="text-sm text-cream">{problem}</p>}
+          {problem && <p className="text-sm text-ink-100">{problem}</p>}
           <ErrorNote error={create.error} />
           <Button
             size="lg"

@@ -110,7 +110,7 @@ function WithdrawSheet({
       <button className="mt-2 text-sm text-mint" onClick={() => setAmount(formatCkb(available))}>
         Use all {formatCkb(available)} CKB
       </button>
-      {problem && <p className="mt-3 text-sm text-cream">{problem}</p>}
+      {problem && <p className="mt-3 text-sm text-ink-100">{problem}</p>}
       <div className="mt-3">
         <ErrorNote error={withdraw.error} />
       </div>
@@ -163,7 +163,7 @@ export function WalletTab() {
         <div className="relative">
           <div className="flex items-center justify-between">
             <p className="eyebrow text-ink-400">Available</p>
-            <Badge tone="cream">Hosted · Testnet</Badge>
+            <Badge tone="white">Hosted · Testnet</Badge>
           </div>
           {data ? (
             <p className="mt-3 font-display text-5xl font-medium tracking-[-0.04em] text-ink-50">

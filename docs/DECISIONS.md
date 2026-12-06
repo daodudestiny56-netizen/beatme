@@ -204,3 +204,16 @@ Every technical decision we make, with the reason. Newest at the bottom. If a de
 - Hosted wallet nodes are configured as `WALLET_NODES=name=url,...` and registered at startup with their pubkey read from the node.
 
 **Why:** the live testnet run showed a second withdrawal a few seconds after the first fails with `TransactionFailedToResolve`, because it tries to spend the first one's change before the node knows about it. Serialising fixed it (two back-to-back withdrawals passed). The live run also showed liquidity drift is real: wallet-1 ran down to 36.82 CKB and the balance check correctly refused a 61 CKB withdrawal.
+
+## D30. How the referee locks, pays out and recovers (6 Dec 2026)
+
+**Decision:**
+
+- **Accept** claims the bounty with a conditional update (only one of two racing opponents wins), then locks it before answering: new preimage (encrypted at rest with AES-256-GCM, `PREIMAGE_KEY`), hold invoice on the opponent's node, payment from the challenger's node, and a wait (up to `BOUNTY_LOCK_TIMEOUT_SECONDS`) for the invoice to be `Received`.
+- **Any lock failure** cancels the invoice, returning anything already held, and ends the bounty as `lock_failed`. Nothing is taken.
+- **Settle and release are idempotent:** they read the invoice state first, so a retry after a crash never pays twice. A bounty becomes `paid` only when the challenger's payment shows `Success`, and `released` only when it shows `Failed` (funds back).
+- **Every Fiber call** is written to the `payments` table.
+- **On startup** the server recovers: a bounty caught in `accepted`/`locking` is released and marked `lock_failed`; a game with a recorded outcome but no payout is paid out. Posted bounties expire after 24 hours (checked every minute).
+- A free-play challenge creates the game room on accept and never touches Fiber.
+
+**Why:** the live testnet run showed `cancel_invoice` returns `Cancelled` immediately while the challenger's funds come back a moment later. Marking the bounty `released` at that point would tell the user their money was back before it was. Waiting for the payer's side made all three live runs exact to the shannon.

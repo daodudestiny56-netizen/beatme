@@ -186,15 +186,15 @@ Goal: the `GameModule` interface and the tools every game uses.
 
 The core of the product. We go slowly here.
 
-- [ ] `POST /bounties`: create a bounty (friend link or open), with limits checked
-- [ ] `POST /bounties/:id/accept`: generate the preimage and hash, store the preimage encrypted, create the hold invoice on the opponent's node, pay from the challenger's node
-- [ ] Poller: `get_invoice` until `Received`, then the bounty becomes `locked`; if it fails, `lock_failed`
-- [ ] Referee: on the game result, `settle_invoice` (opponent won) or `cancel_invoice` (challenger won, draw, abandoned, flagged)
-- [ ] Recovery on restart: any bounty left in `locking`, `locked` or `in_game` is resumed or released
-- [ ] Every payment step written to the `payments` table
-- [ ] End-to-end test on testnet: opponent wins and is paid; challenger wins and the funds are released
+- [x] `POST /bounties`: create a bounty (friend link or open), with 18+, balance and amount limits checked; random challenger seat; `GET /bounties/open`, `GET /bounties/:id`, `GET /me/bounties`, `POST /bounties/:id/cancel`
+- [x] `POST /bounties/:id/accept`: race-safe claim, preimage encrypted with AES-256-GCM, hold invoice on the opponent's node, paid from the challenger's node
+- [x] Poller: `get_invoice` until `Received`, then the bounty becomes `locked`; any failure cancels the invoice and ends as `lock_failed`
+- [x] Referee: `settle_invoice` (opponent won) or `cancel_invoice` (anything else), idempotent, final status only once the payer's side confirms (D30)
+- [x] Recovery on restart: mid-lock bounties released, unfinished payouts completed, games in progress left to the game server; posted bounties expire after 24 h
+- [x] Every payment step written to the `payments` table
+- [x] 22 tests on the fake network (balances checked at every step), plus the live test (`FIBER_LIVE=1`)
 
-**Done when:** both end-to-end tests pass on testnet three times in a row.
+**Done when:** both end-to-end tests pass on testnet three times in a row. **Passed 6 Dec**: 3 runs x 2 flows, balances exact to the shannon.
 
 ### Session 17: Game server over WebSocket [A]
 

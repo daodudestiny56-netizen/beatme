@@ -9,12 +9,20 @@ import { joyIdCredentialCheck, type JoyIdCredentialCheck } from "./auth/verify.j
 import type { Config } from "./config.js";
 import type { Db } from "./db/client.js";
 import { AppError, errorBody } from "./errors.js";
+import { fiberDirectory, type FiberDirectory } from "./fiber/nodes.js";
+import { treasurySender, type OnchainSender } from "./wallet/onchain.js";
+import { walletRoutes } from "./wallet/routes.js";
+import { WalletService } from "./wallet/service.js";
 
 export interface AppDeps {
   config: Config;
   db: Db;
   /** Defaults to JoyID's credential API; tests pass a stub. */
   checkJoyIdCredential?: JoyIdCredentialCheck;
+  /** Defaults to real Fiber RPC clients; tests pass a fake network. */
+  fiber?: FiberDirectory;
+  /** Defaults to the treasury wallet if TREASURY_PRIVATE_KEY is set, else withdrawals are off. */
+  onchain?: OnchainSender | null;
 }
 
 function loggerOptions(config: Config): FastifyServerOptions["logger"] {
@@ -33,6 +41,8 @@ export async function buildApp({
   config,
   db,
   checkJoyIdCredential = joyIdCredentialCheck(config.JOYID_SERVER_URL),
+  fiber = fiberDirectory(config),
+  onchain = config.TREASURY_PRIVATE_KEY ? treasurySender(config.TREASURY_PRIVATE_KEY) : null,
 }: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({ logger: loggerOptions(config), trustProxy: true });
   app.decorateRequest("user", null);
@@ -86,6 +96,8 @@ export async function buildApp({
   });
 
   authRoutes(app, { db, config, checkJoyIdCredential });
+  const wallet = new WalletService({ db, config, fiber, onchain, log: app.log });
+  walletRoutes(app, { db, wallet });
 
   return app;
 }

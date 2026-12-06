@@ -275,9 +275,27 @@ export class BountyService {
     if (row.status !== "posted" || row.expiresAt.getTime() < Date.now()) {
       throw new AppError("bounty_unavailable", "This bounty is no longer available.");
     }
-    // A paid bounty needs the opponent's own wallet to receive it (first real use: assign one).
-    if (!isFreePlay({ amount: row.amount.toString() })) await this.deps.wallet.nodeFor(user);
     row = await this.move(row, "accept", { opponentId: user.id });
+    // A paid bounty needs the opponent's own wallet to receive it. Assigned only now, after this
+    // accept won (only one can), so racing throwaway accounts cannot each claim a node.
+    if (!isFreePlay({ amount: row.amount.toString() })) {
+      try {
+        await this.deps.wallet.nodeFor(user);
+      } catch (error) {
+        // No wallet for them: put the bounty back up for someone else, untouched.
+        await this.deps.db
+          .update(bounties)
+          .set({ status: "posted", opponentId: null, updatedAt: new Date() })
+          .where(
+            and(
+              eq(bounties.id, row.id),
+              eq(bounties.status, "accepted"),
+              eq(bounties.opponentId, user.id),
+            ),
+          );
+        throw error;
+      }
+    }
 
     if (!isFreePlay({ amount: row.amount.toString() })) row = await this.lock(row);
     await this.createGame(row);
@@ -544,6 +562,36 @@ export class BountyService {
     }
     released += await this.retryStuckLocks();
     return { released, paidOut };
+  }
+
+  /**
+   * Pays out games that ended but whose payout failed (a node was briefly unreachable). Runs
+   * every minute; only games finished over a minute ago, so it never races a live payout.
+   */
+  async retryPayouts(olderThan = new Date(Date.now() - 60_000)): Promise<number> {
+    const { db, log } = this.deps;
+    const unpaid = await db
+      .select({ id: bounties.id, outcome: games.outcome })
+      .from(bounties)
+      .innerJoin(games, eq(games.bountyId, bounties.id))
+      .where(
+        and(
+          inArray(bounties.status, ["locked", "in_game"] satisfies BountyStatus[]),
+          eq(games.status, "finished"),
+          lt(games.updatedAt, olderThan),
+        ),
+      );
+    let done = 0;
+    for (const { id, outcome } of unpaid) {
+      if (!outcome) continue;
+      try {
+        await this.finishGame(id, outcome as GameOutcome);
+        done++;
+      } catch (error) {
+        log.warn({ err: error, bountyId: id }, "payout retry failed; will try again");
+      }
+    }
+    return done;
   }
 
   /**

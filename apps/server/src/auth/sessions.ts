@@ -34,7 +34,10 @@ export async function deleteSession(db: Db, token: string) {
 
 /** Deletes expired sessions and sign-in challenges, so the tables do not grow forever. */
 export async function pruneExpiredAuth(db: Db, now = new Date()) {
-  const gone = await db.delete(sessions).where(lt(sessions.expiresAt, now)).returning();
+  const gone = await db
+    .delete(sessions)
+    .where(lt(sessions.expiresAt, now))
+    .returning({ id: sessions.tokenHash });
   const stale = await db
     .delete(authChallenges)
     .where(lt(authChallenges.expiresAt, now))

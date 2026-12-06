@@ -112,8 +112,9 @@ describe("deposits", () => {
     const p = await player();
     chain.sweepWorks = false;
     chain.send(p.user.id, 200n * CKB);
-    // The payment goes through, but the hub cannot be asked how it ended (a timeout).
+    // The payment goes through, but neither side can be asked how it ended (both time out).
     fiber.failNext("hub", "get_payment");
+    fiber.failNext(p.node, "get_invoice");
     await expect(check(p)).rejects.toThrow();
     expect(fiber.balance(p.node).local).toBe(200n * CKB); // it did land
     expect((await history(p))[0]).toMatchObject({ kind: "deposit", status: "pending" });
@@ -123,7 +124,30 @@ describe("deposits", () => {
     expect(await app.deposits!.pending(p.user.id)).toBe(0n);
     const txns = (await history(p)).filter((t) => t.kind === "deposit");
     expect(txns).toHaveLength(1);
-    expect(txns[0]!.status).toBe("succeeded");
+    expect(txns[0]).toMatchObject({ status: "succeeded" });
+  });
+
+  it("never sweeps a deposit that is not confirmed yet; it is credited once it is", async () => {
+    const p = await player();
+    chain.send(p.user.id, 100n * CKB);
+    chain.sendUnconfirmed(p.user.id, 70n * CKB);
+    await check(p);
+    expect(fiber.balance(p.node).local).toBe(100n * CKB);
+    expect(chain.unconfirmed.get(p.user.id)).toHaveLength(1); // untouched by the sweep
+    chain.confirm(p.user.id);
+    await check(p);
+    expect(fiber.balance(p.node).local).toBe(170n * CKB);
+  });
+
+  it("does not let a sliver left on one deposit block the next ones", async () => {
+    const p = await player();
+    fiber.setInbound(p.node, 101n * CKB); // room for 100 after the margin
+    chain.send(p.user.id, 100n * CKB + CKB / 2n); // leaves 0.5 CKB owed
+    await check(p);
+    fiber.setInbound(p.node, 500n * CKB);
+    chain.send(p.user.id, 50n * CKB);
+    await check(p);
+    expect(fiber.balance(p.node).local).toBe(150n * CKB); // the 0.5 CKB sliver waits, the 50 went in
   });
 
   it("checks only watched addresses and players still owed CKB", async () => {

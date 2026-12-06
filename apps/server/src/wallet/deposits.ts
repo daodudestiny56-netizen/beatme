@@ -7,7 +7,7 @@
  * 3. the on-chain CKB is swept to the treasury, which backs withdrawals.
  */
 import type { DepositInfo } from "@beatme/shared";
-import { and, asc, desc, eq, gt, lt, sql } from "drizzle-orm";
+import { and, asc, eq, gt, lt, sql } from "drizzle-orm";
 import type { FastifyBaseLogger } from "fastify";
 
 import type { Db } from "../db/client.js";
@@ -85,7 +85,7 @@ export class DepositService {
       if (cells.length > 0) {
         // The deposit is recorded, so the cells can move to the treasury, which pays withdrawals.
         const swept = await chain
-          .sweep(user.id)
+          .sweep(user.id, cells)
           .catch((error: unknown) => log.warn({ err: error, userId: user.id }, "sweep failed"));
         if (swept) log.info({ userId: user.id, tx: swept }, "deposit swept to the treasury");
       }
@@ -109,7 +109,7 @@ export class DepositService {
     if (open.length === 0) return;
 
     for (const row of open.filter((r) => r.creditingHash)) {
-      const result = await wallet.hubPaymentResult(row.creditingHash!);
+      const result = await wallet.creditResult(user, row.creditingHash!);
       if (result === "Pending") return; // still in flight: wait for it before paying anything else
       await db
         .update(deposits)
@@ -117,30 +117,17 @@ export class DepositService {
           credited: result === "Success" ? row.credited + row.creditingAmount! : row.credited,
           creditingHash: null,
           creditingAmount: null,
+          creditingTxnId: null,
         })
         .where(eq(deposits.id, row.id));
-      // The history row of that credit is still pending (its reference is only set on success).
-      const [txn] = await db
-        .select({ id: walletTxns.id })
-        .from(walletTxns)
-        .where(
-          and(
-            eq(walletTxns.userId, user.id),
-            eq(walletTxns.kind, "deposit"),
-            eq(walletTxns.status, "pending"),
-            eq(walletTxns.amount, row.creditingAmount!),
-          ),
-        )
-        .orderBy(desc(walletTxns.createdAt))
-        .limit(1);
-      if (txn) {
+      if (row.creditingTxnId) {
         await db
           .update(walletTxns)
           .set({
             status: result === "Success" ? "succeeded" : "failed",
             reference: row.txHash,
           })
-          .where(eq(walletTxns.id, txn.id));
+          .where(and(eq(walletTxns.id, row.creditingTxnId), eq(walletTxns.status, "pending")));
       }
       if (result === "Success") row.credited += row.creditingAmount!;
     }
@@ -148,18 +135,31 @@ export class DepositService {
     await wallet.nodeFor(user); // a deposit is a first real use: make sure they have a node
     let room = (await wallet.receivable(user)) - MARGIN;
     for (const row of open) {
-      const give = row.amount - row.credited < room ? row.amount - row.credited : room;
-      if (give < MIN_CREDIT) return;
-      await wallet.creditFromHub(user, "deposit", give, row.txHash, "BeatMe deposit", (hash) =>
-        db
-          .update(deposits)
-          .set({ creditingHash: hash, creditingAmount: give })
-          .where(eq(deposits.id, row.id))
-          .then(() => undefined),
+      const owed = row.amount - row.credited;
+      if (owed < MIN_CREDIT) continue; // a sliver left on this one: do not let it block the rest
+      if (room < MIN_CREDIT) return; // the wallet is full for now
+      const give = owed < room ? owed : room;
+      await wallet.creditFromHub(
+        user,
+        "deposit",
+        give,
+        row.txHash,
+        "BeatMe deposit",
+        (hash, txnId) =>
+          db
+            .update(deposits)
+            .set({ creditingHash: hash, creditingAmount: give, creditingTxnId: txnId })
+            .where(eq(deposits.id, row.id))
+            .then(() => undefined),
       );
       await db
         .update(deposits)
-        .set({ credited: row.credited + give, creditingHash: null, creditingAmount: null })
+        .set({
+          credited: row.credited + give,
+          creditingHash: null,
+          creditingAmount: null,
+          creditingTxnId: null,
+        })
         .where(eq(deposits.id, row.id));
       room -= give;
     }

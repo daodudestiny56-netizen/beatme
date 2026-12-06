@@ -43,6 +43,13 @@
       "when": 1796565204945,
       "tag": "0005_deposit_credit_in_flight",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796568279584,
+      "tag": "0006_payment_tracking",
+      "breakpoints": true
     }
   ]
 }

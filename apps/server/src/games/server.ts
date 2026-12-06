@@ -115,13 +115,17 @@ export class GameServer {
     }
     if (room.status === "active") {
       this.scheduleClock(room);
-      this.scheduleTimeLimit(room);
+      // The limit counts from the game's creation, so a restart does not give it a fresh hour.
+      this.scheduleTimeLimit(room, game.createdAt.getTime());
     }
     return room;
   }
 
   async snapshot(gameRowId: string, viewerId: string) {
-    return (await this.room(gameRowId)).snapshot(viewerId);
+    const room = await this.room(gameRowId);
+    const view = room.snapshot(viewerId);
+    this.unloadIfDone(room); // a finished game loaded only to be looked at need not stay
+    return view;
   }
 
   async handle(conn: Connection, message: ClientMessage): Promise<void> {
@@ -297,10 +301,11 @@ export class GameServer {
   }
 
   /** Ends a game that reaches MAX_GAME_MS as a draw, so its bounty is released in time. */
-  private scheduleTimeLimit(room: Room) {
+  private scheduleTimeLimit(room: Room, startedAt = this.now()) {
+    const limit = this.options.maxGameMs ?? MAX_GAME_MS;
     room.setTimer(
       "time-limit",
-      this.options.maxGameMs ?? MAX_GAME_MS,
+      Math.max(0, startedAt + limit - this.now()),
       () =>
         void room.enqueue(() => {
           if (room.status !== "active") return;
@@ -321,6 +326,9 @@ export class GameServer {
         state: room.state,
         moves: room.moves,
         remainingMs: room.remainingMs,
+        // Saved with the final state, so an unloaded room never comes back as still active.
+        status: room.status,
+        outcome: room.outcome,
         updatedAt: new Date(),
       })
       .where(eq(games.id, room.gameRowId));
@@ -357,9 +365,10 @@ export class GameServer {
         amount: bounty.amount.toString(),
       });
     } catch (error) {
-      // The outcome is saved; startup recovery completes the payout.
+      // The outcome is saved; the payout retry (every minute) completes it.
       this.deps.log.error({ err: error, bountyId: room.bountyId }, "payout after game failed");
     }
+    this.unloadIfDone(room);
   }
 
   /** A finished room nobody is watching is dropped from memory (it is saved in the database). */

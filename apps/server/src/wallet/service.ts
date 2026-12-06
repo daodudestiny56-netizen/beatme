@@ -14,14 +14,14 @@ import {
   type WalletTxn,
   type WalletTxnKind,
 } from "@beatme/shared";
-import { and, desc, eq, gt, inArray } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNotNull, isNull, lt, sql } from "drizzle-orm";
 import type { FastifyBaseLogger } from "fastify";
 
 import type { Config } from "../config.js";
 import type { Db } from "../db/client.js";
-import { walletNodes, walletTxns } from "../db/schema.js";
+import { bounties, users, walletNodes, walletTxns } from "../db/schema.js";
 import { AppError } from "../errors.js";
-import { FiberRpcError, type FiberApi } from "../fiber/client.js";
+import type { FiberApi } from "../fiber/client.js";
 import type { FiberDirectory } from "../fiber/nodes.js";
 import { waitForPayment } from "../fiber/payments.js";
 import { assignWalletNode, type UserRow } from "../users/service.js";
@@ -47,32 +47,46 @@ export interface WalletDeps {
   fiber: FiberDirectory;
   /** Null when no treasury key is configured: withdrawals are switched off. */
   onchain: OnchainSender | null;
-  log: Pick<FastifyBaseLogger, "error">;
+  log: Pick<FastifyBaseLogger, "error" | "warn">;
 }
 
 const INVOICE_EXPIRY_SECONDS = 600;
 
-type PaymentResult = "Success" | "Failed" | "Pending";
+export type PaymentResult = "Success" | "Failed" | "Pending";
 
 /**
- * How a payment ended: Success, Failed, or Pending when Fiber cannot say yet (still in flight, or
- * the node did not answer). Never guesses "Failed" from a timeout: the payment may still land.
+ * How a payment ended: Success, Failed, or Pending when it cannot be known yet. Never guesses
+ * "Failed" from a timeout or an RPC error, since the payment may still land.
+ *
+ * The payer's record is asked first. If that is unclear, the payee's invoice has the final word:
+ * Paid means it arrived; an invoice still Open is cancelled first (so it can never be paid
+ * later) and then counts as failed; Cancelled or Expired means it never arrived.
  */
-async function paymentResult(payer: FiberApi, paymentHash: string): Promise<PaymentResult> {
+export async function settledResult(
+  payer: FiberApi,
+  payee: FiberApi,
+  paymentHash: string,
+): Promise<PaymentResult> {
   try {
-    const { status } = await waitForPayment(payer, paymentHash);
-    return status === "Success" ? "Success" : status === "Failed" ? "Failed" : "Pending";
-  } catch (error) {
-    // The node answered that it has no such payment: it was never sent.
-    if (error instanceof FiberRpcError) return "Failed";
+    if ((await waitForPayment(payer, paymentHash)).status === "Success") return "Success";
+  } catch {
+    // The payer does not know the payment (or did not answer): ask the payee.
+  }
+  try {
+    let status = await payee.getInvoiceStatus(paymentHash);
+    if (status === "Open") status = await payee.cancelInvoice(paymentHash);
+    if (status === "Paid") return "Success";
+    if (status === "Cancelled" || status === "Expired") return "Failed";
+    return "Pending";
+  } catch {
     return "Pending";
   }
 }
 
 /** Sends a payment and waits for its result. A send that errors may still have gone out. */
-async function sendAndWait(payer: FiberApi, invoice: string, paymentHash: string) {
+async function sendAndSettle(payer: FiberApi, payee: FiberApi, invoice: string, hash: string) {
   await payer.sendPayment({ invoice }).catch(() => undefined);
-  return paymentResult(payer, paymentHash);
+  return settledResult(payer, payee, hash);
 }
 
 export class WalletService {
@@ -209,19 +223,20 @@ export class WalletService {
     amount: bigint,
     reference: string | null,
     description: string,
-    /** Called with the payment hash before paying, so a caller can resume an unclear payment. */
-    beforePaying?: (paymentHash: string) => Promise<void>,
+    /** Called before paying, so a caller can resume an unclear payment later. */
+    beforePaying?: (paymentHash: string, txnId: string) => Promise<void>,
   ): Promise<WalletTxn> {
-    const { fiber } = this.deps;
+    const { db, fiber } = this.deps;
     const userNode = await this.nodeFor(user);
-    return this.record(user, kind, amount, async () => {
+    return this.record(user, kind, amount, async (txnId) => {
       const { invoice, paymentHash } = await userNode.newInvoice({
         amount,
         description,
         expirySeconds: INVOICE_EXPIRY_SECONDS,
       });
-      await beforePaying?.(paymentHash);
-      const result = await sendAndWait(fiber.hub, invoice, paymentHash);
+      await db.update(walletTxns).set({ paymentHash }).where(eq(walletTxns.id, txnId));
+      await beforePaying?.(paymentHash, txnId);
+      const result = await sendAndSettle(fiber.hub, userNode, invoice, paymentHash);
       if (result === "Failed") {
         throw new AppError(
           "fiber_unavailable",
@@ -236,9 +251,98 @@ export class WalletService {
     });
   }
 
-  /** How a hub payment ended, for resuming a credit whose result was unclear. */
-  hubPaymentResult(paymentHash: string): Promise<PaymentResult> {
-    return paymentResult(this.deps.fiber.hub, paymentHash);
+  /** How a hub-to-user credit ended, for resuming one whose result was unclear. */
+  async creditResult(user: UserRow, paymentHash: string): Promise<PaymentResult> {
+    return settledResult(this.deps.fiber.hub, await this.nodeFor(user), paymentHash);
+  }
+
+  /**
+   * Finishes withdrawals left pending because their Fiber leg was unclear. If the user's CKB did
+   * reach the hub, the on-chain payment is sent; if not, the withdrawal is marked failed. The row
+   * is claimed ("sending") before the on-chain send, so a crash can never send it twice: a row
+   * stuck at "sending" needs a person to check it.
+   */
+  async reconcileWithdrawals(olderThanMs = 2 * 60_000): Promise<number> {
+    const { db, fiber, onchain, log } = this.deps;
+    if (!onchain) return 0;
+    const stuck = await db
+      .select({ txn: walletTxns, user: users })
+      .from(walletTxns)
+      .innerJoin(users, eq(users.id, walletTxns.userId))
+      .where(
+        and(
+          eq(walletTxns.kind, "withdraw"),
+          eq(walletTxns.status, "pending"),
+          isNull(walletTxns.reference),
+          isNotNull(walletTxns.paymentHash),
+          lt(walletTxns.createdAt, new Date(Date.now() - olderThanMs)),
+        ),
+      );
+    let finished = 0;
+    for (const { txn, user } of stuck) {
+      if (this.busy.has(user.id)) continue; // a withdrawal for this user is running right now
+      try {
+        const result = await settledResult(await this.nodeFor(user), fiber.hub, txn.paymentHash!);
+        if (result === "Pending") continue;
+        if (result === "Failed") {
+          await db.update(walletTxns).set({ status: "failed" }).where(eq(walletTxns.id, txn.id));
+          finished++;
+          continue;
+        }
+        const [claimed] = await db
+          .update(walletTxns)
+          .set({ reference: "sending" })
+          .where(and(eq(walletTxns.id, txn.id), isNull(walletTxns.reference)))
+          .returning();
+        if (!claimed) continue;
+        const hash = await onchain.send(user.address, txn.amount);
+        await db
+          .update(walletTxns)
+          .set({ status: "succeeded", reference: hash })
+          .where(eq(walletTxns.id, txn.id));
+        finished++;
+      } catch (error) {
+        log.error({ err: error, txnId: txn.id }, "could not finish a pending withdrawal");
+      }
+    }
+    return finished;
+  }
+
+  /**
+   * Gives idle, empty wallet nodes back to the pool, so nodes taken by accounts that never came
+   * back are not lost. Only an account over `idleMs` old, with no wallet or bounty activity for
+   * that long, no open bounty, and nothing in its wallet. Anyone with CKB keeps their node.
+   */
+  async releaseIdleNodes(idleMs = 3 * 24 * 60 * 60 * 1000): Promise<number> {
+    const { db, log } = this.deps;
+    const cutoff = new Date(Date.now() - idleMs);
+    const idle = await db
+      .select()
+      .from(users)
+      .where(
+        and(
+          isNotNull(users.walletNodeId),
+          lt(users.createdAt, cutoff),
+          sql`not exists (select 1 from ${walletTxns} where ${walletTxns.userId} = ${users.id} and ${walletTxns.createdAt} > ${cutoff})`,
+          sql`not exists (select 1 from ${bounties} where (${bounties.challengerId} = ${users.id} or ${bounties.opponentId} = ${users.id}) and (${bounties.updatedAt} > ${cutoff} or ${bounties.status} in ('posted', 'accepted', 'locking', 'locked', 'in_game')))`,
+        ),
+      );
+    let released = 0;
+    for (const user of idle) {
+      try {
+        const { available, locked } = await this.balances(user);
+        if (available !== 0n || locked !== 0n) continue;
+        const [freed] = await db
+          .update(users)
+          .set({ walletNodeId: null })
+          .where(and(eq(users.id, user.id), eq(users.walletNodeId, user.walletNodeId!)))
+          .returning({ id: users.id });
+        if (freed) released++;
+      } catch (error) {
+        log.warn({ err: error, userId: user.id }, "could not check an idle wallet node");
+      }
+    }
+    return released;
   }
 
   withdraw(user: UserRow, amount: bigint): Promise<WalletTxn> {
@@ -265,14 +369,15 @@ export class WalletService {
       );
     }
 
-    return this.record(user, "withdraw", amount, async () => {
+    return this.record(user, "withdraw", amount, async (txnId) => {
       // 1. Off-chain: the user's node pays the hub.
       const { invoice, paymentHash } = await fiber.hub.newInvoice({
         amount,
         description: "BeatMe withdrawal",
         expirySeconds: INVOICE_EXPIRY_SECONDS,
       });
-      const result = await sendAndWait(userNode, invoice, paymentHash);
+      await this.deps.db.update(walletTxns).set({ paymentHash }).where(eq(walletTxns.id, txnId));
+      const result = await sendAndSettle(userNode, fiber.hub, invoice, paymentHash);
       if (result === "Failed") {
         throw new AppError(
           "fiber_unavailable",
@@ -312,12 +417,12 @@ export class WalletService {
     user: UserRow,
     kind: WalletTxnKind,
     amount: bigint,
-    run: () => Promise<string | null>,
+    run: (txnId: string) => Promise<string | null>,
   ): Promise<WalletTxn> {
     const { db } = this.deps;
     const [txn] = await db.insert(walletTxns).values({ userId: user.id, kind, amount }).returning();
     try {
-      const reference = await run();
+      const reference = await run(txn!.id);
       const [done] = await db
         .update(walletTxns)
         .set({ status: "succeeded", reference })

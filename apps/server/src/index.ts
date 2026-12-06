@@ -22,6 +22,12 @@ async function main() {
       app.log.error({ err: error }, "auth cleanup failed"),
     );
     app.bounties
+      .retryPayouts()
+      .catch((error: unknown) => app.log.error({ err: error }, "payout retry failed"));
+    app.wallet
+      .reconcileWithdrawals()
+      .catch((error: unknown) => app.log.error({ err: error }, "withdrawal reconcile failed"));
+    app.bounties
       .retryStuckLocks()
       .catch((error: unknown) => app.log.error({ err: error }, "lock retry failed"));
     app.bounties
@@ -29,6 +35,14 @@ async function main() {
       .catch((error: unknown) => app.log.error({ err: error }, "expiry sweep failed"));
   }, 60_000);
   sweeper.unref();
+  // Hourly: give idle, empty wallet nodes back to the pool.
+  const nodeReclaimer = setInterval(() => {
+    app.wallet
+      .releaseIdleNodes()
+      .then((released) => released > 0 && app.log.info({ released }, "idle wallet nodes released"))
+      .catch((error: unknown) => app.log.error({ err: error }, "node reclaim failed"));
+  }, 60 * 60_000);
+  nodeReclaimer.unref();
   // Credit on-chain deposits: one pass at a time, never overlapping.
   let depositsRunning = false;
   const depositWatcher = setInterval(() => {

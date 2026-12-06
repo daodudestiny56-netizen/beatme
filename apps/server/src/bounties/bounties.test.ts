@@ -229,6 +229,16 @@ describe("accepting and locking", () => {
     expect((await accept(bounty, challenger)).statusCode).toBe(403);
   });
 
+  it("puts the bounty back up if the opponent cannot get a wallet", async () => {
+    const challenger = await player(200n);
+    const bounty = await postBounty(challenger, 10n);
+    // Every node in this database is taken: the newcomer cannot get one.
+    const { cookies } = await signedInUser(database.db);
+    const res = await app.inject({ method: "POST", url: `/bounties/${bounty.id}/accept`, cookies });
+    expect(res.statusCode).toBe(503);
+    expect((await app.bounties.get(bounty.id)).status).toBe("posted");
+  });
+
   it("lets only one of two racing opponents accept", async () => {
     const challenger = await player(200n);
     const [a, b] = [await player(0n), await player(0n)];
@@ -387,6 +397,17 @@ describe("recovery after a restart", () => {
       offered: 0n,
       received: 0n,
     });
+  });
+
+  it("retries a payout that failed after the game ended", async () => {
+    const { opponent, bounty } = await lockedBounty();
+    await app.bounties.startGame(bounty.id);
+    fiber.failNext(opponent.node, "get_invoice"); // the opponent's node is briefly down
+    const winner = bounty.challengerSeat === 0 ? 1 : 0;
+    await expect(app.bounties.finishGame(bounty.id, winFor(winner))).rejects.toThrow();
+    expect(await app.bounties.retryPayouts(new Date(Date.now() + 1_000))).toBe(1);
+    expect((await app.bounties.get(bounty.id)).status).toBe("paid");
+    expect(fiber.balance(opponent.node).local).toBe(60n * CKB);
   });
 
   it("still returns held funds when cancelling a failed lock fails the first time", async () => {

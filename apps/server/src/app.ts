@@ -79,7 +79,8 @@ export async function buildApp({
   // Cookies go with any same-site request, so a page on another origin of the same site (a
   // sibling subdomain, another localhost port) could act as the player. Browsers always send
   // Origin on POSTs and WebSocket upgrades: only the web app's own origin may change anything.
-  const allowedOrigins = new Set(config.WEB_ORIGIN);
+  // Normalised the way browsers send it (no trailing slash, lower-case host, no default port).
+  const allowedOrigins = new Set(config.WEB_ORIGIN.map((origin) => new URL(origin).origin));
   app.addHook("onRequest", (request, _reply, done) => {
     const changesState =
       !["GET", "HEAD", "OPTIONS"].includes(request.method) ||
@@ -158,6 +159,7 @@ export async function buildApp({
   });
   bountyRoutes(app, { db, bounties });
   app.decorate("bounties", bounties);
+  app.decorate("wallet", wallet);
   const gameServer = new GameServer(
     { db, bounties, log: app.log },
     {
@@ -177,6 +179,8 @@ declare module "fastify" {
   interface FastifyInstance {
     /** The bounty service, for the startup recovery and the game server. */
     bounties: BountyService;
+    /** The hosted wallet: balances, faucet, withdrawals and their reconciliation. */
+    wallet: WalletService;
     /** The real-time game server. */
     games: GameServer;
     /** On-chain deposits, or null when the server has no treasury key. */

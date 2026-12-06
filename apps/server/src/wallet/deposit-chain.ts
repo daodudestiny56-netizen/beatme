@@ -15,8 +15,11 @@ export interface DepositChain {
   addressFor(userId: string): Promise<string>;
   /** Plain CKB cells currently at the user's deposit address. */
   cellsFor(userId: string): Promise<DepositCell[]>;
-  /** Moves everything at the user's deposit address to the treasury; returns the tx hash. */
-  sweep(userId: string): Promise<string | null>;
+  /**
+   * Moves exactly these cells (already recorded as deposits) to the treasury; returns the tx
+   * hash. Never anything else: a cell not yet recorded must stay until it is credited.
+   */
+  sweep(userId: string, cells: DepositCell[]): Promise<string | null>;
 }
 
 /** A deposit counts once its transaction is this many blocks deep (about 30 s on testnet). */
@@ -69,11 +72,16 @@ export function testnetDepositChain(treasuryKeyHex: string): DepositChain {
       return cells;
     },
 
-    async sweep(userId) {
+    async sweep(userId, cells) {
+      if (cells.length === 0) return null;
       const signer = signerFor(userId);
       const { script: treasuryLock } = await treasury.getRecommendedAddressObj();
-      const tx = ccc.Transaction.from({ outputs: [] });
-      if ((await tx.completeInputsAll(signer, PLAIN_CKB)) === 0) return null;
+      // Spend only the recorded cells; the fee comes out of them (each holds at least 61 CKB),
+      // and everything else goes to the treasury as change.
+      const tx = ccc.Transaction.from({
+        inputs: cells.map((c) => ({ previousOutput: { txHash: c.txHash, index: c.index } })),
+        outputs: [],
+      });
       await tx.completeFeeChangeToLock(signer, treasuryLock, undefined, PLAIN_CKB);
       return signer.sendTransaction(tx);
     },

@@ -153,6 +153,8 @@ export const walletTxns = pgTable(
     bountyId: uuid("bounty_id").references(() => bounties.id),
     /** On-chain transaction hash for withdrawals. */
     reference: text("reference"),
+    /** The Fiber payment behind this entry, so an unclear one can be checked later. */
+    paymentHash: text("payment_hash"),
     createdAt: createdAt(),
   },
   (t) => [index("wallet_txns_user_idx").on(t.userId, t.createdAt)],
@@ -203,6 +205,8 @@ export const deposits = pgTable(
      */
     creditingHash: text("crediting_hash"),
     creditingAmount: shannons("crediting_amount"),
+    /** The history entry of that credit. */
+    creditingTxnId: uuid("crediting_txn_id"),
     createdAt: createdAt(),
   },
   (t) => [

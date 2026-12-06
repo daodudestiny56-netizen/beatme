@@ -179,6 +179,49 @@ describe("POST /wallet/faucet", () => {
   });
 });
 
+describe("finishing unclear withdrawals", () => {
+  it("sends the on-chain leg once when the Fiber leg turns out to have paid", async () => {
+    const { cookies, node, user } = await player(200n);
+    // The Fiber payment goes through, but neither side can say so in time.
+    fiber.failNext(node, "get_payment");
+    fiber.failNext("hub", "get_invoice");
+    const res = await post("/wallet/withdraw", cookies, { amount: (100n * CKB).toString() });
+    expect(res.statusCode).toBe(500);
+    expect(sent).toEqual([]);
+    const [pending] = await database.db
+      .select()
+      .from(walletTxns)
+      .where(eq(walletTxns.userId, user.id));
+    expect(pending).toMatchObject({ kind: "withdraw", status: "pending" });
+    expect(pending!.paymentHash).toMatch(/^0x/);
+
+    expect(await app.wallet.reconcileWithdrawals(0)).toBe(1);
+    expect(await app.wallet.reconcileWithdrawals(0)).toBe(0); // never twice
+    expect(sent).toEqual([{ address: user.address, amount: 100n * CKB }]);
+    const [done] = await database.db
+      .select()
+      .from(walletTxns)
+      .where(eq(walletTxns.userId, user.id));
+    expect(done).toMatchObject({ status: "succeeded" });
+  });
+});
+
+describe("idle wallet nodes", () => {
+  it("gives an idle, empty node back to the pool and keeps one that holds CKB", async () => {
+    const empty = await player(0n);
+    const funded = await player(50n);
+    const old = new Date(Date.now() - 4 * 24 * 3_600_000);
+    for (const p of [empty, funded]) {
+      await database.db.update(users).set({ createdAt: old }).where(eq(users.id, p.user.id));
+    }
+    expect(await app.wallet.releaseIdleNodes()).toBeGreaterThanOrEqual(1);
+    const [e] = await database.db.select().from(users).where(eq(users.id, empty.user.id));
+    const [f] = await database.db.select().from(users).where(eq(users.id, funded.user.id));
+    expect(e!.walletNodeId).toBeNull();
+    expect(f!.walletNodeId).not.toBeNull();
+  });
+});
+
 describe("POST /wallet/withdraw", () => {
   it("pays the hub over Fiber, then pays the user's address on-chain", async () => {
     const { cookies, node, user } = await player(200n);

@@ -14,23 +14,24 @@ The contract between the server (Dev A) and the web app (Dev B). The source of t
 
 Defined in `API_ROUTES` (`api.ts`). 🔒 means a session is required.
 
-| Method | Path                   |     | Request                                                              | Response                                      |
-| ------ | ---------------------- | --- | -------------------------------------------------------------------- | --------------------------------------------- |
-| POST   | `/auth/challenge`      |     | none                                                                 | `{ nonce, message, expiresAt }`               |
-| POST   | `/auth/joyid`          |     | `{ address, message, signature: { signature, identity, signType } }` | `{ me }`                                      |
-| POST   | `/auth/logout`         | 🔒  | none                                                                 | none                                          |
-| GET    | `/me`                  | 🔒  | none                                                                 | `{ me }`                                      |
-| POST   | `/me/age`              | 🔒  | `{ confirmed: true }`                                                | `{ me }`                                      |
-| GET    | `/me/bounties`         | 🔒  | none                                                                 | `{ bounties }`                                |
-| GET    | `/wallet`              | 🔒  | none                                                                 | `{ wallet, recent }` (20 newest transactions) |
-| POST   | `/wallet/faucet`       | 🔒  | none                                                                 | `{ txn }`                                     |
-| POST   | `/wallet/withdraw`     | 🔒  | `{ amount }`                                                         | `{ txn }`                                     |
-| POST   | `/bounties`            | 🔒  | `{ gameId, amount, mode }`                                           | `{ bounty }`                                  |
-| GET    | `/bounties/open`       |     | none                                                                 | `{ bounties }`                                |
-| GET    | `/bounties/:id`        |     | none                                                                 | `{ bounty }`                                  |
-| POST   | `/bounties/:id/accept` | 🔒  | none                                                                 | `{ bounty }`                                  |
-| POST   | `/bounties/:id/cancel` | 🔒  | none                                                                 | `{ bounty }`                                  |
-| GET    | `/games/:id`           | 🔒  | none                                                                 | `{ game }`                                    |
+| Method | Path                    |     | Request                                                              | Response                                                                                           |
+| ------ | ----------------------- | --- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| POST   | `/auth/challenge`       |     | none                                                                 | `{ nonce, message, expiresAt }`                                                                    |
+| POST   | `/auth/joyid`           |     | `{ address, message, signature: { signature, identity, signType } }` | `{ me }`                                                                                           |
+| POST   | `/auth/logout`          | 🔒  | none                                                                 | none                                                                                               |
+| GET    | `/me`                   | 🔒  | none                                                                 | `{ me }`                                                                                           |
+| POST   | `/me/age`               | 🔒  | `{ confirmed: true }`                                                | `{ me }`                                                                                           |
+| GET    | `/me/bounties`          | 🔒  | none                                                                 | `{ bounties }`                                                                                     |
+| GET    | `/wallet`               | 🔒  | none                                                                 | `{ wallet, recent }` (20 newest transactions)                                                      |
+| POST   | `/wallet/faucet`        | 🔒  | none                                                                 | `{ txn }`                                                                                          |
+| POST   | `/wallet/withdraw`      | 🔒  | `{ amount }`                                                         | `{ txn }`                                                                                          |
+| POST   | `/bounties`             | 🔒  | `{ gameId, amount, mode }`                                           | `{ bounty }`                                                                                       |
+| GET    | `/bounties/open`        |     | none                                                                 | `{ bounties }`                                                                                     |
+| GET    | `/bounties/:id`         |     | none                                                                 | `{ bounty }`                                                                                       |
+| GET    | `/bounties/:id/receipt` |     | none                                                                 | `{ receipt }`: payment hash, invoice, timed Fiber steps, and the preimage once settled or released |
+| POST   | `/bounties/:id/accept`  | 🔒  | none                                                                 | `{ bounty }`                                                                                       |
+| POST   | `/bounties/:id/cancel`  | 🔒  | none                                                                 | `{ bounty }`                                                                                       |
+| GET    | `/games/:id`            | 🔒  | none                                                                 | `{ game }`                                                                                         |
 
 ### Sign-in flow
 

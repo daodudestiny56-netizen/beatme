@@ -20,12 +20,13 @@ import {
   transitionBounty,
   type Bounty,
   type BountyEvent,
+  type BountyReceipt,
   type BountyStatus,
   type CreateBountyRequestSchema,
   type GameOutcome,
   type Seat,
 } from "@beatme/shared";
-import { and, desc, eq, inArray, lt, or, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, lt, or, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { FastifyBaseLogger } from "fastify";
 import type { z } from "zod";
@@ -106,6 +107,33 @@ export class BountyService {
 
   listMine(user: UserRow): Promise<Bounty[]> {
     return this.views(or(eq(bounties.challengerId, user.id), eq(bounties.opponentId, user.id)));
+  }
+
+  /**
+   * The bounty's Fiber receipt. The preimage is only revealed once the hold invoice is finished
+   * (settled or cancelled): before that it is the key to the locked funds.
+   */
+  async receipt(id: string): Promise<BountyReceipt> {
+    const row = await this.row(id);
+    const events = await this.deps.db
+      .select()
+      .from(payments)
+      .where(eq(payments.bountyId, id))
+      .orderBy(asc(payments.createdAt));
+    const finished = row.status === "paid" || row.status === "released";
+    return {
+      bountyId: row.id,
+      amount: row.amount.toString(),
+      status: row.status,
+      paymentHash: row.paymentHash,
+      invoice: row.invoice,
+      preimage: finished && row.preimageEnc ? this.deps.box.open(row.preimageEnc) : null,
+      events: events.map((e) => ({
+        kind: e.kind,
+        fiberStatus: e.fiberStatus,
+        at: e.createdAt.toISOString(),
+      })),
+    };
   }
 
   private async row(id: string): Promise<BountyRow> {

@@ -41,6 +41,13 @@ export function bountyRoutes(
     bounty: await bounties.get(Params.parse(request.params).id),
   }));
 
+  app.get(
+    API_ROUTES.bountyReceipt.path,
+    async (request): Promise<ApiResponse<"bountyReceipt">> => ({
+      receipt: await bounties.receipt(Params.parse(request.params).id),
+    }),
+  );
+
   app.post(
     API_ROUTES.acceptBounty.path,
     authenticated,

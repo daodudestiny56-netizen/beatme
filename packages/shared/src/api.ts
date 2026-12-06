@@ -82,6 +82,29 @@ export const CreateBountyRequestSchema = z
 
 export const BountyResponseSchema = z.object({ bounty: BountySchema });
 export const BountyListResponseSchema = z.object({ bounties: z.array(BountySchema) });
+
+/**
+ * Public proof of how a paid bounty moved over Fiber: the hold invoice's payment hash, every
+ * Fiber step with its time, and, once the bounty is settled or released, the preimage. Anyone
+ * can check that sha256(preimage) equals the payment hash.
+ */
+export const BountyReceiptSchema = z.object({
+  bountyId: z.string(),
+  amount: ShannonsSchema,
+  status: BountySchema.shape.status,
+  paymentHash: z.string().nullable(),
+  invoice: z.string().nullable(),
+  preimage: z.string().nullable(),
+  events: z.array(
+    z.object({
+      kind: z.enum(["invoice", "send", "poll", "settle", "cancel"]),
+      fiberStatus: z.string(),
+      at: TimestampSchema,
+    }),
+  ),
+});
+export type BountyReceipt = z.infer<typeof BountyReceiptSchema>;
+export const BountyReceiptResponseSchema = z.object({ receipt: BountyReceiptSchema });
 export const GameResponseSchema = z.object({ game: GameSnapshotSchema });
 
 // ---------------------------------------------------------------------------
@@ -169,6 +192,13 @@ export const API_ROUTES = {
     auth: false,
     request: null,
     response: BountyResponseSchema,
+  },
+  bountyReceipt: {
+    method: "GET",
+    path: "/bounties/:id/receipt",
+    auth: false,
+    request: null,
+    response: BountyReceiptResponseSchema,
   },
   acceptBounty: {
     method: "POST",

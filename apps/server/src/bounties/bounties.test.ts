@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 import { SHANNONS_PER_CKB, type ApiResponse, type Bounty, type GameOutcome } from "@beatme/shared";
 import { eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
@@ -300,6 +302,43 @@ describe("the referee", () => {
     await app.bounties.finishGame(bounty.id, outcome);
     await app.bounties.finishGame(bounty.id, outcome);
     expect(fiber.balance(opponent.node).local).toBe(60n * CKB);
+  });
+});
+
+describe("the Fiber receipt", () => {
+  const receipt = async (id: string) => {
+    const res = await app.inject({ method: "GET", url: `/bounties/${id}/receipt` });
+    expect(res.statusCode).toBe(200);
+    return res.json<ApiResponse<"bountyReceipt">>().receipt;
+  };
+
+  it("keeps the preimage secret while the bounty is locked", async () => {
+    const { bounty } = await lockedBounty();
+    const locked = await receipt(bounty.id);
+    expect(locked.paymentHash).toMatch(/^0x[0-9a-f]{64}$/);
+    expect(locked.invoice).toBeTruthy();
+    expect(locked.preimage).toBeNull();
+    expect(locked.events.map((e) => `${e.kind} ${e.fiberStatus}`)).toEqual([
+      "invoice Open",
+      "send Inflight",
+      "poll Received",
+    ]);
+  });
+
+  it.each([
+    ["the opponent wins: settled", "opponent", "settle Paid"],
+    ["the challenger wins: cancelled", "challenger", "cancel Cancelled"],
+  ])("reveals a preimage that hashes to the payment hash when %s", async (_, winner, step) => {
+    const { bounty } = await lockedBounty();
+    await app.bounties.startGame(bounty.id);
+    const seat = winner === "challenger" ? bounty.challengerSeat : bounty.challengerSeat ? 0 : 1;
+    await app.bounties.finishGame(bounty.id, winFor(seat));
+    const done = await receipt(bounty.id);
+    const hash = createHash("sha256")
+      .update(Buffer.from(done.preimage!.slice(2), "hex"))
+      .digest("hex");
+    expect(`0x${hash}`).toBe(done.paymentHash);
+    expect(done.events.map((e) => `${e.kind} ${e.fiberStatus}`)).toContain(step);
   });
 });
 

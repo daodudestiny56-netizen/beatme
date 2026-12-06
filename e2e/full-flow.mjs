@@ -1,7 +1,8 @@
 /**
  * End-to-end test of the whole product through the real UI, with two players:
  * sign in -> 18+ -> claim test CKB -> post a 10 CKB chess bounty -> the friend accepts (locked on
- * Fiber testnet) -> both play to checkmate on the board -> the winner is paid -> wallets agree.
+ * Fiber testnet) -> both play to checkmate on the board -> the winner is paid -> wallets agree
+ * -> the winner verifies the Fiber receipt (sha256 of the revealed preimage = payment hash).
  *
  * Needs everything running: Fiber nodes, PostgreSQL, the API server and `vite preview`.
  *   node e2e/full-flow.mjs [baseUrl]
@@ -97,5 +98,14 @@ log("balances exact: opponent +10 CKB, challenger -10 CKB, nothing left locked")
 
 await challenger.page.screenshot({ path: "e2e/out/challenger-result.png" });
 await opponent.page.screenshot({ path: "e2e/out/opponent-result.png" });
+
+// 6. The Fiber receipt: the winner opens it and checks the preimage against the payment hash.
+await opponent.page.getByRole("link", { name: /See the Fiber receipt/ }).click();
+await opponent.page.getByRole("heading", { name: "Fiber receipt" }).waitFor();
+await opponent.page.getByText("Referee revealed the preimage: paid to the opponent").waitFor();
+await opponent.page.getByRole("button", { name: "Verify in this browser" }).click();
+await opponent.page.getByText("sha256(preimage) matches the payment hash").waitFor();
+log("Fiber receipt verified in the browser: sha256(preimage) = payment hash");
+await opponent.page.locator("#receipt").screenshot({ path: "e2e/out/receipt.png" });
 await browser.close();
 console.log(`\nEnd-to-end flow passed in ${((Date.now() - started) / 1000).toFixed(1)} s`);

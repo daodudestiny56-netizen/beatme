@@ -1,14 +1,28 @@
 {
   "game": 1,
-  "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-  "moves": [],
-  "lastMove": null,
+  "fen": "r1bqkbnr/pppppppp/2n5/8/8/2P5/PP1PPPPP/RNBQKBNR w KQkq - 1 2",
+  "moves": [
+    {
+      "by": "daodudestiny56-netizen",
+      "san": "c3"
+    },
+    {
+      "by": "BeatMe",
+      "san": "Nc6"
+    }
+  ],
+  "lastMove": {
+    "from": "b8",
+    "to": "c6"
+  },
   "record": {
     "beatme": 0,
     "visitors": 0,
     "draws": 0
   },
   "winners": [],
-  "players": 0,
-  "seen": []
+  "players": 1,
+  "seen": [
+    "daodudestiny56-netizen"
+  ]
 }

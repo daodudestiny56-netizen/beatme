@@ -1,5 +1,5 @@
 import { GAME_LIST, type GameTier } from "@beatme/shared/catalog";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 
 import { InstallButton } from "../pwa/InstallButton.js";
@@ -20,23 +20,72 @@ function usePrefersReducedMotion() {
   return reduced;
 }
 
-/** Ayo in Abeokuta: a 9-second loop of about 40 KB. Reduced motion shows the still frame. */
+type Quality = "hd" | "lite";
+
+interface NetworkInformation {
+  saveData?: boolean;
+  effectiveType?: string;
+}
+
+/**
+ * HD unless the browser says data saver is on or the connection is 2G/3G. (Its downlink figure
+ * is not used: Chrome reports a placeholder until it has measured something.)
+ */
+function startingQuality(): Quality {
+  const network = (navigator as Navigator & { connection?: NetworkInformation }).connection;
+  if (!network) return "hd";
+  if (network.saveData) return "lite";
+  if (network.effectiveType && network.effectiveType !== "4g") return "lite";
+  return "hd";
+}
+
+/** If HD has not started playing this soon, the connection is too slow for it. */
+const HD_PATIENCE_MS = 3_500;
+
+/**
+ * Ayo, chess, draughts and Ludo being played in Nigeria: a 12-second loop. HD (1152x1440) on fast
+ * connections, a lite version on slow ones or when HD stalls. Reduced motion shows the poster.
+ */
 function HeroLoop() {
   const reduced = usePrefersReducedMotion();
+  const [quality, setQuality] = useState<Quality>(startingQuality);
+  const video = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const element = video.current;
+    if (reduced || quality !== "hd" || !element) return;
+    let playing = false;
+    const onPlaying = () => {
+      playing = true;
+    };
+    element.addEventListener("playing", onPlaying);
+    const timer = setTimeout(() => {
+      if (!playing) setQuality("lite");
+    }, HD_PATIENCE_MS);
+    return () => {
+      clearTimeout(timer);
+      element.removeEventListener("playing", onPlaying);
+    };
+  }, [quality, reduced]);
+
   const media = "absolute inset-0 size-full object-cover";
+  const label = "Ayo, chess, draughts and Ludo being played in Nigeria";
+  const name = quality === "hd" ? "hero-hd" : "hero-sd";
   return (
     <figure>
-      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-white/10 bg-ink-900 shadow-[0_40px_120px_-40px_rgb(242_181_68/0.35)]">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-white/10 bg-ink-900 shadow-[0_40px_120px_-40px_rgb(24_239_177/0.22)]">
         {reduced ? (
           <img
             src="/media/hero-poster.webp"
-            alt="Hands playing Ayo on a wooden board"
-            width={384}
-            height={480}
+            alt={label}
+            width={768}
+            height={960}
             className={media}
           />
         ) : (
           <video
+            key={quality}
+            ref={video}
             className={media}
             autoPlay
             muted
@@ -44,24 +93,24 @@ function HeroLoop() {
             playsInline
             preload="auto"
             poster="/media/hero-poster.webp"
-            width={384}
-            height={480}
-            aria-label="Hands playing Ayo on a wooden board in Abeokuta"
+            width={1152}
+            height={1440}
+            aria-label={label}
           >
-            <source src="/media/hero.webm" type="video/webm" />
-            <source src="/media/hero.mp4" type="video/mp4" />
+            <source src={`/media/${name}.webm`} type="video/webm" />
+            <source src={`/media/${name}.mp4`} type="video/mp4" />
           </video>
         )}
         <div className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-white/5 ring-inset" />
         <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-full border border-white/10 bg-ink-950/70 py-2 pr-2 pl-4 backdrop-blur-md">
           <span className="text-[13px] text-ink-200">
-            <span className="font-semibold text-ink-50">Ayo</span> · Abeokuta, Ogun
+            <span className="font-semibold text-ink-50">The games we grew up on</span>
           </span>
           <Badge tone="mint">Bounty</Badge>
         </div>
       </div>
       <figcaption className="mt-3 text-right text-[11px] text-ink-500">
-        Photos: Amusan John, jagaba / Pexels
+        Photos: Amusan John, Kold Shots, Made by Pixels, Eze Joshua / Pexels
       </figcaption>
     </figure>
   );
@@ -107,10 +156,7 @@ function Hero() {
     <section className="page-glow relative overflow-hidden">
       <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-14 pb-20 md:grid-cols-[1.15fr_1fr] md:gap-16 md:pt-24 md:pb-28">
         <div className="animate-rise">
-          <Badge tone="gold" dot>
-            Ayo · Draughts · Ludo · Chess + 6 more
-          </Badge>
-          <h1 className="mt-7 text-[2.9rem] sm:text-6xl md:text-[4.6rem]">
+          <h1 className="text-[2.9rem] sm:text-6xl md:text-[4.6rem]">
             <span className="text-fade">Beat me.</span>
             <br />
             <span className="text-mint">Get paid in seconds.</span>
@@ -172,7 +218,7 @@ function SectionHeading({
 }) {
   return (
     <div className="max-w-2xl">
-      <p className="eyebrow text-gold">{eyebrow}</p>
+      <p className="eyebrow text-mint">{eyebrow}</p>
       <h2 className="text-fade mt-4 text-4xl md:text-[3.4rem]">{title}</h2>
       {children && (
         <p className="mt-5 text-lg leading-relaxed font-[380] text-ink-300">{children}</p>
@@ -298,11 +344,11 @@ function InstallSection() {
   return (
     <section className="relative overflow-hidden border-t border-white/[0.06]">
       <div
-        className="absolute -bottom-48 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-gold/10 blur-[120px]"
+        className="absolute -bottom-48 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-mint/10 blur-[120px]"
         aria-hidden
       />
       <div className="relative mx-auto max-w-3xl px-5 py-28 text-center md:py-36">
-        <p className="eyebrow text-gold">Get the app</p>
+        <p className="eyebrow text-mint">Get the app</p>
         <h2 className="text-fade mt-4 text-4xl md:text-[4rem]">Put it on your home screen.</h2>
         <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed font-[380] text-ink-300">
           No app store, no big download. Install BeatMe straight from your browser: it opens full

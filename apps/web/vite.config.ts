@@ -58,7 +58,11 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,svg,png,webp,woff2,webm,mp4}"],
         // Only Latin fonts are precached. Browsers fetch other scripts' fonts (Greek, Cyrillic,
         // Vietnamese) only when a page uses them; those are cached on first use instead.
-        globIgnores: ["**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese,latin-ext}-*.woff2"],
+        // The HD hero loop (about 3 MB) streams on demand; the lite loop is precached for offline.
+        globIgnores: [
+          "**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese,latin-ext}-*.woff2",
+          "**/media/hero-hd.*",
+        ],
         runtimeCaching: [
           {
             urlPattern: ({ request }) => request.destination === "font",

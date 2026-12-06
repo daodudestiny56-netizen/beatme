@@ -1,0 +1,223 @@
+{
+  "startedAt": "2026-12-06T15:19:16.525Z",
+  "settings": {
+    "USERS": 1000,
+    "SIGNUP_CONCURRENCY": 64,
+    "BROWSE_SECONDS": 5,
+    "BROWSE_CONCURRENCY": 256,
+    "PAIRS": 500,
+    "PAID_SHARE": 0.2,
+    "RAMP_SECONDS": 30
+  },
+  "signUp": {
+    "seconds": 32,
+    "users": 1000,
+    "usersPerSecond": 31.2,
+    "endpoints": [
+      {
+        "name": "auth.challenge",
+        "count": 1000,
+        "perSecond": 31.2,
+        "p50": 313.9,
+        "p95": 1294.6,
+        "p99": 1965.6,
+        "max": 2356.5
+      },
+      {
+        "name": "auth.signIn",
+        "count": 1000,
+        "perSecond": 31.2,
+        "p50": 919.7,
+        "p95": 1737.7,
+        "p99": 1952,
+        "max": 2062.5
+      },
+      {
+        "name": "me.confirmAge",
+        "count": 1000,
+        "perSecond": 31.2,
+        "p50": 561.1,
+        "p95": 881.8,
+        "p99": 1206.5,
+        "max": 1338.6
+      },
+      {
+        "name": "signUp.total",
+        "count": 1000,
+        "perSecond": 31.2,
+        "p50": 1808.5,
+        "p95": 3314.7,
+        "p99": 4278.3,
+        "max": 4353
+      }
+    ]
+  },
+  "browse": {
+    "seconds": 6,
+    "concurrency": 256,
+    "requestsPerSecond": 211.3,
+    "endpoints": [
+      {
+        "name": "me",
+        "count": 515,
+        "perSecond": 89.6,
+        "p50": 828.1,
+        "p95": 1470,
+        "p99": 1558.9,
+        "max": 1570.3
+      },
+      {
+        "name": "wallet.get",
+        "count": 348,
+        "perSecond": 60.5,
+        "p50": 1512.8,
+        "p95": 2060.3,
+        "p99": 2192,
+        "max": 2235.8
+      },
+      {
+        "name": "bounties.open",
+        "count": 237,
+        "perSecond": 41.2,
+        "p50": 833.9,
+        "p95": 1458.3,
+        "p99": 1543.1,
+        "max": 1577.4
+      },
+      {
+        "name": "bounties.mine",
+        "count": 115,
+        "perSecond": 20,
+        "p50": 1536.9,
+        "p95": 2109.7,
+        "p99": 2196,
+        "max": 2200.6
+      }
+    ]
+  },
+  "play": {
+    "seconds": 58,
+    "games": 500,
+    "finished": 500,
+    "paidGames": 100,
+    "wrongOutcome": 0,
+    "walletsChecked": 100,
+    "walletsWrong": 0,
+    "peakWebSockets": 1000,
+    "errors": {},
+    "endpoints": [
+      {
+        "name": "wallet.faucet",
+        "count": 100,
+        "perSecond": 1.7,
+        "p50": 1479.6,
+        "p95": 2979.1,
+        "p99": 3988.5,
+        "max": 3988.5
+      },
+      {
+        "name": "bounty.create",
+        "count": 500,
+        "perSecond": 8.6,
+        "p50": 1471.2,
+        "p95": 1821,
+        "p99": 2024.5,
+        "max": 2261.5
+      },
+      {
+        "name": "bounty.accept",
+        "count": 500,
+        "perSecond": 8.6,
+        "p50": 2505.6,
+        "p95": 7168.3,
+        "p99": 7797.8,
+        "max": 7876.6
+      },
+      {
+        "name": "bounty.poll",
+        "count": 500,
+        "perSecond": 8.6,
+        "p50": 513.7,
+        "p95": 673.3,
+        "p99": 883.7,
+        "max": 897.4
+      },
+      {
+        "name": "game.setupFree",
+        "count": 400,
+        "perSecond": 6.8,
+        "p50": 4541.2,
+        "p95": 5020.8,
+        "p99": 5098.4,
+        "max": 5118.7
+      },
+      {
+        "name": "game.setupPaid",
+        "count": 100,
+        "perSecond": 1.7,
+        "p50": 8004.3,
+        "p95": 13452.5,
+        "p99": 14468,
+        "max": 14468
+      },
+      {
+        "name": "ws.connect",
+        "count": 1000,
+        "perSecond": 17.1,
+        "p50": 528.7,
+        "p95": 743.1,
+        "p99": 899.1,
+        "max": 923.8
+      },
+      {
+        "name": "ws.moveRoundTrip",
+        "count": 3500,
+        "perSecond": 59.9,
+        "p50": 25.6,
+        "p95": 639,
+        "p99": 756.7,
+        "max": 901.5
+      },
+      {
+        "name": "game.total",
+        "count": 500,
+        "perSecond": 8.6,
+        "p50": 28170,
+        "p95": 35072.2,
+        "p99": 37663.5,
+        "max": 40474.5
+      },
+      {
+        "name": "wallet.get",
+        "count": 200,
+        "perSecond": 3.4,
+        "p50": 598.3,
+        "p95": 703.4,
+        "p99": 770,
+        "max": 815.9
+      }
+    ]
+  },
+  "server": {
+    "sign-up": {
+      "peakRssMb": 445,
+      "peakCpuCores": 0.86,
+      "peakEventLoopBusy": 1,
+      "peakLagP99Ms": 377.7
+    },
+    "browse": {
+      "peakRssMb": 437,
+      "peakCpuCores": 0.84,
+      "peakEventLoopBusy": 1,
+      "peakLagP99Ms": 239.9
+    },
+    "play": {
+      "peakRssMb": 440,
+      "peakCpuCores": 0.88,
+      "peakEventLoopBusy": 1,
+      "peakLagP99Ms": 160.3
+    }
+  },
+  "failures": {},
+  "finishedAt": "2026-12-06T15:20:55.495Z"
+}

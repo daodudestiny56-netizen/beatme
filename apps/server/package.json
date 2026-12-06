@@ -10,6 +10,8 @@
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
     "db:start": "tsx scripts/db.ts",
+    "stress:server": "tsx --conditions=@beatme/source scripts/stress/server.ts",
+    "stress:load": "tsx --conditions=@beatme/source scripts/stress/load.ts",
     "db:generate": "pnpm --filter @beatme/shared build && drizzle-kit generate"
   },
   "dependencies": {

@@ -9,6 +9,8 @@ export default defineConfig({
   resolve: { conditions: [SOURCE_CONDITION, ...defaultClientConditions] },
   ssr: { resolve: { conditions: [SOURCE_CONDITION, ...defaultServerConditions] } },
   test: {
+    // PGlite databases boot in each server test file; give setup room while game fuzzing runs.
+    hookTimeout: 60_000,
     projects: [
       { extends: true, test: { name: "shared", root: "packages/shared", environment: "node" } },
       { extends: true, test: { name: "engine", root: "packages/engine", environment: "node" } },

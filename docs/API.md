@@ -39,6 +39,8 @@ Defined in `API_ROUTES` (`api.ts`). 🔒 means a session is required.
 3. `POST /auth/joyid` with the address, message and CCC signature. The server verifies the signature, creates the user on first sign-in, assigns a hosted Fiber wallet (or puts the user on the waiting list) and sets the session cookie.
 4. Before creating or accepting a bounty, the user must confirm they are 18+ (`POST /me/age`).
 
+The challenge expires after 5 minutes and works once. Supported signers: JoyID passkeys and plain CKB secp256k1 keys (decision D28). The session cookie is `beatme_session`: HttpOnly, SameSite=Lax, Secure in production, valid 30 days. `POST /auth/logout` ends it.
+
 ### Bounty rules checked by `CreateBountyRequestSchema`
 
 - `amount` is `"0"` for free play, otherwise between **1 and 1,000 CKB**.

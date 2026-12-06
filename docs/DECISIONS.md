@@ -178,3 +178,16 @@ Every technical decision we make, with the reason. Newest at the bottom. If a de
 - A held bounty shows in the payer's channel as `offered_tlc_balance`; `local_balance` only drops when the payment settles. The wallet's "locked" figure comes from offered TLCs (Session 15).
 
 **Why:** a whitelist limits the damage of any bug in the server, and blind write retries are how payment systems pay twice. The third point was found by the live test and would otherwise make balances look wrong.
+
+## D28. How sign-in proves wallet ownership (6 Dec 2026)
+
+**Decision:**
+
+- `POST /auth/challenge` stores a one-time message (nonce, 5-minute lifetime). `POST /auth/joyid` burns the nonce atomically, verifies the signature with CCC (`Signer.verifyMessage`), then checks the signer **owns the claimed address**:
+  - **CKB secp256k1 keys:** the address is derived from the public key and compared lock-script to lock-script.
+  - **JoyID passkeys:** JoyID's credential API (`JOYID_SERVER_URL`, `/credentials/{address}`) must list that public key for that address. This covers main keys and sub keys.
+  - Any other signature type is refused for now.
+- Sessions are a random 32-byte token in an HttpOnly, SameSite=Lax cookie (`beatme_session`, Secure in production), valid 30 days. The database stores only its SHA-256.
+- First sign-in creates the user and assigns the first free hosted wallet node (row-locked so two sign-ins cannot take the same node); with no free node the user is waitlisted and gets one on a later sign-in.
+
+**Why:** a valid signature alone proves nothing about the address: anyone can sign with their own key and claim yours (tested). JoyID's `verifyCredential` has no default server URL, so it is configured explicitly; without that every JoyID sign-in would fail. The JoyID path is verified with a real passkey in Session 20.

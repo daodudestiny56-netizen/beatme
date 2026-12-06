@@ -163,9 +163,13 @@ Goal: the `GameModule` interface and the tools every game uses.
 
 ### Session 14: Auth [A]
 
-- [ ] `POST /auth/joyid`: verify the signed challenge from CCC/JoyID (or the fallback chosen in Session 4)
-- [ ] Session tokens (HTTP-only cookie), `GET /me`
-- [ ] First sign-in assigns a hosted wallet node; if none are free, the user joins a waiting list
+- [x] `POST /auth/challenge` + `POST /auth/joyid`: one-time nonce, CCC signature check, address ownership (local for CKB keys, JoyID credential API for passkeys) (D28)
+- [x] Session tokens (HTTP-only cookie, only the hash stored), `GET /me`, `POST /auth/logout`, `POST /me/age`
+- [x] First sign-in assigns a hosted wallet node; if none are free, the user joins a waiting list
+- [x] 13 tests with real secp256k1 signatures: replay, expiry, wrong address, wrong message, unsupported types, logout
+- [ ] A real JoyID passkey sign-in end to end: **Session 20** (needs the browser)
+
+**Passed 6 Dec** (server side).
 
 ### Session 15: Wallet service [A]
 

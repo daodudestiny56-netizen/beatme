@@ -4,7 +4,7 @@ import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { buildApp } from "../app.js";
-import { loadConfig } from "../config.js";
+import { testConfig } from "../testing/config.js";
 import type { Database } from "../db/client.js";
 import { walletNodes, walletTxns } from "../db/schema.js";
 import { syncWalletNodes } from "../fiber/nodes.js";
@@ -15,9 +15,7 @@ import { signedInUser } from "../testing/users.js";
 import type { OnchainSender } from "./onchain.js";
 
 const CKB = SHANNONS_PER_CKB;
-const config = loadConfig({
-  NODE_ENV: "test",
-  DATABASE_URL: "postgres://unused@localhost/unused",
+const config = testConfig({
   FAUCET_AMOUNT_CKB: "100",
   FAUCET_COOLDOWN_MINUTES: "60",
 });

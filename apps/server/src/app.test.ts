@@ -2,15 +2,13 @@ import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { buildApp } from "./app.js";
-import { loadConfig } from "./config.js";
+import { testConfig } from "./testing/config.js";
 import type { Database } from "./db/client.js";
 import { bounties, games, payments, users, walletNodes, walletTxns } from "./db/schema.js";
 import { AppError } from "./errors.js";
 import { createTestDatabase } from "./testing/db.js";
 
-const config = loadConfig({
-  NODE_ENV: "test",
-  DATABASE_URL: "postgres://unused@localhost/unused",
+const config = testConfig({
   RATE_LIMIT_PER_MINUTE: "5",
 });
 

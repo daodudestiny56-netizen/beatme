@@ -13,7 +13,7 @@ import { SHANNONS_PER_CKB } from "@beatme/shared";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { loadConfig } from "../config.js";
+import { testConfig } from "../testing/config.js";
 import type { Database } from "../db/client.js";
 import { users, walletNodes } from "../db/schema.js";
 import { fiberDirectory, syncWalletNodes } from "../fiber/nodes.js";
@@ -32,9 +32,7 @@ describe.skipIf(!live)("wallet on testnet", () => {
 
   beforeAll(async () => {
     database = await createTestDatabase();
-    const config = loadConfig({
-      NODE_ENV: "test",
-      DATABASE_URL: "postgres://unused@localhost/unused",
+    const config = testConfig({
       WALLET_NODES: "wallet-1=http://127.0.0.1:8237",
       FAUCET_COOLDOWN_MINUTES: "0",
     });

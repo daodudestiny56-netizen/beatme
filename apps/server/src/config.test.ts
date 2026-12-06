@@ -3,10 +3,11 @@ import { describe, expect, it } from "vitest";
 import { ConfigError, loadConfig } from "./config.js";
 
 const DATABASE_URL = "postgres://beatme:pw@127.0.0.1:5433/beatme";
+const PREIMAGE_KEY = "ab".repeat(32);
 
 describe("loadConfig", () => {
   it("fills in defaults", () => {
-    expect(loadConfig({ DATABASE_URL })).toMatchObject({
+    expect(loadConfig({ DATABASE_URL, PREIMAGE_KEY })).toMatchObject({
       NODE_ENV: "development",
       HOST: "127.0.0.1",
       PORT: 4000,
@@ -15,7 +16,7 @@ describe("loadConfig", () => {
   });
 
   it("reads numbers from strings", () => {
-    expect(loadConfig({ DATABASE_URL, PORT: "8080" }).PORT).toBe(8080);
+    expect(loadConfig({ DATABASE_URL, PREIMAGE_KEY, PORT: "8080" }).PORT).toBe(8080);
   });
 
   it("refuses to start without a database", () => {

@@ -3,7 +3,7 @@ import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { buildApp } from "../app.js";
-import { loadConfig } from "../config.js";
+import { testConfig } from "../testing/config.js";
 import type { Database } from "../db/client.js";
 import { sessions, walletNodes } from "../db/schema.js";
 import { createTestDatabase } from "../testing/db.js";
@@ -11,7 +11,7 @@ import { createChallenge } from "./challenge.js";
 import { SESSION_COOKIE } from "./sessions.js";
 import type { JoyIdCredentialCheck } from "./verify.js";
 
-const config = loadConfig({ NODE_ENV: "test", DATABASE_URL: "postgres://unused@localhost/unused" });
+const config = testConfig();
 const client = new ccc.ClientPublicTestnet();
 
 /** A test wallet with a real secp256k1 key. */

@@ -43,6 +43,10 @@ const ConfigSchema = z.object({
    * Testnet key that pays withdrawals on-chain (plain hex, no 0x). Without it, withdrawals are
    * switched off. Never set a mainnet key here.
    */
+  /** 32 random bytes as 64 hex characters. Encrypts bounty preimages. Never change it while bounties are open. */
+  PREIMAGE_KEY: z.string().regex(/^[0-9a-fA-F]{64}$/, "must be 64 hex characters"),
+  /** How long the challenger's payment may take to be held before the lock fails. */
+  BOUNTY_LOCK_TIMEOUT_SECONDS: z.coerce.number().int().min(5).max(600).default(60),
   TREASURY_PRIVATE_KEY: z
     .string()
     .regex(/^[0-9a-fA-F]{64}$/, "must be 64 hex characters")

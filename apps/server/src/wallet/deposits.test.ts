@@ -108,6 +108,24 @@ describe("deposits", () => {
     expect((await history(p)).filter((t) => t.kind === "deposit")).toHaveLength(1);
   });
 
+  it("resolves a credit whose result was unclear instead of paying the deposit twice", async () => {
+    const p = await player();
+    chain.sweepWorks = false;
+    chain.send(p.user.id, 200n * CKB);
+    // The payment goes through, but the hub cannot be asked how it ended (a timeout).
+    fiber.failNext("hub", "get_payment");
+    await expect(check(p)).rejects.toThrow();
+    expect(fiber.balance(p.node).local).toBe(200n * CKB); // it did land
+    expect((await history(p))[0]).toMatchObject({ kind: "deposit", status: "pending" });
+
+    await check(p); // the next pass asks about that payment rather than paying again
+    expect(fiber.balance(p.node).local).toBe(200n * CKB);
+    expect(await app.deposits!.pending(p.user.id)).toBe(0n);
+    const txns = (await history(p)).filter((t) => t.kind === "deposit");
+    expect(txns).toHaveLength(1);
+    expect(txns[0]!.status).toBe("succeeded");
+  });
+
   it("checks only watched addresses and players still owed CKB", async () => {
     const watched = await player();
     const idle = await player();

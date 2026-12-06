@@ -7,11 +7,11 @@
  * 3. the on-chain CKB is swept to the treasury, which backs withdrawals.
  */
 import type { DepositInfo } from "@beatme/shared";
-import { and, asc, eq, gt, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, lt, sql } from "drizzle-orm";
 import type { FastifyBaseLogger } from "fastify";
 
 import type { Db } from "../db/client.js";
-import { deposits, users } from "../db/schema.js";
+import { deposits, users, walletTxns } from "../db/schema.js";
 import type { UserRow } from "../users/service.js";
 import type { DepositChain } from "./deposit-chain.js";
 import type { WalletService } from "./service.js";
@@ -94,7 +94,11 @@ export class DepositService {
     }
   }
 
-  /** Pays pending deposits into the player's wallet, oldest first, as far as there is room. */
+  /**
+   * Pays pending deposits into the player's wallet, oldest first, as far as there is room.
+   * A credit whose payment ended unclearly (timeout, crash) is resolved first by asking Fiber
+   * about that same payment, so a deposit is never paid twice.
+   */
   private async credit(user: UserRow) {
     const { db, wallet } = this.deps;
     const open = await db
@@ -103,14 +107,58 @@ export class DepositService {
       .where(and(eq(deposits.userId, user.id), lt(deposits.credited, deposits.amount)))
       .orderBy(asc(deposits.createdAt));
     if (open.length === 0) return;
+
+    for (const row of open.filter((r) => r.creditingHash)) {
+      const result = await wallet.hubPaymentResult(row.creditingHash!);
+      if (result === "Pending") return; // still in flight: wait for it before paying anything else
+      await db
+        .update(deposits)
+        .set({
+          credited: result === "Success" ? row.credited + row.creditingAmount! : row.credited,
+          creditingHash: null,
+          creditingAmount: null,
+        })
+        .where(eq(deposits.id, row.id));
+      // The history row of that credit is still pending (its reference is only set on success).
+      const [txn] = await db
+        .select({ id: walletTxns.id })
+        .from(walletTxns)
+        .where(
+          and(
+            eq(walletTxns.userId, user.id),
+            eq(walletTxns.kind, "deposit"),
+            eq(walletTxns.status, "pending"),
+            eq(walletTxns.amount, row.creditingAmount!),
+          ),
+        )
+        .orderBy(desc(walletTxns.createdAt))
+        .limit(1);
+      if (txn) {
+        await db
+          .update(walletTxns)
+          .set({
+            status: result === "Success" ? "succeeded" : "failed",
+            reference: row.txHash,
+          })
+          .where(eq(walletTxns.id, txn.id));
+      }
+      if (result === "Success") row.credited += row.creditingAmount!;
+    }
+
     let room = (await wallet.receivable(user)) - MARGIN;
     for (const row of open) {
       const give = row.amount - row.credited < room ? row.amount - row.credited : room;
       if (give < MIN_CREDIT) return;
-      await wallet.creditFromHub(user, "deposit", give, row.txHash, "BeatMe deposit");
+      await wallet.creditFromHub(user, "deposit", give, row.txHash, "BeatMe deposit", (hash) =>
+        db
+          .update(deposits)
+          .set({ creditingHash: hash, creditingAmount: give })
+          .where(eq(deposits.id, row.id))
+          .then(() => undefined),
+      );
       await db
         .update(deposits)
-        .set({ credited: row.credited + give })
+        .set({ credited: row.credited + give, creditingHash: null, creditingAmount: null })
         .where(eq(deposits.id, row.id));
       room -= give;
     }

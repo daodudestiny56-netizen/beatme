@@ -21,7 +21,7 @@ import type { Config } from "../config.js";
 import type { Db } from "../db/client.js";
 import { walletNodes, walletTxns } from "../db/schema.js";
 import { AppError } from "../errors.js";
-import type { FiberApi } from "../fiber/client.js";
+import { FiberRpcError, type FiberApi } from "../fiber/client.js";
 import type { FiberDirectory } from "../fiber/nodes.js";
 import { waitForPayment } from "../fiber/payments.js";
 import type { UserRow } from "../users/service.js";
@@ -52,8 +52,50 @@ export interface WalletDeps {
 
 const INVOICE_EXPIRY_SECONDS = 600;
 
+type PaymentResult = "Success" | "Failed" | "Pending";
+
+/**
+ * How a payment ended: Success, Failed, or Pending when Fiber cannot say yet (still in flight, or
+ * the node did not answer). Never guesses "Failed" from a timeout: the payment may still land.
+ */
+async function paymentResult(payer: FiberApi, paymentHash: string): Promise<PaymentResult> {
+  try {
+    const { status } = await waitForPayment(payer, paymentHash);
+    return status === "Success" ? "Success" : status === "Failed" ? "Failed" : "Pending";
+  } catch (error) {
+    // The node answered that it has no such payment: it was never sent.
+    if (error instanceof FiberRpcError) return "Failed";
+    return "Pending";
+  }
+}
+
+/** Sends a payment and waits for its result. A send that errors may still have gone out. */
+async function sendAndWait(payer: FiberApi, invoice: string, paymentHash: string) {
+  await payer.sendPayment({ invoice }).catch(() => undefined);
+  return paymentResult(payer, paymentHash);
+}
+
 export class WalletService {
+  /** Faucet claims and withdrawals in progress, one per user, so parallel requests cannot race. */
+  private readonly busy = new Set<string>();
+
   constructor(private readonly deps: WalletDeps) {}
+
+  /** Runs `task` unless the same user already has one running. Single server process. */
+  private async exclusive<T>(user: UserRow, task: () => Promise<T>): Promise<T> {
+    if (this.busy.has(user.id)) {
+      throw new AppError(
+        "conflict",
+        "Your last request is still being processed. Try again shortly.",
+      );
+    }
+    this.busy.add(user.id);
+    try {
+      return await task();
+    } finally {
+      this.busy.delete(user.id);
+    }
+  }
 
   /** The user's hosted Fiber node, or an error if they are still on the waiting list. */
   async nodeFor(user: UserRow): Promise<FiberApi> {
@@ -106,7 +148,11 @@ export class WalletService {
     };
   }
 
-  async claimFaucet(user: UserRow): Promise<WalletTxn> {
+  claimFaucet(user: UserRow): Promise<WalletTxn> {
+    return this.exclusive(user, () => this.claimFaucetNow(user));
+  }
+
+  private async claimFaucetNow(user: UserRow): Promise<WalletTxn> {
     const { db, config } = this.deps;
     await this.nodeFor(user); // a waitlisted user hears that first
 
@@ -155,6 +201,8 @@ export class WalletService {
     amount: bigint,
     reference: string | null,
     description: string,
+    /** Called with the payment hash before paying, so a caller can resume an unclear payment. */
+    beforePaying?: (paymentHash: string) => Promise<void>,
   ): Promise<WalletTxn> {
     const { fiber } = this.deps;
     const userNode = await this.nodeFor(user);
@@ -164,19 +212,32 @@ export class WalletService {
         description,
         expirySeconds: INVOICE_EXPIRY_SECONDS,
       });
-      await fiber.hub.sendPayment({ invoice });
-      const payment = await waitForPayment(fiber.hub, paymentHash);
-      if (payment.status !== "Success") {
+      await beforePaying?.(paymentHash);
+      const result = await sendAndWait(fiber.hub, invoice, paymentHash);
+      if (result === "Failed") {
         throw new AppError(
           "fiber_unavailable",
           "We could not pay into your wallet right now. Try again soon.",
         );
       }
+      if (result === "Pending") {
+        // Still in flight: the record stays pending (and counts towards the faucet cooldown).
+        throw new AppError("internal", "Your CKB is on its way. It will show up shortly.");
+      }
       return reference;
     });
   }
 
-  async withdraw(user: UserRow, amount: bigint): Promise<WalletTxn> {
+  /** How a hub payment ended, for resuming a credit whose result was unclear. */
+  hubPaymentResult(paymentHash: string): Promise<PaymentResult> {
+    return paymentResult(this.deps.fiber.hub, paymentHash);
+  }
+
+  withdraw(user: UserRow, amount: bigint): Promise<WalletTxn> {
+    return this.exclusive(user, () => this.withdrawNow(user, amount));
+  }
+
+  private async withdrawNow(user: UserRow, amount: bigint): Promise<WalletTxn> {
     const { fiber, onchain, log } = this.deps;
     if (!onchain) {
       throw new AppError("wallet_unavailable", "Withdrawals are switched off on this server.");
@@ -203,12 +264,19 @@ export class WalletService {
         description: "BeatMe withdrawal",
         expirySeconds: INVOICE_EXPIRY_SECONDS,
       });
-      await userNode.sendPayment({ invoice });
-      const payment = await waitForPayment(userNode, paymentHash);
-      if (payment.status !== "Success") {
+      const result = await sendAndWait(userNode, invoice, paymentHash);
+      if (result === "Failed") {
         throw new AppError(
           "fiber_unavailable",
           "Your withdrawal could not be sent. Nothing was taken.",
+        );
+      }
+      if (result === "Pending") {
+        // It may still land: keep the record pending rather than tell the user nothing moved.
+        log.error({ userId: user.id, paymentHash }, "withdrawal Fiber leg still in flight");
+        throw new AppError(
+          "internal",
+          "Your withdrawal is taking longer than usual. We'll complete it; nothing is lost.",
         );
       }
       // 2. On-chain: the treasury pays the user's own address.

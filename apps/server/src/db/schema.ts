@@ -197,6 +197,12 @@ export const deposits = pgTable(
     credited: shannons("credited")
       .notNull()
       .default(sql`0`),
+    /**
+     * A credit payment in flight: its payment hash and amount. Set before paying, cleared once
+     * Fiber says how it ended, so a retry checks that payment instead of paying twice.
+     */
+    creditingHash: text("crediting_hash"),
+    creditingAmount: shannons("crediting_amount"),
     createdAt: createdAt(),
   },
   (t) => [

@@ -19,7 +19,8 @@ export function walletRoutes(
 
   app.post(
     API_ROUTES.faucet.path,
-    authenticated,
+    // Per IP as well as per account, so throwaway accounts cannot drain the faucet.
+    { ...authenticated, config: { rateLimit: { max: 5, timeWindow: "1 hour" } } },
     async (request): Promise<ApiResponse<"faucet">> => ({
       txn: await wallet.claimFaucet(currentUser(request)),
     }),

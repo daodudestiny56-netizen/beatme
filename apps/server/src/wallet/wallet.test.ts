@@ -140,6 +140,15 @@ describe("POST /wallet/faucet", () => {
     });
   });
 
+  it("pays once when the same user claims several times at the same moment", async () => {
+    const { cookies, node } = await player(0n);
+    const results = await Promise.all(
+      Array.from({ length: 5 }, () => post("/wallet/faucet", cookies)),
+    );
+    expect(results.filter((r) => r.statusCode === 200)).toHaveLength(1);
+    expect(fiber.balance(node).local).toBe(100n * CKB);
+  });
+
   it("records a failed claim, which does not count towards the cooldown", async () => {
     fiber = new FakeFiberNetwork(0n); // an empty hub cannot pay
     await start();

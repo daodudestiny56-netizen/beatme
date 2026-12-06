@@ -339,24 +339,36 @@ describe("game server", () => {
 });
 
 describe("fair play", () => {
-  it("stops a reported game and releases the bounty to the challenger", async () => {
+  it("records a report for review, but the game carries on and pays out on its result", async () => {
     const { challenger, opponent, bounty, gameId } = await bountyGame();
-    const { bySeat } = await seated(bounty, challenger, opponent, gameId);
-    bySeat[bounty.challengerSeat].send({ type: "report", gameId });
-    for (const client of bySeat) {
-      expect((await client.next("result")).outcome).toEqual({ kind: "void", reason: "reported" });
-    }
-    expect(await bySeat[0].next("payment_update")).toMatchObject({ status: "released" });
-    expect(fiber.balance(challenger.node).local).toBe(200n * CKB);
-    const [report] = await database.db.select().from(reports).where(eq(reports.gameRowId, gameId));
-    expect(report).toMatchObject({ reporterId: challenger.user.id, reportedId: opponent.user.id });
+    const { bySeat, opponentSeat } = await seated(bounty, challenger, opponent, gameId);
+    const reporter = bySeat[bounty.challengerSeat];
+    reporter.send({ type: "report", gameId });
+    await reporter.next("report_received");
+    reporter.send({ type: "report", gameId }); // a second report of the same game is not stored twice
+    reporter.reset();
+    await reporter.next("report_received");
+    const stored = await database.db.select().from(reports).where(eq(reports.gameRowId, gameId));
+    expect(stored).toHaveLength(1);
+    expect(stored[0]).toMatchObject({
+      reporterId: challenger.user.id,
+      reportedId: opponent.user.id,
+    });
+
+    // Reporting is not a way out: the challenger then loses and the opponent is still paid.
+    reporter.send({ type: "resign", gameId });
+    expect((await bySeat[opponentSeat].next("result")).outcome).toMatchObject({ kind: "win" });
+    expect(await bySeat[opponentSeat].next("payment_update")).toMatchObject({ status: "paid" });
+    expect(fiber.balance(opponent.node).local).toBe(60n * CKB);
   });
 
-  it("allows only a few reports a day, so reporting is not a free way out of a lost game", async () => {
+  it("allows only a few reports a day", async () => {
     const { challenger, opponent, bounty, gameId } = await bountyGame();
+    // Earlier today the challenger already reported two other games.
     for (let i = 0; i < REPORTS_PER_DAY; i++) {
+      const other = await bountyGame();
       await database.db.insert(reports).values({
-        gameRowId: gameId,
+        gameRowId: other.gameId,
         reporterId: challenger.user.id,
         reportedId: opponent.user.id,
       });

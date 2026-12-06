@@ -136,7 +136,7 @@ export class GameServer {
         case "respond_draw":
           return this.respondDraw(room, seat, message.accept);
         case "report":
-          return this.report(room, seat);
+          return this.report(room, seat, conn);
       }
     });
   }
@@ -189,13 +189,23 @@ export class GameServer {
   }
 
   /**
-   * A player reports their opponent: the game stops and is void, so the bounty is released and
-   * nobody is paid while the report is reviewed. Limited per day so it is not a free way out of
-   * a losing game.
+   * A player reports their opponent for review. The game carries on and pays out on its real
+   * result: if a report ended the game or released the bounty, a losing challenger could use it
+   * to escape paying. Cheating found in review is dealt with afterwards; the automatic timing
+   * check (`engineLikeTiming`) is what acts during the game. Limited per day against spam.
    */
-  private async report(room: Room, seat: Seat) {
+  private async report(room: Room, seat: Seat, conn: Connection) {
     if (room.status !== "active") throw new AppError("conflict", "The game is not in progress.");
     const reporterId = room.players[seat].id;
+    const [already] = await this.deps.db
+      .select({ id: reports.id })
+      .from(reports)
+      .where(and(eq(reports.gameRowId, room.gameRowId), eq(reports.reporterId, reporterId)))
+      .limit(1);
+    if (already) {
+      conn.send({ type: "report_received", gameId: room.gameRowId });
+      return;
+    }
     const [recent] = await this.deps.db
       .select({ n: count() })
       .from(reports)
@@ -216,7 +226,7 @@ export class GameServer {
       reporterId,
       reportedId: room.players[otherSeat(seat)].id,
     });
-    return this.end(room, { kind: "void", reason: "reported" });
+    conn.send({ type: "report_received", gameId: room.gameRowId });
   }
 
   /** A connection closed: if a player is now away, start their forfeit countdown. */

@@ -255,8 +255,8 @@ Every technical decision we make, with the reason. Newest at the bottom. If a de
 
 - **Caps by account age:** 50 CKB per bounty on the first day, 200 CKB after a day, 1,000 CKB after a week (`bountyCapFor`). At most 3 open bounties wait at once; friend links are not limited.
 - **Chess timing check:** when a chess game ends in a win, the winner's think times are checked (after their first 6 moves, at least 12 more, average above 1.5 s). If they vary by less than 15% around their average, as an engine relayed at a fixed delay does, the game is void (`flagged`) and the bounty released.
-- **Reports:** either player in a paid game can report the other. The game stops, is void (`reported`) and the bounty is released; the report is stored for review. Each player may file 2 reports a day.
+- **Reports:** either player in a paid game can report the other for review. The report is stored (once per game, at most 2 per player a day) and **the game carries on** and pays out on its real result.
 
 **Why:** PRD section 12. Most cheating comes from new accounts (chess.com: about 40% of closed accounts are under two weeks old), so caps grow with age. Hold invoices make all of this cheap and safe: a flagged or reported game is simply cancelled, so funds return without anyone clawing money back.
 
-**Trade-off we accept:** a losing challenger could report to get their bounty back. The daily limit bounds it, the stored reports make a pattern visible, and the opponent loses nothing they put in (they risked nothing). The timing check is deliberately conservative: it misses careful cheaters rather than flag real players. A Stockfish accuracy check is the next step.
+**Changed after the security review (6 Dec):** the first version stopped a reported game and released the bounty. A losing challenger could then report to get their money back, so a report no longer changes the payout. The timing check is what acts during a game; reports are evidence for review. The timing check is deliberately conservative: it misses careful cheaters rather than flag real players. A Stockfish accuracy check is the next step.

@@ -106,6 +106,7 @@ export function GamePage({ id }: { id: string }) {
   const [status, setStatus] = useState<SocketStatus>(gameSocket.status);
   const [confirmResign, setConfirmResign] = useState(false);
   const [confirmReport, setConfirmReport] = useState(false);
+  const [reported, setReported] = useState(false);
 
   const initial = useQuery({
     queryKey: ["game", id],
@@ -148,6 +149,10 @@ export function GamePage({ id }: { id: string }) {
           setLive((current) =>
             current ? { game: { ...current.game, clock: message.clock }, at: Date.now() } : current,
           );
+          break;
+        case "report_received":
+          setReported(true);
+          setConfirmReport(false);
           break;
         case "result":
           break;
@@ -339,9 +344,13 @@ export function GamePage({ id }: { id: string }) {
           </div>
           {amount !== "0" && (
             <div className="w-full text-right">
-              {confirmReport ? (
+              {reported ? (
+                <p className="text-xs text-ink-400">
+                  Reported. We&apos;ll review this game; it carries on until it ends.
+                </p>
+              ) : confirmReport ? (
                 <p className="text-sm text-ink-300">
-                  Stop the game and hold the bounty for review?{" "}
+                  Report this player for review? The game carries on.{" "}
                   <button
                     className="font-semibold text-danger underline-offset-4 hover:underline"
                     onClick={() => gameSocket.send({ type: "report", gameId: id })}

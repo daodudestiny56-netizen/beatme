@@ -28,11 +28,11 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("resign"), gameId: IdSchema }),
   z.object({ type: z.literal("offer_draw"), gameId: IdSchema }),
   z.object({ type: z.literal("respond_draw"), gameId: IdSchema, accept: z.boolean() }),
-  /** The opponent is cheating: stop the game and release the bounty while it is reviewed. */
+  /** Report the opponent for review. The game carries on and pays out on its real result. */
   z.object({ type: z.literal("report"), gameId: IdSchema }),
 ]);
 
-/** How many reports one player may file in 24 hours, so reporting is not a free way out. */
+/** How many reports one player may file in 24 hours, against report spam. */
 export const REPORTS_PER_DAY = 2;
 export type ClientMessage = z.infer<typeof ClientMessageSchema>;
 
@@ -69,6 +69,8 @@ export const ServerMessageSchema = z.discriminatedUnion("type", [
     amount: ShannonsSchema,
   }),
   z.object({ type: z.literal("error"), code: ErrorCodeSchema, message: z.string() }),
+  /** Your report was recorded; the game continues. */
+  z.object({ type: z.literal("report_received"), gameId: IdSchema }),
 ]);
 export type ServerMessage = z.infer<typeof ServerMessageSchema>;
 

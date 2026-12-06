@@ -53,7 +53,7 @@ export async function buildApp({
   onchain = config.TREASURY_PRIVATE_KEY ? treasurySender(config.TREASURY_PRIVATE_KEY) : null,
   gameOptions = {},
 }: AppDeps): Promise<FastifyInstance> {
-  const app = Fastify({ logger: loggerOptions(config), trustProxy: true });
+  const app = Fastify({ logger: loggerOptions(config), trustProxy: config.TRUST_PROXY });
   app.decorateRequest("user", null);
   await app.register(cookie);
 

@@ -9,6 +9,11 @@ const ConfigSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   /** The web app's origin, for CORS and cookies. */
   WEB_ORIGIN: z.url().default("http://localhost:5173"),
+  /**
+   * Set to true only behind a reverse proxy that sets X-Forwarded-For (a hosting platform's load
+   * balancer). Otherwise anyone could pick their own IP and slip past the rate limit.
+   */
+  TRUST_PROXY: z.stringbool().default(false),
   /** Requests per minute per client before the server answers 429. */
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(300),
   /** How long a sign-in lasts. */

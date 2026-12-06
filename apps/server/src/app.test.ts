@@ -75,6 +75,19 @@ describe("server", () => {
     expect(limited.statusCode).toBe(429);
     expect(limited.json()).toMatchObject({ error: { code: "rate_limited" } });
   });
+
+  it("ignores a forged X-Forwarded-For unless told it sits behind a proxy", async () => {
+    const forged = (i: number) =>
+      app.inject({
+        method: "GET",
+        url: "/health",
+        remoteAddress: "10.0.0.10",
+        headers: { "x-forwarded-for": `203.0.113.${i}` },
+      });
+    const codes: number[] = [];
+    for (let i = 0; i < 8; i++) codes.push((await forged(i)).statusCode);
+    expect(codes.filter((c) => c === 200)).toHaveLength(5);
+  });
 });
 
 describe("database schema", () => {

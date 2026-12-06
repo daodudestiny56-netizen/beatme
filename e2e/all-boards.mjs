@@ -25,7 +25,7 @@ const ALL = [
 // ONLY="Ayo,Ludo" node e2e/all-boards.mjs plays just those.
 const GAMES = process.env.ONLY ? ALL.filter((g) => process.env.ONLY.split(",").includes(g)) : ALL;
 const CLICKABLE =
-  '[data-testid="board"] button:enabled, [data-testid="board"] svg line.cursor-pointer';
+  '[data-testid="board"] button:enabled, [data-testid="board"] svg line.cursor-pointer, [data-testid="board"] [data-square]';
 
 const started = Date.now();
 const browser = await launch();

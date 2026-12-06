@@ -1,5 +1,5 @@
 /**
- * The ten game boards. Each renders the player's view and sends moves; the server is the
+ * The game boards (chess lives in ChessBoard.tsx). Each renders the player's view and sends moves; the server is the
  * referee. Move hints come from the same game modules the server uses, so they always agree.
  * Seat 0 is mint, seat 1 is white.
  */
@@ -8,7 +8,6 @@ import {
   FLEET,
   ayo,
   checkers,
-  chess,
   connectFour,
   ludo,
   randomPlacement,
@@ -18,8 +17,6 @@ import {
   type BattleshipView,
   type CheckersMove,
   type CheckersState,
-  type ChessMove,
-  type ChessView,
   type ConnectFourState,
   type DotsState,
   type LudoState,
@@ -45,109 +42,6 @@ export interface BoardProps {
 const SEAT_FILL = ["bg-mint", "bg-ink-50"] as const;
 const SEAT_TEXT = ["text-mint", "text-ink-50"] as const;
 const other = (seat: Seat): Seat => (seat === 0 ? 1 : 0);
-
-// ---------------------------------------------------------------------------------------------
-// Chess
-// ---------------------------------------------------------------------------------------------
-
-const GLYPH: Record<string, string> = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
-const FILES = "abcdefgh";
-
-function parseFen(fen: string): (string | null)[] {
-  const squares: (string | null)[] = [];
-  for (const row of fen.split(" ")[0]!.split("/")) {
-    for (const ch of row) {
-      if (/\d/.test(ch)) squares.push(...Array<null>(Number(ch)).fill(null));
-      else squares.push(ch);
-    }
-  }
-  return squares; // a8..h8, a7..h7, ... a1..h1
-}
-
-export function ChessBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
-  const v = view as ChessView;
-  const [selected, setSelected] = useState<string | null>(null);
-  const [promotion, setPromotion] = useState<{ from: string; to: string } | null>(null);
-  const legal = useMemo(
-    () =>
-      seat !== null && myTurn && active
-        ? chess.legalMoves({ fen: v.fen, san: v.san, lastMove: v.lastMove, seen: {} }, seat)
-        : [],
-    [v.fen, v.san, v.lastMove, seat, myTurn, active],
-  );
-  const squares = parseFen(v.fen);
-  const flip = seat === 1;
-  const order = Array.from({ length: 64 }, (_, i) => (flip ? 63 - i : i));
-  const targets = new Set(legal.filter((m) => m.from === selected).map((m) => m.to));
-
-  const click = (square: string, piece: string | null) => {
-    if (selected && targets.has(square)) {
-      const options = legal.filter((m) => m.from === selected && m.to === square);
-      if (options.some((m) => m.promotion)) setPromotion({ from: selected, to: square });
-      else onMove({ from: selected, to: square } satisfies ChessMove);
-      setSelected(null);
-      return;
-    }
-    const mine =
-      piece && (seat === 0 ? piece === piece.toUpperCase() : piece === piece.toLowerCase());
-    setSelected(mine && legal.some((m) => m.from === square) ? square : null);
-  };
-
-  return (
-    <div className="relative">
-      <div className="grid grid-cols-8 overflow-hidden rounded-lg border border-white/10">
-        {order.map((index) => {
-          const file = index % 8;
-          const rank = 8 - Math.floor(index / 8);
-          const square = `${FILES[file]}${rank}`;
-          const piece = squares[index] ?? null;
-          const dark = (file + rank) % 2 === 0;
-          const last = v.lastMove && (v.lastMove.from === square || v.lastMove.to === square);
-          return (
-            <button
-              key={square}
-              onClick={() => click(square, piece)}
-              className={`relative flex aspect-square items-center justify-center text-[min(9vw,2.6rem)] leading-none ${dark ? "bg-[#0f5c44]" : "bg-[#e6efe9]"} ${selected === square ? "ring-4 ring-mint ring-inset" : ""}`}
-              aria-label={`${square}${piece ? ` ${piece}` : ""}${targets.has(square) ? ", move here" : ""}`}
-            >
-              {last && <span className="absolute inset-0 bg-mint/35" />}
-              {piece && (
-                <span
-                  className={`relative ${piece === piece.toUpperCase() ? "text-[#fbfaf6] [text-shadow:0_0_2px_#000,0_1px_2px_#000]" : "text-[#1b1714] [text-shadow:0_0_1px_#fff8]"}`}
-                >
-                  {GLYPH[piece.toLowerCase()]}
-                </span>
-              )}
-              {targets.has(square) && (
-                <span
-                  className={`absolute rounded-full ${piece ? "inset-1 border-4 border-mint/80" : "size-1/4 bg-mint/80"}`}
-                />
-              )}
-            </button>
-          );
-        })}
-      </div>
-      {promotion && (
-        <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-black/70">
-          <div className="surface flex gap-2 p-3">
-            {(["q", "r", "b", "n"] as const).map((p) => (
-              <button
-                key={p}
-                className="flex size-14 items-center justify-center rounded-md bg-ink-800 text-4xl text-ink-50 hover:bg-ink-700"
-                onClick={() => {
-                  onMove({ ...promotion, promotion: p } satisfies ChessMove);
-                  setPromotion(null);
-                }}
-              >
-                {GLYPH[p]}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
 
 // ---------------------------------------------------------------------------------------------
 // Draughts (checkers)

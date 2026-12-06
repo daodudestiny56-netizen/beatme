@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import {
   AyoBoard,
   BattleshipBoard,
-  ChessBoard,
   ConnectFourBoard,
   DotsBoard,
   DraughtsBoard,
@@ -14,6 +13,7 @@ import {
   UltimateBoard,
   type BoardProps,
 } from "./boards.js";
+import { ChessBoard } from "./ChessBoard.js";
 
 /** The board component for each game. */
 export const BOARDS: Record<GameId, (props: BoardProps) => ReactNode> = {

@@ -69,8 +69,8 @@ const line =
 for (const [i, uci] of line.entries()) {
   const mover = i % 2 === 0 ? white : black;
   await mover.page.getByText("Your move").waitFor({ timeout: 15_000 });
-  await mover.page.locator(`button[aria-label^="${uci.slice(0, 2)}"]`).click();
-  await mover.page.locator(`button[aria-label^="${uci.slice(2, 4)}"]`).click();
+  await mover.page.locator(`[data-square="${uci.slice(0, 2)}"]`).click();
+  await mover.page.locator(`[data-square="${uci.slice(2, 4)}"]`).click();
 }
 log("played to checkmate on the board", line.join(" "));
 

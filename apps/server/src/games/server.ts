@@ -1,0 +1,284 @@
+/**
+ * The real-time game server. The server is the only authority: clients send moves, the game
+ * module checks them, and each player receives only their own view of the state.
+ *
+ * - Clocks run on the server; reaching zero loses.
+ * - A player away for `graceMs` forfeits (D8). A player who never shows up voids the game,
+ *   which releases the bounty.
+ * - When a game ends, the referee pays out and both players get `result` then `payment_update`.
+ */
+import { getGameModule } from "@beatme/games";
+import { GAMES, otherSeat, type ClientMessage, type GameOutcome, type Seat } from "@beatme/shared";
+import { eq } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
+import type { FastifyBaseLogger } from "fastify";
+
+import type { BountyService } from "../bounties/service.js";
+import type { Db } from "../db/client.js";
+import { bounties, games, users } from "../db/schema.js";
+import { AppError } from "../errors.js";
+import { Room, type Connection } from "./room.js";
+
+export interface GameServerOptions {
+  /** How long a disconnected player has to come back. */
+  graceMs: number;
+  /** How long both players have to join before the game is void. */
+  noShowMs: number;
+  now?: () => number;
+}
+
+export class GameServer {
+  private readonly rooms = new Map<string, Room>();
+  private readonly loading = new Map<string, Promise<Room>>();
+  private readonly joined = new Map<Connection, Set<string>>();
+  private readonly now: () => number;
+
+  constructor(
+    private readonly deps: {
+      db: Db;
+      bounties: BountyService;
+      log: Pick<FastifyBaseLogger, "error" | "warn">;
+    },
+    private readonly options: GameServerOptions,
+  ) {
+    this.now = options.now ?? Date.now;
+  }
+
+  /** Loads a room from the database once; later calls share it. */
+  async room(gameRowId: string): Promise<Room> {
+    const existing = this.rooms.get(gameRowId);
+    if (existing) return existing;
+    let pending = this.loading.get(gameRowId);
+    if (!pending) {
+      pending = this.load(gameRowId).finally(() => this.loading.delete(gameRowId));
+      this.loading.set(gameRowId, pending);
+    }
+    return pending;
+  }
+
+  private async load(gameRowId: string): Promise<Room> {
+    const challenger = alias(users, "challenger");
+    const opponent = alias(users, "opponent");
+    const [row] = await this.deps.db
+      .select({ game: games, bounty: bounties, challenger, opponent })
+      .from(games)
+      .innerJoin(bounties, eq(games.bountyId, bounties.id))
+      .innerJoin(challenger, eq(bounties.challengerId, challenger.id))
+      .innerJoin(opponent, eq(bounties.opponentId, opponent.id))
+      .where(eq(games.id, gameRowId))
+      .limit(1);
+    if (!row) throw new AppError("not_found", "That game does not exist.");
+    const { game, bounty } = row;
+    const pub = (u: typeof users.$inferSelect) => ({
+      id: u.id,
+      displayName: u.displayName,
+      address: u.address,
+    });
+    const seatOfChallenger = bounty.challengerSeat as Seat;
+    const players =
+      seatOfChallenger === 0
+        ? [pub(row.challenger), pub(row.opponent)]
+        : [pub(row.opponent), pub(row.challenger)];
+    const room = new Room(
+      {
+        gameRowId,
+        bountyId: bounty.id,
+        module: getGameModule(game.gameId),
+        state: game.state,
+        moves: game.moves as unknown[],
+        remainingMs: [game.remainingMs[0] ?? 0, game.remainingMs[1] ?? 0],
+        incrementMs: GAMES[game.gameId].clock.incrementMs,
+        players: players as [(typeof players)[0], (typeof players)[0]],
+        status: game.status,
+        outcome: (game.outcome as GameOutcome | null) ?? null,
+      },
+      this.now,
+    );
+    this.rooms.set(gameRowId, room);
+    if (room.status === "waiting") {
+      room.setTimer(
+        "no-show",
+        this.options.noShowMs,
+        () => void room.enqueue(() => this.noShow(room)),
+      );
+    }
+    if (room.status === "active") this.scheduleClock(room);
+    return room;
+  }
+
+  async snapshot(gameRowId: string, viewerId: string) {
+    return (await this.room(gameRowId)).snapshot(viewerId);
+  }
+
+  async handle(conn: Connection, message: ClientMessage): Promise<void> {
+    const room = await this.room(message.gameId);
+    await room.enqueue(async () => {
+      if (message.type === "join") return this.join(room, conn);
+      const seat = room.seatOf(conn.userId);
+      if (seat === null) throw new AppError("forbidden", "Only the two players can do that.");
+      switch (message.type) {
+        case "move":
+          return this.move(room, conn, seat, message.moveId, message.move);
+        case "resign":
+          if (room.status !== "active")
+            throw new AppError("conflict", "The game is not in progress.");
+          return this.end(room, { kind: "win", winner: otherSeat(seat), reason: "resign" });
+        case "offer_draw":
+          return this.offerDraw(room, seat);
+        case "respond_draw":
+          return this.respondDraw(room, seat, message.accept);
+      }
+    });
+  }
+
+  private async join(room: Room, conn: Connection) {
+    room.connections.add(conn);
+    let joinedRooms = this.joined.get(conn);
+    if (!joinedRooms) this.joined.set(conn, (joinedRooms = new Set()));
+    joinedRooms.add(room.gameRowId);
+
+    const seat = room.seatOf(conn.userId);
+    if (seat !== null) {
+      room.clearTimer(`away:${seat}`);
+      this.tellOpponent(room, seat, { connected: true, forfeitAt: null });
+    }
+    if (room.status === "waiting" && room.isConnected(0) && room.isConnected(1)) {
+      room.clearTimer("no-show");
+      await this.deps.bounties.startGame(room.bountyId);
+      room.start();
+      this.scheduleClock(room);
+    }
+    room.broadcastState();
+  }
+
+  private async move(room: Room, conn: Connection, seat: Seat, moveId: string, rawMove: unknown) {
+    const played = room.move(seat, rawMove);
+    if (!played.ok) {
+      conn.send({ type: "move_rejected", gameId: room.gameRowId, moveId, reason: played.reason });
+      return;
+    }
+    if (played.outcome) return this.end(room, played.outcome);
+    await this.persist(room);
+    this.scheduleClock(room);
+    room.broadcastState();
+  }
+
+  private offerDraw(room: Room, seat: Seat) {
+    if (room.status !== "active") throw new AppError("conflict", "The game is not in progress.");
+    room.drawOfferBy = seat;
+    room.broadcast({ type: "draw_offered", gameId: room.gameRowId, by: seat });
+  }
+
+  private async respondDraw(room: Room, seat: Seat, accept: boolean) {
+    if (room.status !== "active" || room.drawOfferBy !== otherSeat(seat)) {
+      throw new AppError("conflict", "There is no draw offer to answer.");
+    }
+    if (accept) return this.end(room, { kind: "draw", reason: "agreement" });
+    room.drawOfferBy = null;
+    room.broadcast({ type: "draw_declined", gameId: room.gameRowId, by: seat });
+  }
+
+  /** A connection closed: if a player is now away, start their forfeit countdown. */
+  disconnect(conn: Connection): void {
+    for (const gameRowId of this.joined.get(conn) ?? []) {
+      const room = this.rooms.get(gameRowId);
+      if (!room) continue;
+      void room.enqueue(() => {
+        room.connections.delete(conn);
+        const seat = room.seatOf(conn.userId);
+        if (seat === null || room.isConnected(seat) || room.status !== "active") return;
+        const forfeitAt = this.now() + this.options.graceMs;
+        this.tellOpponent(room, seat, { connected: false, forfeitAt });
+        room.setTimer(
+          `away:${seat}`,
+          this.options.graceMs,
+          () =>
+            void room.enqueue(async () => {
+              if (room.status === "active" && !room.isConnected(seat)) {
+                await this.end(room, { kind: "win", winner: otherSeat(seat), reason: "abandon" });
+              }
+            }),
+        );
+      });
+    }
+    this.joined.delete(conn);
+  }
+
+  private tellOpponent(
+    room: Room,
+    seat: Seat,
+    status: { connected: boolean; forfeitAt: number | null },
+  ) {
+    const opponentId = room.players[otherSeat(seat)].id;
+    for (const c of room.connections) {
+      if (c.userId === opponentId) {
+        c.send({ type: "opponent_connection", gameId: room.gameRowId, ...status });
+      }
+    }
+  }
+
+  /** Wakes up when the first running clock would reach zero. */
+  private scheduleClock(room: Room) {
+    const running = room.running();
+    if (running.length === 0) return room.clearTimer("clock");
+    const remaining = room.liveRemaining();
+    const soonest = Math.min(...running.map((seat) => remaining[seat]));
+    room.setTimer(
+      "clock",
+      soonest + 5,
+      () =>
+        void room.enqueue(() => {
+          if (room.status !== "active") return;
+          room.tickClocks();
+          const flagged = room.running().find((seat) => room.remainingMs[seat] === 0);
+          if (flagged === undefined) return this.scheduleClock(room);
+          return this.end(room, { kind: "win", winner: otherSeat(flagged), reason: "timeout" });
+        }),
+    );
+  }
+
+  private noShow(room: Room) {
+    if (room.status !== "waiting") return;
+    return this.end(room, { kind: "void", reason: "no_show" });
+  }
+
+  private async persist(room: Room) {
+    await this.deps.db
+      .update(games)
+      .set({
+        state: room.state,
+        moves: room.moves,
+        remainingMs: room.remainingMs,
+        updatedAt: new Date(),
+      })
+      .where(eq(games.id, room.gameRowId));
+  }
+
+  /** Ends the game, tells both players, then pays out. */
+  private async end(room: Room, outcome: GameOutcome) {
+    if (room.status === "active") room.tickClocks();
+    room.outcome = outcome;
+    room.status = "finished";
+    room.clearTimers();
+    await this.persist(room);
+    room.broadcast({ type: "result", gameId: room.gameRowId, outcome });
+    room.broadcastState();
+    try {
+      const bounty = await this.deps.bounties.finishGame(room.bountyId, outcome);
+      room.broadcast({
+        type: "payment_update",
+        bountyId: room.bountyId,
+        status: bounty.status,
+        amount: bounty.amount.toString(),
+      });
+    } catch (error) {
+      // The outcome is saved; startup recovery completes the payout.
+      this.deps.log.error({ err: error, bountyId: room.bountyId }, "payout after game failed");
+    }
+  }
+
+  /** Stops every timer (server shutdown). */
+  close(): void {
+    for (const room of this.rooms.values()) room.clearTimers();
+  }
+}

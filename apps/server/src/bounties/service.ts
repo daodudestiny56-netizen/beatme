@@ -351,7 +351,8 @@ export class BountyService {
       .where(eq(games.bountyId, id));
     const row = await this.row(id);
     if (isFreePlay({ amount: row.amount.toString() })) {
-      return row.status === "finished" ? row : this.move(row, "finish");
+      // A free game that never started (a no-show) simply stays unplayed.
+      return row.status === "in_game" ? this.move(row, "finish") : row;
     }
     return payoutForOutcome(outcome, row.challengerSeat as Seat) === "settle"
       ? this.settle(row)

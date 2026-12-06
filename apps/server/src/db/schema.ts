@@ -152,3 +152,26 @@ export const walletTxns = pgTable(
   },
   (t) => [index("wallet_txns_user_idx").on(t.userId, t.createdAt)],
 );
+
+/** One-time sign-in messages. A nonce can be used once, within its lifetime. */
+export const authChallenges = pgTable("auth_challenges", {
+  nonce: text("nonce").primaryKey(),
+  message: text("message").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+  createdAt: createdAt(),
+});
+
+/** Signed-in sessions. Only the SHA-256 of the cookie token is stored. */
+export const sessions = pgTable(
+  "sessions",
+  {
+    tokenHash: text("token_hash").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("sessions_user_idx").on(t.userId)],
+);

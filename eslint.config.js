@@ -44,5 +44,15 @@ export default tseslint.config(
     },
   },
 
+  // Browser end-to-end scripts: plain JavaScript run by Node, with callbacks that run in the page.
+  {
+    files: ["e2e/**/*.mjs"],
+    ...tseslint.configs.disableTypeChecked,
+    languageOptions: {
+      parserOptions: { project: false, projectService: false, program: null },
+      globals: { ...globals.node, ...globals.browser },
+    },
+  },
+
   prettier,
 );

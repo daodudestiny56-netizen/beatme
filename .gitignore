@@ -31,3 +31,6 @@ infra/fiber/.env
 
 # Local Postgres data (pnpm --filter @beatme/server db:start)
 apps/server/.pg-data/
+
+# End-to-end screenshots
+e2e/out/

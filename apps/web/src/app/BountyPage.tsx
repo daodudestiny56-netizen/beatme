@@ -7,6 +7,7 @@ import { api } from "../api/client.js";
 import { useBounty, useMe } from "../api/queries.js";
 import { Button } from "../ui/Button.js";
 import { Amount, Avatar, ErrorNote, Spinner, StatusPill } from "../ui/kit.js";
+import { FiberReceipt } from "./FiberReceipt.js";
 
 const shareUrl = (bounty: Bounty) => `${location.origin}/app/b/${bounty.id}`;
 
@@ -219,6 +220,8 @@ export function BountyPage({ id }: { id: string }) {
             : "Go to the game"}
         </Button>
       )}
+
+      {!free && <FiberReceipt bountyId={bounty.id} />}
 
       {["cancelled", "lock_failed"].includes(bounty.status) && (
         <p className="text-center text-sm text-ink-400">

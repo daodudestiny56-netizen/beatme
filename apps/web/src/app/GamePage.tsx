@@ -354,6 +354,14 @@ export function GamePage({ id }: { id: string }) {
                 iWon={iWon}
                 amChallenger={amChallenger}
               />
+              {amount !== "0" && (finalPayment === "paid" || finalPayment === "released") && (
+                <Link
+                  href={`/b/${game.bountyId}`}
+                  className="mt-2 inline-block text-sm text-ink-400 underline-offset-4 hover:text-ink-50 hover:underline"
+                >
+                  See the Fiber receipt and verify it →
+                </Link>
+              )}
             </div>
             <div className="mt-7 flex flex-col gap-2">
               {amChallenger && (

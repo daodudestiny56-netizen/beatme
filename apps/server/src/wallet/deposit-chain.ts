@@ -19,6 +19,9 @@ export interface DepositChain {
   sweep(userId: string): Promise<string | null>;
 }
 
+/** A deposit counts once its transaction is this many blocks deep (about 30 s on testnet). */
+const CONFIRMATIONS = 3n;
+
 /** Indexer filter for plain CKB cells: no type script and no data. Tokens are never touched. */
 const PLAIN_CKB: ccc.ClientIndexerSearchKeyFilterLike = {
   scriptLenRange: [0, 1],
@@ -44,10 +47,19 @@ export function testnetDepositChain(treasuryKeyHex: string): DepositChain {
 
     async cellsFor(userId) {
       const { script } = await signerFor(userId).getRecommendedAddressObj();
+      const tip = await client.getTip();
+      const depth = new Map<string, bigint>();
       const cells: DepositCell[] = [];
       for await (const cell of client.findCellsByLock(script, null, true)) {
         // Only plain CKB counts: a cell with a type script or data is a token or something else.
         if (cell.cellOutput.type || cell.outputData !== "0x") continue;
+        // Only deposits buried a few blocks deep, so a chain reorganisation cannot undo one.
+        const txHash = cell.outPoint.txHash;
+        if (!depth.has(txHash)) {
+          const block = (await client.getTransaction(txHash))?.blockNumber;
+          depth.set(txHash, block === undefined ? -1n : tip - block);
+        }
+        if (depth.get(txHash)! < CONFIRMATIONS) continue;
         cells.push({
           txHash: cell.outPoint.txHash,
           index: Number(cell.outPoint.index),

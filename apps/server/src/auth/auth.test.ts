@@ -77,6 +77,7 @@ describe("sign-in", () => {
     const message = await challenge();
     expect(message).toContain("does not send a transaction or cost anything");
     expect(message).toMatch(/^Nonce: [0-9a-f]{32}$/m);
+    expect(message).toContain("Website: http://localhost:5173"); // says which site is asking
   });
 
   it("signs in with a real wallet signature and sets an HttpOnly session cookie", async () => {

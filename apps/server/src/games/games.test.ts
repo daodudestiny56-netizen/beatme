@@ -185,6 +185,8 @@ describe("game server", () => {
     });
     const [row] = await database.db.select().from(games).where(eq(games.id, gameId));
     expect(row).toMatchObject({ status: "finished", outcome: { winner: opponentSeat } });
+    // Only the parsed move is stored: nothing a client adds to a move reaches the database.
+    expect(Object.keys((row!.moves as { move: object }[])[0]!.move).sort()).toEqual(["from", "to"]);
     expect(row?.moves).toHaveLength(opponentSeat === 1 ? 4 : 7);
   });
 

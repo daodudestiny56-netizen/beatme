@@ -67,6 +67,15 @@ export async function buildApp({
     trustProxy: hops === false ? false : (_address: string, hop: number) => hop < hops,
   });
 
+  // The API only ever answers with JSON: it may not be framed, sniffed or used to load anything.
+  app.addHook("onSend", (_request, reply, payload, done) => {
+    reply.header("X-Content-Type-Options", "nosniff");
+    reply.header("X-Frame-Options", "DENY");
+    reply.header("Referrer-Policy", "no-referrer");
+    reply.header("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
+    done(null, payload);
+  });
+
   // Cookies go with any same-site request, so a page on another origin of the same site (a
   // sibling subdomain, another localhost port) could act as the player. Browsers always send
   // Origin on POSTs and WebSocket upgrades: only the web app's own origin may change anything.

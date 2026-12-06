@@ -127,7 +127,8 @@ export class Room {
     const played = playMove(this.module, this.state, rawMove, seat);
     if (!played.ok) return played;
     this.state = played.state;
-    this.moves.push({ seat, move: rawMove, at: this.now() });
+    // Keep the parsed move, not the raw message: no client-supplied extras in the database.
+    this.moves.push({ seat, move: played.move, at: this.now() });
     this.remainingMs[seat] += this.incrementMs;
     this.drawOfferBy = null;
 

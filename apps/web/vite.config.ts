@@ -5,6 +5,18 @@ import { VitePWA } from "vite-plugin-pwa";
 
 // The app talks to the API on the same origin under /api (and the live socket at /api/ws), so
 // the session cookie just works. In production Caddy does this; locally Vite does.
+/**
+ * Headers for the web app (the production server sets the same; see docs/SECURITY.md). Above all,
+ * the app may never be framed by another site, so nobody can trick a player into clicking
+ * "Accept" on an invisible copy of it.
+ */
+const securityHeaders = {
+  "Content-Security-Policy": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+  "X-Frame-Options": "DENY",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+};
+
 const API = process.env.BEATME_API ?? "http://127.0.0.1:4000";
 const proxy = {
   "/api": {
@@ -78,6 +90,6 @@ export default defineConfig({
   // Use workspace packages' TypeScript source directly (see the root vitest.config.ts).
   resolve: { conditions: ["@beatme/source", ...defaultClientConditions] },
   build: { target: "es2022" },
-  server: { proxy },
-  preview: { proxy },
+  server: { proxy, headers: securityHeaders },
+  preview: { proxy, headers: securityHeaders },
 });

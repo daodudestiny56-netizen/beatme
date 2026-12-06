@@ -38,3 +38,7 @@ e2e/out/
 # Spike scratch state (node keys, browser profiles)
 spikes/**/.spike-state*/
 spikes/**/dist-phone/
+
+# Private keys, anywhere
+*.key
+*.pem

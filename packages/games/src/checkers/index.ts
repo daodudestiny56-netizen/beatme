@@ -31,7 +31,8 @@ export interface CheckersState {
 export type CheckersView = Omit<CheckersState, "seen">;
 
 const SQUARE = z.number().int().min(0).max(63);
-export const CheckersMoveSchema = z.object({ path: z.array(SQUARE).min(2).max(10) });
+/** At most 12 pieces can be captured in one move, so a path has at most 13 squares. */
+export const CheckersMoveSchema = z.object({ path: z.array(SQUARE).min(2).max(13) });
 export type CheckersMove = z.infer<typeof CheckersMoveSchema>;
 
 /** 40 moves by each player. */

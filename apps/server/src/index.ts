@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { buildApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import { connectDatabase } from "./db/client.js";
+import { pruneExpiredAuth } from "./auth/sessions.js";
 import { fiberDirectory, syncWalletNodes } from "./fiber/nodes.js";
 
 async function main() {
@@ -17,6 +18,9 @@ async function main() {
   app.log.info({ games: await app.games.resume() }, "open games resumed");
   // Expire unaccepted bounties every minute.
   const sweeper = setInterval(() => {
+    pruneExpiredAuth(database.db).catch((error: unknown) =>
+      app.log.error({ err: error }, "auth cleanup failed"),
+    );
     app.bounties
       .retryStuckLocks()
       .catch((error: unknown) => app.log.error({ err: error }, "lock retry failed"));

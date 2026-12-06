@@ -1,9 +1,9 @@
 import { createHash, randomBytes } from "node:crypto";
 
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, lt } from "drizzle-orm";
 
 import type { Db } from "../db/client.js";
-import { sessions, users } from "../db/schema.js";
+import { authChallenges, sessions, users } from "../db/schema.js";
 
 export const SESSION_COOKIE = "beatme_session";
 
@@ -30,4 +30,14 @@ export async function userForToken(db: Db, token: string, now = new Date()) {
 
 export async function deleteSession(db: Db, token: string) {
   await db.delete(sessions).where(eq(sessions.tokenHash, hashToken(token)));
+}
+
+/** Deletes expired sessions and sign-in challenges, so the tables do not grow forever. */
+export async function pruneExpiredAuth(db: Db, now = new Date()) {
+  const gone = await db.delete(sessions).where(lt(sessions.expiresAt, now)).returning();
+  const stale = await db
+    .delete(authChallenges)
+    .where(lt(authChallenges.expiresAt, now))
+    .returning({ nonce: authChallenges.nonce });
+  return { sessions: gone.length, challenges: stale.length };
 }

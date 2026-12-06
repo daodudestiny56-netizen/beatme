@@ -7,21 +7,25 @@ import { authChallenges } from "../db/schema.js";
 
 export const CHALLENGE_TTL_MS = 5 * 60_000;
 
-/** The text the wallet shows. It says plainly that signing costs nothing. */
-export function signInMessage(nonce: string, issuedAt: Date): string {
+/**
+ * The text the wallet shows. It says plainly that signing costs nothing, and names the website
+ * (as Sign-In with Ethereum does), so a sign-in request relayed by another site is recognisable.
+ */
+export function signInMessage(nonce: string, issuedAt: Date, website: string): string {
   return [
     "Sign in to BeatMe",
     "",
     "This only proves you own this wallet. It does not send a transaction or cost anything.",
     "",
+    `Website: ${website}`,
     `Nonce: ${nonce}`,
     `Issued: ${issuedAt.toISOString()}`,
   ].join("\n");
 }
 
-export async function createChallenge(db: Db, now = new Date()) {
+export async function createChallenge(db: Db, now = new Date(), website = "BeatMe") {
   const nonce = randomBytes(16).toString("hex");
-  const message = signInMessage(nonce, now);
+  const message = signInMessage(nonce, now, website);
   const expiresAt = new Date(now.getTime() + CHALLENGE_TTL_MS);
   await db.insert(authChallenges).values({ nonce, message, expiresAt });
   return { nonce, message, expiresAt };

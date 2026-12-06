@@ -2,7 +2,9 @@ import type { Seat } from "@beatme/shared";
 
 import type { AnyGameModule, GameModule, RulesResult } from "./module.js";
 
-export type PlayResult<S> = { ok: true; state: S } | { ok: false; reason: string };
+/** On success, `move` is the parsed move: only the fields the game defines, nothing extra. */
+export type PlayResult<S, M = unknown> =
+  { ok: true; state: S; move: M } | { ok: false; reason: string };
 
 /**
  * The one way the server applies an untrusted move: parse the shape, check the game is not
@@ -13,14 +15,14 @@ export function playMove<S, M>(
   state: S,
   rawMove: unknown,
   seat: Seat,
-): PlayResult<S> {
+): PlayResult<S, M> {
   const parsed = module.moveSchema.safeParse(rawMove);
   if (!parsed.success) return { ok: false, reason: "That move is not in the right format" };
   if (module.result(state).status !== "ongoing") return { ok: false, reason: "The game is over" };
   if (!module.toMove(state).includes(seat)) return { ok: false, reason: "It is not your turn" };
   const reason = module.validate(state, parsed.data, seat);
   if (reason !== null) return { ok: false, reason };
-  return { ok: true, state: module.apply(state, parsed.data, seat) };
+  return { ok: true, state: module.apply(state, parsed.data, seat), move: parsed.data };
 }
 
 export interface ScriptedMove {

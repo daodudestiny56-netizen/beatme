@@ -59,7 +59,7 @@ export function authRoutes(app: FastifyInstance, { db, config, checkJoyIdCredent
     API_ROUTES.authChallenge.path,
     challengeLimit,
     async (): Promise<ApiResponse<"authChallenge">> => {
-      const challenge = await createChallenge(db);
+      const challenge = await createChallenge(db, new Date(), config.WEB_ORIGIN[0]);
       return { ...challenge, expiresAt: challenge.expiresAt.toISOString() };
     },
   );

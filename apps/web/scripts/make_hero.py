@@ -1,101 +1,110 @@
-"""Renders the BeatMe hero loop: a dark game board with a mint wave of lit squares and drifting
-glows. Every motion is periodic in the loop length, so the video loops seamlessly.
+"""Renders the BeatMe hero loop from three photos of Ayo being played in Nigeria.
 
-Usage: python make_hero.py <out_dir>
+Each shot gets a slow push-in and drift (a "Ken Burns" move), shots crossfade, and the last
+shot fades back into the first, so the loop is seamless. A warm grade and dark edges let the
+footage sit on the black page.
+
+Photos (Pexels licence, free to use; credited in docs/CREDITS.md):
+  20382298  Hands playing Ayoayo, Abeokuta, Ogun State. Amusan John
+  38007348  A hand playing Ayo in a Nigerian market. jagaba
+  20382294  A man in Abeokuta playing a traditional game. Amusan John
+
+Usage: python make_hero.py <photos_dir> <out_dir>
 Writes hero.webm (VP9), hero.mp4 (H.264) and hero-poster.webp.
 """
-import math
 import subprocess
 import sys
 from pathlib import Path
 
 import imageio_ffmpeg
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageEnhance
 
-W, H = 640, 360
-FPS = 24
-SECONDS = 4
-FRAMES = FPS * SECONDS
+W, H = 384, 480  # 4:5 portrait
+FPS = 15
+SHOT_SECONDS = 3.0
+FADE_SECONDS = 0.7
+# (photo id, start centre x, start centre y, end centre x, end centre y, start zoom, end zoom)
+SHOTS = [
+    ("20382298", 0.42, 0.55, 0.50, 0.45, 1.05, 1.22),
+    ("20382294", 0.50, 0.35, 0.48, 0.48, 1.18, 1.04),
+    ("38007348", 0.45, 0.55, 0.55, 0.50, 1.04, 1.20),
+]
 
-MINT = np.array([0x18, 0xEF, 0xB1], dtype=np.float32)
-VIOLET = np.array([0x57, 0x00, 0xFF], dtype=np.float32)
-LAVENDER = np.array([0xBB, 0x9B, 0xFF], dtype=np.float32)
+
+def load(photo_dir: Path, photo_id: str) -> Image.Image:
+    img = Image.open(photo_dir / f"{photo_id}.jpg").convert("RGB")
+    img = ImageEnhance.Color(img).enhance(0.92)
+    img = ImageEnhance.Contrast(img).enhance(1.06)
+    return img
+
+
+def crop(img: Image.Image, cx: float, cy: float, zoom: float) -> np.ndarray:
+    """A W:H window centred at (cx, cy) in fractions, `zoom` times tighter than the widest fit."""
+    iw, ih = img.size
+    base_w = min(iw, ih * W / H)
+    cw, ch = base_w / zoom, base_w / zoom * H / W
+    left = min(max(cx * iw - cw / 2, 0), iw - cw)
+    top = min(max(cy * ih - ch / 2, 0), ih - ch)
+    window = img.crop((left, top, left + cw, top + ch)).resize((W, H), Image.Resampling.LANCZOS)
+    return np.asarray(window, dtype=np.float32)
+
+
+def ease(t: float) -> float:
+    return t * t * (3 - 2 * t)
+
 
 ys, xs = np.mgrid[0:H, 0:W].astype(np.float32)
-
-# Board geometry: 8x8 squares, centred, rotated slightly for depth.
-BOARD = 300.0
-CELL = BOARD / 8
-ANGLE = math.radians(-12)
-cx, cy = W * 0.5, H * 0.5
-dx, dy = xs - cx, ys - cy
-bx = (dx * math.cos(ANGLE) - dy * math.sin(ANGLE)) + BOARD / 2
-by = (dx * math.sin(ANGLE) + dy * math.cos(ANGLE)) + BOARD / 2
-inside = (bx >= 0) & (bx < BOARD) & (by >= 0) & (by < BOARD)
-col = np.clip((bx // CELL).astype(np.int32), 0, 7)
-row = np.clip((by // CELL).astype(np.int32), 0, 7)
-fx, fy = (bx % CELL) / CELL, (by % CELL) / CELL
-# Thin grid lines and a slightly brighter border.
-line = inside & ((fx < 0.03) | (fx > 0.97) | (fy < 0.03) | (fy > 0.97))
-edge = (np.abs(bx) < 1.2) | (np.abs(bx - BOARD) < 1.2) | (np.abs(by) < 1.2) | (np.abs(by - BOARD) < 1.2)
-edge &= (bx > -1.5) & (bx < BOARD + 1.5) & (by > -1.5) & (by < BOARD + 1.5)
-# Squares light up slightly inset, like tiles.
-tile = inside & (fx > 0.10) & (fx < 0.90) & (fy > 0.10) & (fy < 0.90)
-# Each square's phase along the diagonal sweep, plus a fixed per-square jitter.
-rng = np.random.default_rng(7)
-jitter = rng.random((8, 8)).astype(np.float32) * 0.35
-phase = ((col + row) / 14.0 + jitter[row, col]).astype(np.float32)
+# Edges fall off to black; warm grade lifts the wood and skin tones.
+VIGNETTE = np.clip(1.15 - (((xs - W / 2) / W) ** 2 * 1.6 + ((ys - H / 2) / H) ** 2 * 1.9), 0.25, 1)[..., None]
+WARM = np.array([1.06, 1.0, 0.9], dtype=np.float32)
 
 
-def glow(px, py, radius):
-    return np.exp(-(((xs - px) ** 2 + (ys - py) ** 2) / (2 * radius * radius)))
+def render(photo_dir: Path) -> list[np.ndarray]:
+    images = {sid: load(photo_dir, sid) for sid, *_ in SHOTS}
+    shot_frames = int(SHOT_SECONDS * FPS)
+    fade_frames = int(FADE_SECONDS * FPS)
+    total = shot_frames * len(SHOTS)
+
+    def shot_frame(index: int, local: float) -> np.ndarray:
+        sid, x0, y0, x1, y1, z0, z1 = SHOTS[index]
+        # Moves run a little past the shot so crossfades blend two moving pictures.
+        t = ease(min(max(local, 0.0), 1.0))
+        return crop(images[sid], x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t)
+
+    frames = []
+    for f in range(total):
+        index, within = divmod(f, shot_frames)
+        span = shot_frames + fade_frames
+        frame = shot_frame(index, within / span)
+        # During the last fade_frames of a shot, crossfade into the next (wrapping to the first).
+        if within >= shot_frames - fade_frames:
+            mix = (within - (shot_frames - fade_frames)) / fade_frames
+            nxt = (index + 1) % len(SHOTS)
+            frame = frame * (1 - mix) + shot_frame(nxt, (within - shot_frames + fade_frames) / span - fade_frames / span) * mix
+        frames.append(np.clip(frame * WARM * VIGNETTE, 0, 255).astype(np.uint8))
+    return frames
 
 
-def frame(i):
-    t = i / FRAMES  # 0..1, periodic
-    img = np.zeros((H, W, 3), dtype=np.float32)
-    # Drifting glows on circular paths (period = loop length).
-    a = 2 * math.pi * t
-    img += glow(cx + 150 * math.cos(a), cy + 60 * math.sin(a), 140)[..., None] * VIOLET * 0.22
-    img += glow(cx - 160 * math.cos(a + 1.3), cy - 50 * math.sin(a + 1.3), 120)[..., None] * MINT * 0.10
-    # Board lines.
-    img[line] = img[line] * 0.4 + np.array([255, 255, 255], np.float32) * 0.10
-    img[edge] = img[edge] * 0.3 + np.array([255, 255, 255], np.float32) * 0.22
-    # Mint wave: each square peaks once per loop as the sweep passes it.
-    wave = 0.5 + 0.5 * np.cos(2 * math.pi * (t - phase))
-    intensity = (wave**10).astype(np.float32)
-    lit = tile & (intensity > 0.02)
-    colour = np.where(((col + row) % 5 == 0)[..., None], LAVENDER, MINT)
-    img[lit] = img[lit] * (1 - intensity[lit, None] * 0.8) + colour[lit] * intensity[lit, None] * 0.85
-    # Vignette keeps the edges black, which also compresses well.
-    vignette = np.clip(1.25 - (((xs - cx) / W) ** 2 + ((ys - cy) / H) ** 2) * 2.2, 0, 1)
-    img *= vignette[..., None]
-    return np.clip(img, 0, 255).astype(np.uint8)
-
-
-def encode(out, args):
-    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
-    cmd = [ffmpeg, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
-           "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", *args, "-an", str(out)]
+def encode(frames: list[np.ndarray], out: Path, args: list[str]) -> None:
+    cmd = [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-f", "rawvideo",
+           "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", *args, "-an", str(out)]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    for frame_bytes in FRAMES_CACHE:
-        proc.stdin.write(frame_bytes)
+    for frame in frames:
+        proc.stdin.write(frame.tobytes())
     proc.stdin.close()
     if proc.wait() != 0:
         raise SystemExit(f"ffmpeg failed for {out}")
 
 
-out_dir = Path(sys.argv[1])
+photo_dir, out_dir = Path(sys.argv[1]), Path(sys.argv[2])
 out_dir.mkdir(parents=True, exist_ok=True)
-frames = [frame(i) for i in range(FRAMES)]
-FRAMES_CACHE = [f.tobytes() for f in frames]
-
-encode(out_dir / "hero.webm", ["-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "50", "-row-mt", "1",
-                               "-deadline", "good", "-cpu-used", "1", "-pix_fmt", "yuv420p"])
-encode(out_dir / "hero.mp4", ["-c:v", "libx264", "-preset", "veryslow", "-crf", "34",
-                              "-tune", "animation", "-pix_fmt", "yuv420p", "-movflags", "+faststart"])
-Image.fromarray(frames[FRAMES // 3]).save(out_dir / "hero-poster.webp", quality=55, method=6)
-
+frames = render(photo_dir)
+encode(frames, out_dir / "hero.webm", ["-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "58", "-row-mt", "1",
+                                       "-deadline", "good", "-cpu-used", "1", "-pix_fmt", "yuv420p",
+                                       "-g", "180"])
+encode(frames, out_dir / "hero.mp4", ["-c:v", "libx264", "-preset", "veryslow", "-crf", "42",
+                                      "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-g", "180"])
+Image.fromarray(frames[0]).save(out_dir / "hero-poster.webp", quality=50, method=6)
 for name in ["hero.webm", "hero.mp4", "hero-poster.webp"]:
     print(f"{name}: {(out_dir / name).stat().st_size / 1024:.1f} KB")

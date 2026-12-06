@@ -6,51 +6,10 @@
  * Needs everything running: Fiber nodes, PostgreSQL, the API server and `vite preview`.
  *   node e2e/full-flow.mjs [baseUrl]
  */
-import { chromium } from "playwright-core";
+import { BASE, CKB, getGame, launch, log, player, signIn, wallet } from "./lib.mjs";
 
-const BASE = process.argv[2] ?? "http://localhost:4173";
-const CHROME = process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
-// Fixed test-wallet keys, so reruns reuse the same two hosted wallets.
-const KEYS = {
-  challenger: `0x${"a1".repeat(32)}`,
-  opponent: `0x${"b2".repeat(32)}`,
-};
-const CKB = 100_000_000n;
-
-const log = (step, detail = "") => console.log(`✓ ${step}${detail ? `: ${detail}` : ""}`);
 const started = Date.now();
-
-const browser = await chromium.launch({ executablePath: CHROME, headless: true });
-
-async function player(name) {
-  const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    deviceScaleFactor: 2,
-  });
-  await context.addInitScript(
-    (key) => localStorage.setItem("beatme.testWalletKey", key),
-    KEYS[name],
-  );
-  const page = await context.newPage();
-  page.on("pageerror", (error) => console.error(`[${name}] page error:`, error.message));
-  return { name, context, page };
-}
-
-async function signIn(p, path = "/app") {
-  await p.page.goto(`${BASE}${path}`);
-  await p.page.getByRole("button", { name: "Use a test wallet" }).click();
-  const age = p.page.getByText("I am 18 or older");
-  const tabs = p.page.getByRole("navigation", { name: "Tabs" });
-  await Promise.race([age.waitFor(), tabs.waitFor()]);
-  if (await age.isVisible()) {
-    await age.click();
-    await p.page.getByRole("button", { name: "Continue" }).click();
-  }
-  await tabs.waitFor();
-  log(`${p.name} signed in`);
-}
-
-const wallet = async (p) => (await (await p.page.request.get(`${BASE}/api/wallet`)).json()).wallet;
+const browser = await launch();
 
 async function ensureFunds(p, ckb) {
   const before = BigInt((await wallet(p)).available);
@@ -61,8 +20,8 @@ async function ensureFunds(p, ckb) {
   log(`${p.name} claimed test CKB over Fiber`, `${BigInt((await wallet(p)).available) / CKB} CKB`);
 }
 
-const challenger = await player("challenger");
-const opponent = await player("opponent");
+const challenger = await player(browser, "challenger");
+const opponent = await player(browser, "opponent");
 
 // 1. Challenger signs in, gets funds and posts a 10 CKB chess bounty to a friend.
 await signIn(challenger);
@@ -98,7 +57,7 @@ if (BigInt(lockedNow.locked) !== 10n * CKB)
 log("challenger's wallet shows 10 CKB locked");
 
 // 4. Work out who is white, then play a mating line so the OPPONENT wins (they get paid).
-const game = (await (await opponent.page.request.get(`${BASE}/api/games/${gameId}`)).json()).game;
+const game = await getGame(opponent, gameId);
 const opponentSeat = game.yourSeat;
 const white = opponentSeat === 0 ? opponent : challenger;
 const black = opponentSeat === 0 ? challenger : opponent;

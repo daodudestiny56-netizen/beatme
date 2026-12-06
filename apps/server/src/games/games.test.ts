@@ -338,6 +338,26 @@ describe("game server", () => {
   });
 });
 
+describe("restarts", () => {
+  it("resumes open games after a restart so their timers still resolve the bounty", async () => {
+    const { challenger, bounty } = await bountyGame();
+    // Nobody ever connects. A fresh server (as after a restart) must still void the no-show.
+    await app.close();
+    app = await buildApp({
+      config: testConfig(),
+      db: database.db,
+      fiber,
+      onchain: null,
+      gameOptions: { graceMs: GRACE_MS, noShowMs: NO_SHOW_MS },
+    });
+    await app.ready();
+    expect(await app.games.resume()).toBeGreaterThanOrEqual(1);
+    await new Promise((r) => setTimeout(r, NO_SHOW_MS + 400));
+    expect((await app.bounties.get(bounty.id)).status).toBe("released");
+    expect(fiber.balance(challenger.node).local).toBe(200n * CKB);
+  });
+});
+
 describe("socket limits", () => {
   it("closes a connection that floods the server with messages", async () => {
     const { challenger, gameId } = await bountyGame();

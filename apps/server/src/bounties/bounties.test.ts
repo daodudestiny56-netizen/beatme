@@ -389,6 +389,20 @@ describe("recovery after a restart", () => {
     });
   });
 
+  it("still returns held funds when cancelling a failed lock fails the first time", async () => {
+    const { challenger, opponent, bounty } = await lockedBounty();
+    await database.db.update(bounties).set({ status: "locking" }).where(eq(bounties.id, bounty.id));
+    fiber.failNext(opponent.node, "cancel_invoice"); // the opponent's node is briefly down
+    await app.bounties.recover();
+    expect((await app.bounties.get(bounty.id)).status).toBe("lock_failed");
+    // The retry pass cancelled the invoice that was still held.
+    expect(fiber.balance(challenger.node)).toEqual({
+      local: 200n * CKB,
+      offered: 0n,
+      received: 0n,
+    });
+  });
+
   it("finishes a payout that was interrupted", async () => {
     const { opponent, bounty } = await lockedBounty();
     await app.bounties.startGame(bounty.id);

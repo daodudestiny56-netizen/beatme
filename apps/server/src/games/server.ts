@@ -17,7 +17,7 @@ import {
   type GameOutcome,
   type Seat,
 } from "@beatme/shared";
-import { and, count, eq, gt } from "drizzle-orm";
+import { and, count, eq, gt, inArray } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { FastifyBaseLogger } from "fastify";
 
@@ -368,6 +368,19 @@ export class GameServer {
       room.clearTimers();
       this.rooms.delete(room.gameRowId);
     }
+  }
+
+  /**
+   * After a restart: loads every game still waiting or in progress, so its no-show, clock and
+   * time-limit timers run again even if nobody reconnects, and every bounty gets resolved.
+   */
+  async resume(): Promise<number> {
+    const open = await this.deps.db
+      .select({ id: games.id })
+      .from(games)
+      .where(inArray(games.status, ["waiting", "active"]));
+    for (const { id } of open) await this.room(id);
+    return open.length;
   }
 
   /** Stops every timer (server shutdown). */

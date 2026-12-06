@@ -14,8 +14,12 @@ async function main() {
   await syncWalletNodes(database.db, fiber, config.WALLET_NODES, app.log);
   const recovered = await app.bounties.recover();
   app.log.info(recovered, "bounty recovery finished");
+  app.log.info({ games: await app.games.resume() }, "open games resumed");
   // Expire unaccepted bounties every minute.
   const sweeper = setInterval(() => {
+    app.bounties
+      .retryStuckLocks()
+      .catch((error: unknown) => app.log.error({ err: error }, "lock retry failed"));
     app.bounties
       .expireStale()
       .catch((error: unknown) => app.log.error({ err: error }, "expiry sweep failed"));

@@ -28,7 +28,7 @@ import {
   type GameOutcome,
   type Seat,
 } from "@beatme/shared";
-import { and, asc, desc, eq, inArray, lt, or, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, lt, or, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { FastifyBaseLogger } from "fastify";
 import type { z } from "zod";
@@ -542,6 +542,35 @@ export class BountyService {
         );
       }
     }
+    released += await this.retryStuckLocks();
     return { released, paidOut };
+  }
+
+  /**
+   * A failed lock is marked lock_failed even if cancelling its hold invoice failed too, which
+   * would leave the challenger's payment held until it expires. Cancels any such invoice that is
+   * still open or held. Runs at startup and with the expiry sweep.
+   */
+  async retryStuckLocks(since = new Date(Date.now() - 24 * 60 * 60 * 1000)): Promise<number> {
+    const { db, log } = this.deps;
+    const failed = await db
+      .select()
+      .from(bounties)
+      .where(and(eq(bounties.status, "lock_failed"), gt(bounties.updatedAt, since)));
+    let cancelled = 0;
+    for (const row of failed) {
+      if (!row.paymentHash || !row.opponentId) continue;
+      try {
+        const node = await this.nodeOf(row.opponentId);
+        const status = await node.getInvoiceStatus(row.paymentHash);
+        if (status === "Received" || status === "Open") {
+          await this.audit(row.id, "cancel", await node.cancelInvoice(row.paymentHash));
+          cancelled++;
+        }
+      } catch (error) {
+        log.warn({ err: error, bountyId: row.id }, "could not check a failed lock; will retry");
+      }
+    }
+    return cancelled;
   }
 }

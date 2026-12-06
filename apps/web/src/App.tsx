@@ -1,11 +1,20 @@
-import { pageTitle } from "./title.js";
+import { Suspense, lazy } from "react";
+import { Route, Switch } from "wouter";
 
-// Placeholder until Session 19 builds the app shell.
+import { Landing } from "./pages/Landing.js";
+
+// The landing page ships in the first bundle; every other screen loads when first visited.
+const AppHome = lazy(() => import("./pages/AppHome.js").then((m) => ({ default: m.AppHome })));
+const NotFound = lazy(() => import("./pages/NotFound.js").then((m) => ({ default: m.NotFound })));
+
 export function App() {
   return (
-    <main>
-      <h1>{pageTitle()}</h1>
-      <p>Lock a bounty. Beat me. Get paid in seconds.</p>
-    </main>
+    <Suspense fallback={<div className="min-h-dvh bg-ink-950" />}>
+      <Switch>
+        <Route path="/" component={Landing} />
+        <Route path="/app" component={AppHome} />
+        <Route component={NotFound} />
+      </Switch>
+    </Suspense>
   );
 }

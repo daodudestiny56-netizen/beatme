@@ -1,0 +1,9 @@
+{
+  "name": "beatme-readme-game",
+  "private": true,
+  "type": "module",
+  "description": "The chess game inside the README, run by .github/workflows/readme-game.yml",
+  "dependencies": {
+    "chess.js": "1.4.0"
+  }
+}

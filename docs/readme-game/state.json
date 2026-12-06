@@ -1,0 +1,14 @@
+{
+  "game": 1,
+  "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "moves": [],
+  "lastMove": null,
+  "record": {
+    "beatme": 0,
+    "visitors": 0,
+    "draws": 0
+  },
+  "winners": [],
+  "players": 0,
+  "seen": []
+}

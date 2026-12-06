@@ -42,3 +42,7 @@ spikes/**/dist-phone/
 # Private keys, anywhere
 *.key
 *.pem
+
+# README chess game
+comment.md
+scripts/readme-game/node_modules/

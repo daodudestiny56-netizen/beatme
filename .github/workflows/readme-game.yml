@@ -1,0 +1,60 @@
+# The chess game in the README. A visitor's move arrives as an issue titled "BeatMe move: e2e4";
+# this job plays it, lets BeatMe answer, commits the new board and replies on the issue.
+name: README chess
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+# One move at a time: everybody plays the same game.
+concurrency:
+  group: readme-game
+  cancel-in-progress: false
+
+jobs:
+  move:
+    if: "${{ startsWith(github.event.issue.title, 'BeatMe move:') || github.event.issue.title == 'BeatMe: new game' }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install chess.js
+        working-directory: scripts/readme-game
+        run: npm install --no-package-lock --no-audit --no-fund
+
+      # The title and author only ever reach the script as environment variables, never as code.
+      - name: Play the move
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          COMMENT_FILE: ${{ runner.temp }}/comment.md
+        run: node scripts/readme-game/play.mjs
+
+      - name: Commit the new board
+        env:
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md docs/readme-game
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "README chess: move from issue #$NUMBER"
+          git pull --rebase
+          git push
+
+      - name: Reply and close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$NUMBER" --body-file "$RUNNER_TEMP/comment.md"
+          gh issue close "$NUMBER"

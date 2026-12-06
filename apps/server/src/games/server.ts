@@ -8,15 +8,23 @@
  * - When a game ends, the referee pays out and both players get `result` then `payment_update`.
  */
 import { getGameModule } from "@beatme/games";
-import { GAMES, otherSeat, type ClientMessage, type GameOutcome, type Seat } from "@beatme/shared";
-import { eq } from "drizzle-orm";
+import {
+  GAMES,
+  REPORTS_PER_DAY,
+  otherSeat,
+  type ClientMessage,
+  type GameOutcome,
+  type Seat,
+} from "@beatme/shared";
+import { and, count, eq, gt } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { FastifyBaseLogger } from "fastify";
 
 import type { BountyService } from "../bounties/service.js";
 import type { Db } from "../db/client.js";
-import { bounties, games, users } from "../db/schema.js";
+import { bounties, games, reports, users } from "../db/schema.js";
 import { AppError } from "../errors.js";
+import { engineLikeTiming, type LoggedMove } from "./fair-play.js";
 import { Room, type Connection } from "./room.js";
 
 export interface GameServerOptions {
@@ -127,6 +135,8 @@ export class GameServer {
           return this.offerDraw(room, seat);
         case "respond_draw":
           return this.respondDraw(room, seat, message.accept);
+        case "report":
+          return this.report(room, seat);
       }
     });
   }
@@ -176,6 +186,37 @@ export class GameServer {
     if (accept) return this.end(room, { kind: "draw", reason: "agreement" });
     room.drawOfferBy = null;
     room.broadcast({ type: "draw_declined", gameId: room.gameRowId, by: seat });
+  }
+
+  /**
+   * A player reports their opponent: the game stops and is void, so the bounty is released and
+   * nobody is paid while the report is reviewed. Limited per day so it is not a free way out of
+   * a losing game.
+   */
+  private async report(room: Room, seat: Seat) {
+    if (room.status !== "active") throw new AppError("conflict", "The game is not in progress.");
+    const reporterId = room.players[seat].id;
+    const [recent] = await this.deps.db
+      .select({ n: count() })
+      .from(reports)
+      .where(
+        and(
+          eq(reports.reporterId, reporterId),
+          gt(reports.createdAt, new Date(this.now() - 24 * 60 * 60 * 1000)),
+        ),
+      );
+    if ((recent?.n ?? 0) >= REPORTS_PER_DAY) {
+      throw new AppError(
+        "too_many_reports",
+        `You can report up to ${REPORTS_PER_DAY} games a day. Finish this one or resign.`,
+      );
+    }
+    await this.deps.db.insert(reports).values({
+      gameRowId: room.gameRowId,
+      reporterId,
+      reportedId: room.players[otherSeat(seat)].id,
+    });
+    return this.end(room, { kind: "void", reason: "reported" });
   }
 
   /** A connection closed: if a player is now away, start their forfeit countdown. */
@@ -255,7 +296,20 @@ export class GameServer {
   }
 
   /** Ends the game, tells both players, then pays out. */
-  private async end(room: Room, outcome: GameOutcome) {
+  private async end(room: Room, result: GameOutcome) {
+    let outcome = result;
+    // Fair play: a chess win with engine-like timing is void, so the bounty is released.
+    if (
+      outcome.kind === "win" &&
+      room.module.id === "chess" &&
+      engineLikeTiming(room.moves as LoggedMove[], outcome.winner)
+    ) {
+      this.deps.log.warn(
+        { gameRowId: room.gameRowId, winner: outcome.winner },
+        "chess win flagged for engine-like move timing",
+      );
+      outcome = { kind: "void", reason: "flagged" };
+    }
     if (room.status === "active") room.tickClocks();
     room.outcome = outcome;
     room.status = "finished";

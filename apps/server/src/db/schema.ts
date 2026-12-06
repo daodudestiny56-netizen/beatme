@@ -155,6 +155,28 @@ export const walletTxns = pgTable(
   (t) => [index("wallet_txns_user_idx").on(t.userId, t.createdAt)],
 );
 
+/**
+ * A player's report that their opponent cheated. Reporting stops the game and releases the
+ * bounty (PRD section 12); the row keeps the case for review and counts towards the daily limit.
+ */
+export const reports = pgTable(
+  "reports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    gameRowId: uuid("game_row_id")
+      .notNull()
+      .references(() => games.id),
+    reporterId: uuid("reporter_id")
+      .notNull()
+      .references(() => users.id),
+    reportedId: uuid("reported_id")
+      .notNull()
+      .references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [index("reports_reporter_idx").on(t.reporterId, t.createdAt)],
+);
+
 /** One-time sign-in messages. A nonce can be used once, within its lifetime. */
 export const authChallenges = pgTable("auth_challenges", {
   nonce: text("nonce").primaryKey(),

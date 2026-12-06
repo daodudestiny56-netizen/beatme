@@ -105,6 +105,7 @@ export function GamePage({ id }: { id: string }) {
   const [payment, setPayment] = useState<BountyStatus | null>(null);
   const [status, setStatus] = useState<SocketStatus>(gameSocket.status);
   const [confirmResign, setConfirmResign] = useState(false);
+  const [confirmReport, setConfirmReport] = useState(false);
 
   const initial = useQuery({
     queryKey: ["game", id],
@@ -336,6 +337,32 @@ export function GamePage({ id }: { id: string }) {
               </Button>
             )}
           </div>
+          {amount !== "0" && (
+            <div className="w-full text-right">
+              {confirmReport ? (
+                <p className="text-sm text-ink-300">
+                  Stop the game and hold the bounty for review?{" "}
+                  <button
+                    className="font-semibold text-danger underline-offset-4 hover:underline"
+                    onClick={() => gameSocket.send({ type: "report", gameId: id })}
+                  >
+                    Report cheating
+                  </button>{" "}
+                  ·{" "}
+                  <button className="text-ink-400" onClick={() => setConfirmReport(false)}>
+                    Keep playing
+                  </button>
+                </p>
+              ) : (
+                <button
+                  className="text-xs text-ink-500 underline-offset-4 hover:text-ink-300 hover:underline"
+                  onClick={() => setConfirmReport(true)}
+                >
+                  Report this player
+                </button>
+              )}
+            </div>
+          )}
         </div>
       )}
 

@@ -28,7 +28,12 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("resign"), gameId: IdSchema }),
   z.object({ type: z.literal("offer_draw"), gameId: IdSchema }),
   z.object({ type: z.literal("respond_draw"), gameId: IdSchema, accept: z.boolean() }),
+  /** The opponent is cheating: stop the game and release the bounty while it is reviewed. */
+  z.object({ type: z.literal("report"), gameId: IdSchema }),
 ]);
+
+/** How many reports one player may file in 24 hours, so reporting is not a free way out. */
+export const REPORTS_PER_DAY = 2;
 export type ClientMessage = z.infer<typeof ClientMessageSchema>;
 
 // ---------------------------------------------------------------------------

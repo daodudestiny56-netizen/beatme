@@ -1,6 +1,7 @@
 import type { AddressInfo } from "node:net";
 
 import {
+  REPORTS_PER_DAY,
   SHANNONS_PER_CKB,
   type ApiResponse,
   type Bounty,
@@ -16,7 +17,7 @@ import WebSocket from "ws";
 import { buildApp } from "../app.js";
 import { SESSION_COOKIE } from "../auth/sessions.js";
 import type { Database } from "../db/client.js";
-import { games } from "../db/schema.js";
+import { games, reports } from "../db/schema.js";
 import { testConfig } from "../testing/config.js";
 import { createTestDatabase } from "../testing/db.js";
 import { FakeFiberNetwork } from "../testing/fake-fiber.js";
@@ -334,5 +335,58 @@ describe("game server", () => {
       await client.next("error", (m) => m.message === "That message is not valid."),
     ).toBeDefined();
     expect(client.socket.readyState).toBe(WebSocket.OPEN);
+  });
+});
+
+describe("fair play", () => {
+  it("stops a reported game and releases the bounty to the challenger", async () => {
+    const { challenger, opponent, bounty, gameId } = await bountyGame();
+    const { bySeat } = await seated(bounty, challenger, opponent, gameId);
+    bySeat[bounty.challengerSeat].send({ type: "report", gameId });
+    for (const client of bySeat) {
+      expect((await client.next("result")).outcome).toEqual({ kind: "void", reason: "reported" });
+    }
+    expect(await bySeat[0].next("payment_update")).toMatchObject({ status: "released" });
+    expect(fiber.balance(challenger.node).local).toBe(200n * CKB);
+    const [report] = await database.db.select().from(reports).where(eq(reports.gameRowId, gameId));
+    expect(report).toMatchObject({ reporterId: challenger.user.id, reportedId: opponent.user.id });
+  });
+
+  it("allows only a few reports a day, so reporting is not a free way out of a lost game", async () => {
+    const { challenger, opponent, bounty, gameId } = await bountyGame();
+    for (let i = 0; i < REPORTS_PER_DAY; i++) {
+      await database.db.insert(reports).values({
+        gameRowId: gameId,
+        reporterId: challenger.user.id,
+        reportedId: opponent.user.id,
+      });
+    }
+    const { bySeat } = await seated(bounty, challenger, opponent, gameId);
+    const reporter = bySeat[bounty.challengerSeat];
+    reporter.send({ type: "report", gameId });
+    expect(await reporter.next("error")).toMatchObject({ code: "too_many_reports" });
+    const game = await app.inject({
+      method: "GET",
+      url: `/games/${gameId}`,
+      cookies: challenger.cookies,
+    });
+    expect(game.json<ApiResponse<"getGame">>().game.status).toBe("active");
+  });
+
+  it("voids a chess win whose move times look like an engine, releasing the bounty", async () => {
+    const { challenger, opponent, bounty, gameId } = await bountyGame();
+    const { bySeat, opponentSeat } = await seated(bounty, challenger, opponent, gameId);
+    // The opponent "thought" for exactly 4 s on each of 30 moves; the challenger varied.
+    const room = await app.games.room(gameId);
+    let at = Date.now() - 600_000;
+    room.moves = Array.from({ length: 60 }, (_, i) => {
+      const seat = i % 2 === 0 ? 0 : 1;
+      at += seat === opponentSeat ? 4_000 : 2_000 + (i % 7) * 1_500;
+      return { seat, move: null, at };
+    });
+    bySeat[bounty.challengerSeat].send({ type: "resign", gameId });
+    expect((await bySeat[0].next("result")).outcome).toEqual({ kind: "void", reason: "flagged" });
+    expect(await bySeat[0].next("payment_update")).toMatchObject({ status: "released" });
+    expect(fiber.balance(opponent.node).local).toBe(50n * CKB);
   });
 });

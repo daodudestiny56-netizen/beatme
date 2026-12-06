@@ -126,6 +126,7 @@ export async function buildApp({
     },
   );
   await gameRoutes(app, { db, server: gameServer });
+  app.decorate("games", gameServer);
   app.addHook("onClose", () => gameServer.close());
 
   return app;
@@ -135,5 +136,7 @@ declare module "fastify" {
   interface FastifyInstance {
     /** The bounty service, for the startup recovery and the game server. */
     bounties: BountyService;
+    /** The real-time game server. */
+    games: GameServer;
   }
 }

@@ -248,3 +248,15 @@ Every technical decision we make, with the reason. Newest at the bottom. If a de
 - The hero is a generated 4-second loop: 43 KB WebM and 34 KB MP4, plus a 6 KB poster.
 
 **Why:** the team asked for the best possible optimisation. Measured on the production build: React Router was about a third of the JavaScript and zod was pulled in by the game list. After the changes the first load is 77 KB of gzipped JavaScript and 7 KB of CSS, and the whole offline cache is 469 KB (it was 841 KB before limiting fonts).
+
+## D34. Safety limits: caps, timing check and reports (6 Dec 2026)
+
+**Decision:**
+
+- **Caps by account age:** 50 CKB per bounty on the first day, 200 CKB after a day, 1,000 CKB after a week (`bountyCapFor`). At most 3 open bounties wait at once; friend links are not limited.
+- **Chess timing check:** when a chess game ends in a win, the winner's think times are checked (after their first 6 moves, at least 12 more, average above 1.5 s). If they vary by less than 15% around their average, as an engine relayed at a fixed delay does, the game is void (`flagged`) and the bounty released.
+- **Reports:** either player in a paid game can report the other. The game stops, is void (`reported`) and the bounty is released; the report is stored for review. Each player may file 2 reports a day.
+
+**Why:** PRD section 12. Most cheating comes from new accounts (chess.com: about 40% of closed accounts are under two weeks old), so caps grow with age. Hold invoices make all of this cheap and safe: a flagged or reported game is simply cancelled, so funds return without anyone clawing money back.
+
+**Trade-off we accept:** a losing challenger could report to get their bounty back. The daily limit bounds it, the stored reports make a pattern visible, and the opponent loses nothing they put in (they risked nothing). The timing check is deliberately conservative: it misses careful cheaters rather than flag real players. A Stockfish accuracy check is the next step.

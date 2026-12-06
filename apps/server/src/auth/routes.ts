@@ -80,7 +80,10 @@ export function authRoutes(app: FastifyInstance, { db, config, checkJoyIdCredent
       reply.setCookie(SESSION_COOKIE, session.token, {
         httpOnly: true,
         sameSite: "lax",
-        secure: config.NODE_ENV === "production",
+        // Secure whenever the app is served over https, not only when NODE_ENV says production.
+        secure:
+          config.NODE_ENV === "production" ||
+          config.WEB_ORIGIN.some((origin) => origin.startsWith("https:")),
         path: "/",
         expires: session.expiresAt,
       });

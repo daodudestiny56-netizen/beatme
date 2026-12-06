@@ -11,8 +11,24 @@ describe("loadConfig", () => {
       NODE_ENV: "development",
       HOST: "127.0.0.1",
       PORT: 4000,
-      WEB_ORIGIN: "http://localhost:5173",
+      WEB_ORIGIN: ["http://localhost:5173", "http://localhost:4173"],
+      TRUST_PROXY: false,
     });
+  });
+
+  it("reads several web origins and proxy hops", () => {
+    const config = loadConfig({
+      DATABASE_URL,
+      PREIMAGE_KEY,
+      WEB_ORIGIN: "https://beatme.app, https://www.beatme.app",
+      TRUST_PROXY: "2",
+    });
+    expect(config.WEB_ORIGIN).toEqual(["https://beatme.app", "https://www.beatme.app"]);
+    expect(config.TRUST_PROXY).toBe(2);
+    expect(loadConfig({ DATABASE_URL, PREIMAGE_KEY, TRUST_PROXY: "true" }).TRUST_PROXY).toBe(1);
+    expect(() => loadConfig({ DATABASE_URL, PREIMAGE_KEY, WEB_ORIGIN: "not a url" })).toThrow(
+      ConfigError,
+    );
   });
 
   it("reads numbers from strings", () => {

@@ -243,6 +243,7 @@ export class GameServer {
       if (!room) continue;
       void room.enqueue(() => {
         room.connections.delete(conn);
+        this.unloadIfDone(room);
         const seat = room.seatOf(conn.userId);
         if (seat === null || room.isConnected(seat) || room.status !== "active") return;
         const forfeitAt = this.now() + this.options.graceMs;
@@ -358,6 +359,14 @@ export class GameServer {
     } catch (error) {
       // The outcome is saved; startup recovery completes the payout.
       this.deps.log.error({ err: error, bountyId: room.bountyId }, "payout after game failed");
+    }
+  }
+
+  /** A finished room nobody is watching is dropped from memory (it is saved in the database). */
+  private unloadIfDone(room: Room) {
+    if (room.status === "finished" && room.connections.size === 0) {
+      room.clearTimers();
+      this.rooms.delete(room.gameRowId);
     }
   }
 

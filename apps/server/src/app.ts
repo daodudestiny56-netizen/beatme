@@ -60,7 +60,26 @@ export async function buildApp({
     : null,
   gameOptions = {},
 }: AppDeps): Promise<FastifyInstance> {
-  const app = Fastify({ logger: loggerOptions(config), trustProxy: config.TRUST_PROXY });
+  // Trust X-Forwarded-For only from the configured number of proxy hops (TRUST_PROXY).
+  const hops = config.TRUST_PROXY;
+  const app = Fastify({
+    logger: loggerOptions(config),
+    trustProxy: hops === false ? false : (_address: string, hop: number) => hop < hops,
+  });
+
+  // Cookies go with any same-site request, so a page on another origin of the same site (a
+  // sibling subdomain, another localhost port) could act as the player. Browsers always send
+  // Origin on POSTs and WebSocket upgrades: only the web app's own origin may change anything.
+  const allowedOrigins = new Set(config.WEB_ORIGIN);
+  app.addHook("onRequest", async (request) => {
+    const changesState =
+      !["GET", "HEAD", "OPTIONS"].includes(request.method) ||
+      request.headers.upgrade?.toLowerCase() === "websocket";
+    const origin = request.headers.origin;
+    if (changesState && origin && !allowedOrigins.has(origin)) {
+      throw new AppError("forbidden", "This request came from another site.");
+    }
+  });
   app.decorateRequest("user", null);
   await app.register(cookie);
 

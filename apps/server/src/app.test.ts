@@ -88,6 +88,46 @@ describe("server", () => {
     for (let i = 0; i < 8; i++) codes.push((await forged(i)).statusCode);
     expect(codes.filter((c) => c === 200)).toHaveLength(5);
   });
+
+  it("trusts exactly one proxy hop when TRUST_PROXY is true", async () => {
+    const proxied = await buildApp({
+      config: testConfig({ TRUST_PROXY: "true" }),
+      db: database.db,
+    });
+    proxied.get("/ip", (request) => ({ ip: request.ip }));
+    const res = await proxied.inject({
+      method: "GET",
+      url: "/ip",
+      remoteAddress: "127.0.0.1", // the proxy
+      headers: { "x-forwarded-for": "198.51.100.1, 203.0.113.9" }, // a forged entry, then the real client
+    });
+    expect(res.json()).toEqual({ ip: "203.0.113.9" });
+    await proxied.close();
+  });
+});
+
+describe("requests from other sites", () => {
+  it("refuses a POST or WebSocket upgrade from another origin, allows the app's own", async () => {
+    const from = (origin: string | undefined, extra: Record<string, string> = {}) =>
+      app.inject({
+        method: "POST",
+        url: "/auth/logout",
+        remoteAddress: "10.0.0.11",
+        headers: { ...(origin ? { origin } : {}), ...extra },
+      });
+    const foreign = await from("https://evil.example");
+    expect(foreign.statusCode).toBe(403);
+    expect(foreign.json()).toMatchObject({ error: { code: "forbidden" } });
+    expect((await from("http://localhost:5173")).statusCode).toBe(401); // reached the route
+    expect((await from(undefined)).statusCode).toBe(401); // non-browser clients send no Origin
+    const upgrade = await app.inject({
+      method: "GET",
+      url: "/ws",
+      remoteAddress: "10.0.0.11",
+      headers: { origin: "http://localhost:6666", upgrade: "websocket", connection: "Upgrade" },
+    });
+    expect(upgrade.statusCode).toBe(403);
+  });
 });
 
 describe("database schema", () => {

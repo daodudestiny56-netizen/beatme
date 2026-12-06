@@ -19,6 +19,11 @@ import type { GameServer } from "./server.js";
 const Params = z.object({ id: IdSchema });
 /** Messages larger than this are refused; real moves are tiny. */
 const MAX_MESSAGE_BYTES = 16 * 1024;
+/** Messages per second each connection may send on average, and the largest burst. */
+const MESSAGES_PER_SECOND = 20;
+const MESSAGE_BURST = 40;
+/** Open game sockets per user. */
+const SOCKETS_PER_USER = 5;
 
 export async function gameRoutes(
   app: FastifyInstance,
@@ -35,10 +40,24 @@ export async function gameRoutes(
     }),
   );
 
+  // Open sockets per user: a few tabs are fine, hundreds are an attack.
+  const openSockets = new Map<string, number>();
+
   // The session cookie is checked before the upgrade: no session, no socket.
   app.get(WS_PATH, { websocket: true, ...authenticated }, (socket, request) => {
+    const userId = currentUser(request).id;
+    const sockets = (openSockets.get(userId) ?? 0) + 1;
+    if (sockets > SOCKETS_PER_USER) {
+      socket.close(1008, "Too many connections");
+      return;
+    }
+    openSockets.set(userId, sockets);
+    // HTTP rate limits only see the upgrade; messages get their own budget per connection.
+    let tokens = MESSAGE_BURST;
+    let refilledAt = Date.now();
+
     const conn: Connection = {
-      userId: currentUser(request).id,
+      userId,
       send: (message: ServerMessage) => {
         if (socket.readyState === socket.OPEN) socket.send(JSON.stringify(message));
       },
@@ -54,6 +73,14 @@ export async function gameRoutes(
     };
 
     socket.on("message", (raw: Buffer) => {
+      const now = Date.now();
+      tokens = Math.min(MESSAGE_BURST, tokens + ((now - refilledAt) / 1000) * MESSAGES_PER_SECOND);
+      refilledAt = now;
+      if (tokens < 1) {
+        socket.close(1008, "Too many messages");
+        return;
+      }
+      tokens -= 1;
       let parsed: ReturnType<typeof ClientMessageSchema.safeParse>;
       try {
         parsed = ClientMessageSchema.safeParse(JSON.parse(raw.toString("utf8")));
@@ -69,6 +96,11 @@ export async function gameRoutes(
       }
       server.handle(conn, parsed.data).catch(fail);
     });
-    socket.on("close", () => server.disconnect(conn));
+    socket.on("close", () => {
+      const left = (openSockets.get(userId) ?? 1) - 1;
+      if (left > 0) openSockets.set(userId, left);
+      else openSockets.delete(userId);
+      server.disconnect(conn);
+    });
   });
 }

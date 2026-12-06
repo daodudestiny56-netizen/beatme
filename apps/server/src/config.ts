@@ -7,13 +7,34 @@ const ConfigSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65_535).default(4000),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-  /** The web app's origin, for CORS and cookies. */
-  WEB_ORIGIN: z.url().default("http://localhost:5173"),
+  /**
+   * The web app's origin(s), comma separated. Browsers' POSTs and WebSocket upgrades from any
+   * other origin are refused, and an https origin makes the session cookie Secure.
+   */
+  WEB_ORIGIN: z
+    .string()
+    .default("http://localhost:5173,http://localhost:4173")
+    .transform((value) =>
+      value
+        .split(",")
+        .map((origin) => origin.trim())
+        .filter(Boolean),
+    )
+    .pipe(z.array(z.url()).min(1)),
   /**
    * Set to true only behind a reverse proxy that sets X-Forwarded-For (a hosting platform's load
    * balancer). Otherwise anyone could pick their own IP and slip past the rate limit.
    */
-  TRUST_PROXY: z.stringbool().default(false),
+  TRUST_PROXY: z
+    .string()
+    .default("false")
+    .transform((value, ctx) => {
+      if (value === "false" || value === "0") return false;
+      if (value === "true") return 1; // one proxy in front: trust exactly one hop, not any
+      if (/^\d+$/.test(value)) return Number(value);
+      ctx.addIssue({ code: "custom", message: "use false, true or a number of proxy hops" });
+      return false;
+    }),
   /** Requests per minute per client before the server answers 429. */
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(300),
   /** Sign-ins per minute per client: lower, because sign-in is where new accounts are made. */

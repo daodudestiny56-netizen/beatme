@@ -338,6 +338,16 @@ describe("game server", () => {
   });
 });
 
+describe("socket limits", () => {
+  it("closes a connection that floods the server with messages", async () => {
+    const { challenger, gameId } = await bountyGame();
+    const client = await connect(challenger);
+    const closed = new Promise<number>((resolve) => client.socket.once("close", resolve));
+    for (let i = 0; i < 100; i++) client.send({ type: "join", gameId });
+    expect(await closed).toBe(1008);
+  });
+});
+
 describe("time limit", () => {
   it("ends a game that runs past the time limit as a draw and releases the bounty", async () => {
     await app.close();

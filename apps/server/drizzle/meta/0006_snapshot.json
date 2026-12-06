@@ -196,12 +196,8 @@
           "name": "bounties_challenger_id_users_id_fk",
           "tableFrom": "bounties",
           "tableTo": "users",
-          "columnsFrom": [
-            "challenger_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["challenger_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -209,12 +205,8 @@
           "name": "bounties_opponent_id_users_id_fk",
           "tableFrom": "bounties",
           "tableTo": "users",
-          "columnsFrom": [
-            "opponent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["opponent_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -224,9 +216,7 @@
         "bounties_payment_hash_unique": {
           "name": "bounties_payment_hash_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "payment_hash"
-          ]
+          "columns": ["payment_hash"]
         }
       },
       "policies": {},
@@ -357,12 +347,8 @@
           "name": "deposits_user_id_users_id_fk",
           "tableFrom": "deposits",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -462,12 +448,8 @@
           "name": "games_bounty_id_bounties_id_fk",
           "tableFrom": "games",
           "tableTo": "bounties",
-          "columnsFrom": [
-            "bounty_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["bounty_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -477,9 +459,7 @@
         "games_bounty_id_unique": {
           "name": "games_bounty_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "bounty_id"
-          ]
+          "columns": ["bounty_id"]
         }
       },
       "policies": {},
@@ -552,12 +532,8 @@
           "name": "payments_bounty_id_bounties_id_fk",
           "tableFrom": "payments",
           "tableTo": "bounties",
-          "columnsFrom": [
-            "bounty_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["bounty_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -633,12 +609,8 @@
           "name": "reports_game_row_id_games_id_fk",
           "tableFrom": "reports",
           "tableTo": "games",
-          "columnsFrom": [
-            "game_row_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["game_row_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -646,12 +618,8 @@
           "name": "reports_reporter_id_users_id_fk",
           "tableFrom": "reports",
           "tableTo": "users",
-          "columnsFrom": [
-            "reporter_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["reporter_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -659,12 +627,8 @@
           "name": "reports_reported_id_users_id_fk",
           "tableFrom": "reports",
           "tableTo": "users",
-          "columnsFrom": [
-            "reported_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["reported_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -727,12 +691,8 @@
           "name": "sessions_user_id_users_id_fk",
           "tableFrom": "sessions",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -799,12 +759,8 @@
           "name": "users_wallet_node_id_wallet_nodes_id_fk",
           "tableFrom": "users",
           "tableTo": "wallet_nodes",
-          "columnsFrom": [
-            "wallet_node_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["wallet_node_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -814,16 +770,12 @@
         "users_address_unique": {
           "name": "users_address_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "address"
-          ]
+          "columns": ["address"]
         },
         "users_wallet_node_id_unique": {
           "name": "users_wallet_node_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "wallet_node_id"
-          ]
+          "columns": ["wallet_node_id"]
         }
       },
       "policies": {},
@@ -874,16 +826,12 @@
         "wallet_nodes_name_unique": {
           "name": "wallet_nodes_name_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "name"
-          ]
+          "columns": ["name"]
         },
         "wallet_nodes_pubkey_unique": {
           "name": "wallet_nodes_pubkey_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "pubkey"
-          ]
+          "columns": ["pubkey"]
         }
       },
       "policies": {},
@@ -982,12 +930,8 @@
           "name": "wallet_txns_user_id_users_id_fk",
           "tableFrom": "wallet_txns",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -995,12 +939,8 @@
           "name": "wallet_txns_bounty_id_bounties_id_fk",
           "tableFrom": "wallet_txns",
           "tableTo": "bounties",
-          "columnsFrom": [
-            "bounty_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["bounty_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1016,10 +956,7 @@
     "public.bounty_mode": {
       "name": "bounty_mode",
       "schema": "public",
-      "values": [
-        "friend",
-        "open"
-      ]
+      "values": ["friend", "open"]
     },
     "public.bounty_status": {
       "name": "bounty_status",
@@ -1056,22 +993,12 @@
     "public.game_status": {
       "name": "game_status",
       "schema": "public",
-      "values": [
-        "waiting",
-        "active",
-        "finished"
-      ]
+      "values": ["waiting", "active", "finished"]
     },
     "public.payment_kind": {
       "name": "payment_kind",
       "schema": "public",
-      "values": [
-        "invoice",
-        "send",
-        "settle",
-        "cancel",
-        "poll"
-      ]
+      "values": ["invoice", "send", "settle", "cancel", "poll"]
     },
     "public.wallet_txn_kind": {
       "name": "wallet_txn_kind",
@@ -1089,11 +1016,7 @@
     "public.wallet_txn_status": {
       "name": "wallet_txn_status",
       "schema": "public",
-      "values": [
-        "pending",
-        "succeeded",
-        "failed"
-      ]
+      "values": ["pending", "succeeded", "failed"]
     }
   },
   "schemas": {},

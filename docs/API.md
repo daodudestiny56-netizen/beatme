@@ -14,24 +14,25 @@ The contract between the server (Dev A) and the web app (Dev B). The source of t
 
 Defined in `API_ROUTES` (`api.ts`). 🔒 means a session is required.
 
-| Method | Path                    |     | Request                                                              | Response                                                                                           |
-| ------ | ----------------------- | --- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| POST   | `/auth/challenge`       |     | none                                                                 | `{ nonce, message, expiresAt }`                                                                    |
-| POST   | `/auth/joyid`           |     | `{ address, message, signature: { signature, identity, signType } }` | `{ me }`                                                                                           |
-| POST   | `/auth/logout`          | 🔒  | none                                                                 | none                                                                                               |
-| GET    | `/me`                   | 🔒  | none                                                                 | `{ me }`                                                                                           |
-| POST   | `/me/age`               | 🔒  | `{ confirmed: true }`                                                | `{ me }`                                                                                           |
-| GET    | `/me/bounties`          | 🔒  | none                                                                 | `{ bounties }`                                                                                     |
-| GET    | `/wallet`               | 🔒  | none                                                                 | `{ wallet, recent }` (20 newest transactions)                                                      |
-| POST   | `/wallet/faucet`        | 🔒  | none                                                                 | `{ txn }`                                                                                          |
-| POST   | `/wallet/withdraw`      | 🔒  | `{ amount }`                                                         | `{ txn }`                                                                                          |
-| POST   | `/bounties`             | 🔒  | `{ gameId, amount, mode }`                                           | `{ bounty }`                                                                                       |
-| GET    | `/bounties/open`        |     | none                                                                 | `{ bounties }`                                                                                     |
-| GET    | `/bounties/:id`         |     | none                                                                 | `{ bounty }`                                                                                       |
-| GET    | `/bounties/:id/receipt` |     | none                                                                 | `{ receipt }`: payment hash, invoice, timed Fiber steps, and the preimage once settled or released |
-| POST   | `/bounties/:id/accept`  | 🔒  | none                                                                 | `{ bounty }`                                                                                       |
-| POST   | `/bounties/:id/cancel`  | 🔒  | none                                                                 | `{ bounty }`                                                                                       |
-| GET    | `/games/:id`            | 🔒  | none                                                                 | `{ game }`                                                                                         |
+| Method | Path                    |     | Request                                                              | Response                                                                                                                              |
+| ------ | ----------------------- | --- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/auth/challenge`       |     | none                                                                 | `{ nonce, message, expiresAt }`                                                                                                       |
+| POST   | `/auth/joyid`           |     | `{ address, message, signature: { signature, identity, signType } }` | `{ me }`                                                                                                                              |
+| POST   | `/auth/logout`          | 🔒  | none                                                                 | none                                                                                                                                  |
+| GET    | `/me`                   | 🔒  | none                                                                 | `{ me }`                                                                                                                              |
+| POST   | `/me/age`               | 🔒  | `{ confirmed: true }`                                                | `{ me }`                                                                                                                              |
+| GET    | `/me/bounties`          | 🔒  | none                                                                 | `{ bounties }`                                                                                                                        |
+| GET    | `/wallet`               | 🔒  | none                                                                 | `{ wallet, recent }` (20 newest transactions)                                                                                         |
+| POST   | `/wallet/faucet`        | 🔒  | none                                                                 | `{ txn }`                                                                                                                             |
+| POST   | `/wallet/withdraw`      | 🔒  | `{ amount }`                                                         | `{ txn }`                                                                                                                             |
+| GET    | `/wallet/deposit`       | 🔒  | none                                                                 | `{ deposit: { address, pending, watchingUntil } }`: the player's own CKB deposit address; opening it watches the address for 24 hours |
+| POST   | `/bounties`             | 🔒  | `{ gameId, amount, mode }`                                           | `{ bounty }`                                                                                                                          |
+| GET    | `/bounties/open`        |     | none                                                                 | `{ bounties }`                                                                                                                        |
+| GET    | `/bounties/:id`         |     | none                                                                 | `{ bounty }`                                                                                                                          |
+| GET    | `/bounties/:id/receipt` |     | none                                                                 | `{ receipt }`: payment hash, invoice, timed Fiber steps, and the preimage once settled or released                                    |
+| POST   | `/bounties/:id/accept`  | 🔒  | none                                                                 | `{ bounty }`                                                                                                                          |
+| POST   | `/bounties/:id/cancel`  | 🔒  | none                                                                 | `{ bounty }`                                                                                                                          |
+| GET    | `/games/:id`            | 🔒  | none                                                                 | `{ game }`                                                                                                                            |
 
 ### Sign-in flow
 
@@ -87,13 +88,14 @@ Connect to `/ws`. Every message is JSON with a `type` field. The session cookie 
 
 ### Client to server
 
-| type           | Fields                     | Meaning                                                         |
-| -------------- | -------------------------- | --------------------------------------------------------------- |
-| `join`         | `gameId`                   | Subscribe to a game. The server replies with `state`.           |
-| `move`         | `gameId`, `moveId`, `move` | Make a move. `move` is game-specific and checked on the server. |
-| `resign`       | `gameId`                   | Resign the game.                                                |
-| `offer_draw`   | `gameId`                   | Offer a draw.                                                   |
-| `respond_draw` | `gameId`, `accept`         | Accept or decline the opponent's draw offer.                    |
+| type           | Fields                     | Meaning                                                                                                |
+| -------------- | -------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `join`         | `gameId`                   | Subscribe to a game. The server replies with `state`.                                                  |
+| `move`         | `gameId`, `moveId`, `move` | Make a move. `move` is game-specific and checked on the server.                                        |
+| `resign`       | `gameId`                   | Resign the game.                                                                                       |
+| `offer_draw`   | `gameId`                   | Offer a draw.                                                                                          |
+| `respond_draw` | `gameId`, `accept`         | Accept or decline the opponent's draw offer.                                                           |
+| `report`       | `gameId`                   | Report the opponent for review. The game carries on and pays out on its real result (2 reports a day). |
 
 ### Server to client
 
@@ -104,6 +106,7 @@ Connect to `/ws`. Every message is JSON with a `type` field. The session cookie 
 | `clock`               | `gameId`, `clock`                  | Clock resync.                                                                       |
 | `draw_offered`        | `gameId`, `by`                     | The opponent offered a draw.                                                        |
 | `draw_declined`       | `gameId`, `by`                     | A draw offer was declined.                                                          |
+| `report_received`     | `gameId`                           | Your report was recorded.                                                           |
 | `opponent_connection` | `gameId`, `connected`, `forfeitAt` | The opponent dropped or came back. `forfeitAt` is when they lose if they stay away. |
 | `result`              | `gameId`, `outcome`                | The game is over.                                                                   |
 | `payment_update`      | `bountyId`, `status`, `amount`     | The bounty moved on Fiber (locked, paid, released).                                 |

@@ -260,3 +260,15 @@ Every technical decision we make, with the reason. Newest at the bottom. If a de
 **Why:** PRD section 12. Most cheating comes from new accounts (chess.com: about 40% of closed accounts are under two weeks old), so caps grow with age. Hold invoices make all of this cheap and safe: a flagged or reported game is simply cancelled, so funds return without anyone clawing money back.
 
 **Changed after the security review (6 Dec):** the first version stopped a reported game and released the bounty. A losing challenger could then report to get their money back, so a report no longer changes the payout. The timing check is what acts during a game; reports are evidence for review. The timing check is deliberately conservative: it misses careful cheaters rather than flag real players. A Stockfish accuracy check is the next step.
+
+## D35. Deposits from an on-chain address (6 Dec 2026)
+
+**Decision:** each player gets their own CKB deposit address, derived from the treasury key and their user id with HMAC-SHA256 (nothing extra stored). A watcher checks watched addresses every 20 seconds. Each plain CKB cell at least 3 blocks deep is recorded once, credited into the game wallet over Fiber (the hub pays the player's node) as far as their channel has room, and then swept to the treasury, which pays withdrawals. Anything that does not fit stays pending and is credited later.
+
+**Why:** players asked to fund their wallet from the public CKB testnet faucet. The faucet pays on-chain, but the game balance lives in a Fiber channel, so a deposit is converted by the hub. Crediting only what fits avoids failed payments when the faucet sends more than a channel holds.
+
+## D36. Security review (6 Dec 2026)
+
+**Decision:** three independent review rounds of the auth layer, the money paths, the web app, the game rules and the repository, plus a load test; every finding fixed with a test. The details and the remaining limits are in [SECURITY.md](SECURITY.md).
+
+**Why:** BeatMe moves value. The rounds found real problems the tests had not: a report could void a lost game, the hold invoice could expire mid-game, timed-out payments were treated as failed (double credits), throwaway accounts could take every wallet node, and there was no Origin check. The load test found a race in handing out wallet nodes.

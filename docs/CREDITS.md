@@ -8,6 +8,10 @@ The chess pieces in the game and in the hero's fallback board (`apps/web/public/
 
 The 3D chessboard uses [three.js](https://threejs.org) (MIT) and [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause). Its pieces and wood are generated in code.
 
+## Other libraries
+
+The deposit screen's QR code is drawn with [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT).
+
 ## Fonts
 
 - **Aspekta** by Ivo Dolenc, [SIL Open Font License 1.1](../apps/web/public/fonts/Aspekta-OFL.txt), self-hosted from [github.com/ivodolenc/aspekta](https://github.com/ivodolenc/aspekta).

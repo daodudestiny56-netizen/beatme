@@ -249,6 +249,32 @@ export class FiberClient {
     return invoice_address;
   }
 
+  /**
+   * Creates an ordinary invoice: the node picks the preimage and the payment settles at once.
+   * Used for faucet top-ups and withdrawals, never for bounties.
+   */
+  async newInvoice(input: {
+    amount: bigint;
+    description: string;
+    expirySeconds: number;
+  }): Promise<{ invoice: string; paymentHash: string }> {
+    const result = await this.parsed(
+      z.object({
+        invoice_address: z.string().min(1),
+        invoice: z.object({ data: z.object({ payment_hash: Hash }) }),
+      }),
+      "new_invoice",
+      {
+        amount: hex(input.amount),
+        currency: "Fibt",
+        description: input.description,
+        hash_algorithm: "sha256",
+        expiry: hex(input.expirySeconds),
+      },
+    );
+    return { invoice: result.invoice_address, paymentHash: result.invoice.data.payment_hash };
+  }
+
   async getInvoiceStatus(paymentHash: string): Promise<InvoiceStatus> {
     const { status } = await this.parsed(InvoiceStatusResultSchema, "get_invoice", {
       payment_hash: paymentHash,
@@ -284,6 +310,20 @@ export class FiberClient {
     );
   }
 }
+
+/** The Fiber calls the services use. FiberClient implements it; tests use a fake network. */
+export type FiberApi = Pick<
+  FiberClient,
+  | "nodeInfo"
+  | "listChannels"
+  | "newHoldInvoice"
+  | "newInvoice"
+  | "getInvoiceStatus"
+  | "settleInvoice"
+  | "cancelInvoice"
+  | "sendPayment"
+  | "getPayment"
+>;
 
 function toPayment(p: z.infer<typeof PaymentResultSchema>): Payment {
   return {

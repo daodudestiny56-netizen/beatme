@@ -60,6 +60,8 @@ function nodeConfig(node: NodeDef): string {
   if (node.role === "hub") {
     // Match each wallet's funding so every channel has liquidity in both directions.
     extra.push(`  auto_accept_channel_ckb_funding_amount: ${HUB_CHANNEL_CONTRIBUTION}`);
+    // The hub routes bounties for free: a 10 CKB bounty locks exactly 10 CKB.
+    extra.push("  tlc_fee_proportional_millionths: 0");
   }
   config = replaceOnce(config, "  chain: testnet\n", `  chain: testnet\n${extra.join("\n")}\n`);
 

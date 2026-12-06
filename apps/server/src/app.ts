@@ -71,14 +71,16 @@ export async function buildApp({
   // sibling subdomain, another localhost port) could act as the player. Browsers always send
   // Origin on POSTs and WebSocket upgrades: only the web app's own origin may change anything.
   const allowedOrigins = new Set(config.WEB_ORIGIN);
-  app.addHook("onRequest", async (request) => {
+  app.addHook("onRequest", (request, _reply, done) => {
     const changesState =
       !["GET", "HEAD", "OPTIONS"].includes(request.method) ||
       request.headers.upgrade?.toLowerCase() === "websocket";
     const origin = request.headers.origin;
     if (changesState && origin && !allowedOrigins.has(origin)) {
-      throw new AppError("forbidden", "This request came from another site.");
+      done(new AppError("forbidden", "This request came from another site."));
+      return;
     }
+    done();
   });
   app.decorateRequest("user", null);
   await app.register(cookie);

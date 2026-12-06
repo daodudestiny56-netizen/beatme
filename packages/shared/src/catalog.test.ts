@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { GAMES, GAME_IDS, GAME_LIST } from "./games.js";
+import { GAMES, GAME_IDS, GAME_LIST } from "./catalog.js";
 
 describe("game catalog", () => {
   it("lists all 10 games exactly once", () => {

@@ -1,5 +1,3 @@
-export const APP_NAME = "BeatMe";
-
 export * from "./api.js";
 export * from "./bounty.js";
 export * from "./common.js";

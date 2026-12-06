@@ -15,6 +15,38 @@ const ConfigSchema = z.object({
   SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
   /** JoyID's credential API, which confirms a passkey belongs to an address. */
   JOYID_SERVER_URL: z.url().default("https://api.testnet.joyid.dev/api/v1"),
+  /** The hub Fiber node: routes every payment and funds the faucet. */
+  HUB_RPC_URL: z.url().default("http://127.0.0.1:8227"),
+  /** Hosted wallet nodes as name=url pairs, e.g. "wallet-1=http://127.0.0.1:8237,wallet-2=...". */
+  WALLET_NODES: z
+    .string()
+    .default("")
+    .transform((value, ctx) =>
+      value
+        .split(",")
+        .map((pair) => pair.trim())
+        .filter(Boolean)
+        .map((pair) => {
+          const [name, rpcUrl] = pair.split("=");
+          if (!name || !rpcUrl || !URL.canParse(rpcUrl)) {
+            ctx.addIssue({ code: "custom", message: `expected name=url, got "${pair}"` });
+            return { name: "", rpcUrl: "" };
+          }
+          return { name, rpcUrl };
+        }),
+    ),
+  /** Biscuit token for Fiber nodes with RPC auth (deployed nodes). */
+  FIBER_AUTH_TOKEN: z.string().optional(),
+  FAUCET_AMOUNT_CKB: z.coerce.number().int().min(1).max(1_000).default(100),
+  FAUCET_COOLDOWN_MINUTES: z.coerce.number().int().min(0).default(60),
+  /**
+   * Testnet key that pays withdrawals on-chain (plain hex, no 0x). Without it, withdrawals are
+   * switched off. Never set a mainnet key here.
+   */
+  TREASURY_PRIVATE_KEY: z
+    .string()
+    .regex(/^[0-9a-fA-F]{64}$/, "must be 64 hex characters")
+    .optional(),
 });
 
 export type Config = z.infer<typeof ConfigSchema>;

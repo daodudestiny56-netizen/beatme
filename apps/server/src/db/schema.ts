@@ -148,6 +148,8 @@ export const walletTxns = pgTable(
     amount: shannons("amount").notNull(),
     status: walletTxnStatusEnum("status").notNull().default("pending"),
     bountyId: uuid("bounty_id").references(() => bounties.id),
+    /** On-chain transaction hash for withdrawals. */
+    reference: text("reference"),
     createdAt: createdAt(),
   },
   (t) => [index("wallet_txns_user_idx").on(t.userId, t.createdAt)],

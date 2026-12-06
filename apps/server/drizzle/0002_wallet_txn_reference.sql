@@ -1,0 +1,1 @@
+ALTER TABLE "wallet_txns" ADD COLUMN "reference" text;

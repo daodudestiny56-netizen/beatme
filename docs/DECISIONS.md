@@ -217,3 +217,17 @@ Every technical decision we make, with the reason. Newest at the bottom. If a de
 - A free-play challenge creates the game room on accept and never touches Fiber.
 
 **Why:** the live testnet run showed `cancel_invoice` returns `Cancelled` immediately while the challenger's funds come back a moment later. Marking the bounty `released` at that point would tell the user their money was back before it was. Waiting for the payer's side made all three live runs exact to the shannon.
+
+## D31. How the game server runs a game (6 Dec 2026)
+
+**Decision:**
+
+- One WebSocket per client at `/ws`. The session cookie is checked **before** the upgrade (401 without one). Messages over 16 KB are refused.
+- The server is the only authority: moves go through `playMove`, and each connection receives `view(state, seat)` for its own seat, so hidden information never leaves the server (tested with Battleship).
+- **Rooms** load from the database on first use and process one message at a time (a per-room queue), so two moves can never interleave. State, move log and clocks are saved after every move.
+- **Clocks** run on the server for the seats in `toMove`; increments are added after each move; a timer wakes when the first running clock would hit zero and the player whose clock ran out loses.
+- **Disconnects:** the opponent is told at once with `forfeitAt`; after 60 s away the absent player loses (`abandon`, D8). Coming back cancels it.
+- **No-shows:** if both players have not joined within `GAME_NO_SHOW_MINUTES` (default 5) of the lock, the game is void and the bounty released.
+- When a game ends: `result` to both players, then the referee pays out, then `payment_update`. If the payout fails, the outcome is already saved and startup recovery completes it.
+
+**Why:** the server must decide everything that moves money. Per-room ordering avoids race conditions without database locks on every move.

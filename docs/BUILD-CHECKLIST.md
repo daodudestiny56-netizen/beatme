@@ -198,14 +198,16 @@ The core of the product. We go slowly here.
 
 ### Session 17: Game server over WebSocket [A]
 
-- [ ] Authenticated WebSocket rooms, one per game
-- [ ] Moves checked by the game module; the server is the only authority
-- [ ] Server clocks; timeout is a loss
-- [ ] Disconnects: 60 s away means abandoned, and the bounty is released
-- [ ] On game end, call the referee and send `result` and `payment_update` to both players
-- [ ] Spectator-safe: each player only receives `view(state, player)`
+- [x] Authenticated WebSocket rooms, one per game (cookie checked before the upgrade)
+- [x] Moves checked by the game module; the server is the only authority; per-room message queue
+- [x] Server clocks with increments; timeout is a loss
+- [x] Disconnects: 60 s away is a forfeit for the absent player (D8), cancelled if they return; no-shows void the game and release the bounty
+- [x] On game end, call the referee and send `result` and `payment_update` to both players
+- [x] Each connection only receives `view(state, seat)` (tested with Battleship); `GET /games/:id` returns the same snapshot
 
-**Done when:** two scripted clients play a full chess game over WebSocket and the bounty settles.
+- [x] 12 tests over real WebSockets: full game, illegal and out-of-turn moves, resign, draw, forfeit, return in time, timeout, no-show, hidden fleets, no session, bad messages
+
+**Done when:** two scripted clients play a full chess game over WebSocket and the bounty settles. **Passed 6 Dec.**
 
 ---
 

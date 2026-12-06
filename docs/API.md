@@ -82,7 +82,7 @@ Abandoning (disconnected for more than 60 s) and running out of time are **losse
 
 ## WebSocket
 
-Connect to `/ws`. Every message is JSON with a `type` field. Schemas: `ClientMessageSchema` and `ServerMessageSchema` in `ws.ts`.
+Connect to `/ws`. Every message is JSON with a `type` field. The session cookie authenticates the upgrade (401 without one); messages are limited to 16 KB. Send `join` for each game you want updates for. Schemas: `ClientMessageSchema` and `ServerMessageSchema` in `ws.ts`.
 
 ### Client to server
 

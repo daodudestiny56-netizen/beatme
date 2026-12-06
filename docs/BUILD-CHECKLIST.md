@@ -217,17 +217,18 @@ The core of the product. We go slowly here.
 
 Goal: decide how BeatMe looks before building screens, so every screen is consistent.
 
-- [ ] Brand: name, logo mark, colour tokens (light and dark), type scale, spacing, radius, motion
-- [ ] Mockups of the key screens: sign-in, Games home, create challenge, accept, game screen, result card, Wallet
-- [ ] Core components: Button, Card, Sheet, Dialog, Toast, Badge, Avatar, Amount (CKB), StatusPill (locked, paid, released), Skeleton
-- [ ] Accessibility rules: contrast, focus states, tap targets of at least 44 px, reduced motion
+- [x] Brand: name, logo mark, colour tokens (dark first, per the team), type scale, spacing, radius, motion (docs/DESIGN.md, D32)
+- [x] Landing page with a 4 s hero loop (43 KB WebM / 34 KB MP4) and an install section
+- [ ] Mockups of the in-app screens: sign-in, Games home, create challenge, accept, game screen, result card, Wallet (**next**, for team review)
+- [~] Core components: Button, Badge, Logo, surface card done; Sheet, Dialog, Toast, Avatar, Amount, StatusPill, Skeleton with the app screens
+- [x] Accessibility rules: contrast, focus states, tap targets of at least 44 px, reduced motion
 
-**Done when:** the mockups are approved by both devs.
+**Done when:** the mockups are approved by both devs. **Landing page and design system ready for review (7 Dec).**
 
 ### Session 19: App shell [B]
 
-- [ ] Vite, React, TypeScript, Tailwind, React Router, TanStack Query
-- [ ] PWA: manifest, icons, install prompt, offline page
+- [~] Vite, React, TypeScript, Tailwind 4, wouter (D33) done; TanStack Query with the API client
+- [x] PWA: manifest, maskable and Apple icons, install prompt (Android/desktop) and Add to Home Screen steps (iOS), Workbox precache so it opens offline
 - [ ] Bottom navigation with the Games and Wallet tabs; mobile-first layout that also works on desktop
 - [ ] API client and WebSocket client built from `packages/shared` types
 

@@ -231,3 +231,20 @@ Every technical decision we make, with the reason. Newest at the bottom. If a de
 - When a game ends: `result` to both players, then the referee pays out, then `payment_update`. If the payout fails, the outcome is already saved and startup recovery completes it.
 
 **Why:** the server must decide everything that moves money. Per-room ordering avoids race conditions without database locks on every move.
+
+## D32. Design system: nervos.org's dark mode, Bricolage Grotesque and Inter (7 Dec 2026)
+
+**Decision:** a dark, premium design system (docs/DESIGN.md): true black, near-black surfaces, white-alpha hairlines, CKB mint `#18efb1` as the single accent, iris `#5700ff` and lilac `#bb9bff` as the second voice, small radii, frosted navigation, a fine grain overlay. Headings in **Bricolage Grotesque**, text in **Inter**, both self-hosted variable fonts.
+
+**Why:** the team asked for the official CKB site's dark, premium feel. Values were read from nervos.org's own stylesheets: black and white base, `--colorSecond: #18efb1` in dark mode, `#5700ff`, the pastel accents, 3-4px radii and `backdrop-filter: blur(7.5px)`. nervos.org uses Articulat CF, a paid font, so we use Bricolage Grotesque as requested. opencircle.com refused connections from our environment, so its font could not be identified; the body font can be swapped in one line once it is known.
+
+## D33. A lean, installable web app (7 Dec 2026)
+
+**Decision:**
+
+- **wouter** for routing instead of React Router, and every screen after the landing page is lazy-loaded.
+- The shared package has a dependency-free `@beatme/shared/catalog` entry, so the landing page does not load zod.
+- **vite-plugin-pwa** (Workbox) precaches the app shell, Latin fonts, icons and the hero loop; other font subsets are cached on first use; `/api` and `/ws` are never cached. Updates install automatically.
+- The hero is a generated 4-second loop: 43 KB WebM and 34 KB MP4, plus a 6 KB poster.
+
+**Why:** the team asked for the best possible optimisation. Measured on the production build: React Router was about a third of the JavaScript and zod was pulled in by the game list. After the changes the first load is 77 KB of gzipped JavaScript and 7 KB of CSS, and the whole offline cache is 469 KB (it was 841 KB before limiting fonts).

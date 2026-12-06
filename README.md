@@ -66,12 +66,13 @@ Workspace packages export their TypeScript source under the `@beatme/source` con
 
 - **Payments:** Fiber Network (fnn v0.10.1) on CKB testnet, using hold invoices
 - **Backend:** Node.js, TypeScript, Fastify, WebSocket, Drizzle ORM, PostgreSQL 17
-- **Frontend:** React, Vite, Tailwind, PWA, JoyID via CCC
+- **Frontend:** React 19, Vite, Tailwind CSS 4, wouter, installable PWA (Workbox), JoyID via CCC
 - **Tooling:** pnpm workspaces, TypeScript (strict), ESLint, Prettier, Vitest
 
 ## Documentation
 
 - [docs/BUILD-CHECKLIST.md](docs/BUILD-CHECKLIST.md): the session-by-session build plan and progress
+- [docs/DESIGN.md](docs/DESIGN.md): the design system: colours, type, components, motion
 - [docs/API.md](docs/API.md): the REST, WebSocket and bounty lifecycle contract
 - [docs/DECISIONS.md](docs/DECISIONS.md): every technical decision and why we made it
 - [docs/rules/](docs/rules/): the exact rules of each game, as the code enforces them

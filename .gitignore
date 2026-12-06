@@ -28,3 +28,6 @@ Thumbs.db
 infra/fiber/bin/
 infra/fiber/nodes/
 infra/fiber/.env
+
+# Local Postgres data (pnpm --filter @beatme/server db:start)
+apps/server/.pg-data/

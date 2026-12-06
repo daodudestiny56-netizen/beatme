@@ -47,6 +47,8 @@ const ConfigSchema = z.object({
   PREIMAGE_KEY: z.string().regex(/^[0-9a-fA-F]{64}$/, "must be 64 hex characters"),
   /** How long the challenger's payment may take to be held before the lock fails. */
   BOUNTY_LOCK_TIMEOUT_SECONDS: z.coerce.number().int().min(5).max(600).default(60),
+  /** Minutes both players have to join a locked game before it is void and released. */
+  GAME_NO_SHOW_MINUTES: z.coerce.number().int().min(1).max(60).default(5),
   TREASURY_PRIVATE_KEY: z
     .string()
     .regex(/^[0-9a-fA-F]{64}$/, "must be 64 hex characters")

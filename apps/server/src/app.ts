@@ -1,5 +1,6 @@
 import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
+import { DISCONNECT_GRACE_MS } from "@beatme/shared";
 import { sql } from "drizzle-orm";
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from "fastify";
 import { ZodError } from "zod";
@@ -13,6 +14,8 @@ import type { Db } from "./db/client.js";
 import { AppError, errorBody } from "./errors.js";
 import { fiberDirectory, type FiberDirectory } from "./fiber/nodes.js";
 import { PreimageBox } from "./fiber/preimage-box.js";
+import { gameRoutes } from "./games/routes.js";
+import { GameServer, type GameServerOptions } from "./games/server.js";
 import { treasurySender, type OnchainSender } from "./wallet/onchain.js";
 import { walletRoutes } from "./wallet/routes.js";
 import { WalletService } from "./wallet/service.js";
@@ -26,6 +29,8 @@ export interface AppDeps {
   fiber?: FiberDirectory;
   /** Defaults to the treasury wallet if TREASURY_PRIVATE_KEY is set, else withdrawals are off. */
   onchain?: OnchainSender | null;
+  /** Game timings; tests shorten them. */
+  gameOptions?: Partial<GameServerOptions>;
 }
 
 function loggerOptions(config: Config): FastifyServerOptions["logger"] {
@@ -46,6 +51,7 @@ export async function buildApp({
   checkJoyIdCredential = joyIdCredentialCheck(config.JOYID_SERVER_URL),
   fiber = fiberDirectory(config),
   onchain = config.TREASURY_PRIVATE_KEY ? treasurySender(config.TREASURY_PRIVATE_KEY) : null,
+  gameOptions = {},
 }: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({ logger: loggerOptions(config), trustProxy: true });
   app.decorateRequest("user", null);
@@ -111,6 +117,16 @@ export async function buildApp({
   });
   bountyRoutes(app, { db, bounties });
   app.decorate("bounties", bounties);
+  const gameServer = new GameServer(
+    { db, bounties, log: app.log },
+    {
+      graceMs: DISCONNECT_GRACE_MS,
+      noShowMs: config.GAME_NO_SHOW_MINUTES * 60_000,
+      ...gameOptions,
+    },
+  );
+  await gameRoutes(app, { db, server: gameServer });
+  app.addHook("onClose", () => gameServer.close());
 
   return app;
 }

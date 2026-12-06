@@ -8,17 +8,26 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc -b --noEmit"
+    "typecheck": "tsc -b --noEmit",
+    "icons": "node scripts/generate-icons.ts"
   },
   "dependencies": {
     "@beatme/shared": "workspace:*",
+    "@fontsource-variable/bricolage-grotesque": "5.3.0",
+    "@fontsource-variable/inter": "5.3.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "workbox-window": "7.4.1",
+    "wouter": "3.13.0"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
-    "vite": "8.4.1"
+    "sharp": "0.35.6",
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.1",
+    "vite-plugin-pwa": "2.0.0"
   }
 }

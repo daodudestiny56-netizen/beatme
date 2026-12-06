@@ -10,6 +10,7 @@
 import { getGameModule } from "@beatme/games";
 import {
   GAMES,
+  MAX_GAME_MS,
   REPORTS_PER_DAY,
   otherSeat,
   type ClientMessage,
@@ -32,6 +33,8 @@ export interface GameServerOptions {
   graceMs: number;
   /** How long both players have to join before the game is void. */
   noShowMs: number;
+  /** Longest a game may run before it ends as a draw (default MAX_GAME_MS). */
+  maxGameMs?: number;
   now?: () => number;
 }
 
@@ -110,7 +113,10 @@ export class GameServer {
         () => void room.enqueue(() => this.noShow(room)),
       );
     }
-    if (room.status === "active") this.scheduleClock(room);
+    if (room.status === "active") {
+      this.scheduleClock(room);
+      this.scheduleTimeLimit(room);
+    }
     return room;
   }
 
@@ -157,6 +163,7 @@ export class GameServer {
       await this.deps.bounties.startGame(room.bountyId);
       room.start();
       this.scheduleClock(room);
+      this.scheduleTimeLimit(room);
     }
     room.broadcastState();
   }
@@ -284,6 +291,19 @@ export class GameServer {
           const flagged = room.running().find((seat) => room.remainingMs[seat] === 0);
           if (flagged === undefined) return this.scheduleClock(room);
           return this.end(room, { kind: "win", winner: otherSeat(flagged), reason: "timeout" });
+        }),
+    );
+  }
+
+  /** Ends a game that reaches MAX_GAME_MS as a draw, so its bounty is released in time. */
+  private scheduleTimeLimit(room: Room) {
+    room.setTimer(
+      "time-limit",
+      this.options.maxGameMs ?? MAX_GAME_MS,
+      () =>
+        void room.enqueue(() => {
+          if (room.status !== "active") return;
+          return this.end(room, { kind: "draw", reason: "rules", detail: "time limit reached" });
         }),
     );
   }

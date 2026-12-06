@@ -338,6 +338,30 @@ describe("game server", () => {
   });
 });
 
+describe("time limit", () => {
+  it("ends a game that runs past the time limit as a draw and releases the bounty", async () => {
+    await app.close();
+    app = await buildApp({
+      config: testConfig(),
+      db: database.db,
+      fiber,
+      onchain: null,
+      gameOptions: { graceMs: GRACE_MS, noShowMs: NO_SHOW_MS, maxGameMs: 500 },
+    });
+    await app.listen({ port: 0, host: "127.0.0.1" });
+    port = (app.server.address() as AddressInfo).port;
+    const { challenger, opponent, bounty, gameId } = await bountyGame();
+    const { bySeat } = await seated(bounty, challenger, opponent, gameId);
+    expect((await bySeat[0].next("result")).outcome).toEqual({
+      kind: "draw",
+      reason: "rules",
+      detail: "time limit reached",
+    });
+    expect(await bySeat[0].next("payment_update")).toMatchObject({ status: "released" });
+    expect(fiber.balance(challenger.node).local).toBe(200n * CKB);
+  });
+});
+
 describe("fair play", () => {
   it("records a report for review, but the game carries on and pays out on its result", async () => {
     const { challenger, opponent, bounty, gameId } = await bountyGame();

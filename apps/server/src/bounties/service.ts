@@ -48,8 +48,12 @@ import type { WalletService } from "../wallet/service.js";
 export type BountyRow = typeof bounties.$inferSelect;
 type CreateBountyRequest = z.infer<typeof CreateBountyRequestSchema>;
 
-/** How long the challenger has to pay the hold invoice before it expires. */
-const INVOICE_EXPIRY_SECONDS = 600;
+/**
+ * How long the hold invoice lives. It must outlive the whole game: the lock, the no-show window,
+ * the longest game (MAX_GAME_MS, 60 minutes) and a restart that resumes it. 3 hours stays under
+ * the hub's 4-hour per-hop payment expiry.
+ */
+const INVOICE_EXPIRY_SECONDS = 3 * 60 * 60;
 
 export interface BountyDeps {
   db: Db;

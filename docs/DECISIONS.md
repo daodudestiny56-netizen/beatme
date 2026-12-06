@@ -191,3 +191,16 @@ Every technical decision we make, with the reason. Newest at the bottom. If a de
 - First sign-in creates the user and assigns the first free hosted wallet node (row-locked so two sign-ins cannot take the same node); with no free node the user is waitlisted and gets one on a later sign-in.
 
 **Why:** a valid signature alone proves nothing about the address: anyone can sign with their own key and claim yours (tested). JoyID's `verifyCredential` has no default server URL, so it is configured explicitly; without that every JoyID sign-in would fail. The JoyID path is verified with a real passkey in Session 20.
+
+## D29. How the hosted wallet moves money (6 Dec 2026)
+
+**Decision:**
+
+- **Balance** is read live from the user's hosted node: available = channel local balance, locked = offered TLCs (D27).
+- **Faucet:** the user's node issues an ordinary invoice and the hub pays it over Fiber. 100 test CKB, once per hour per user; failed claims do not count.
+- **Withdraw:** the user's node pays the hub over Fiber, then a treasury wallet pays the same amount on-chain to the user's own address. Minimum 61 CKB (the smallest ordinary CKB cell). Without `TREASURY_PRIVATE_KEY`, withdrawals are switched off.
+- If the Fiber leg succeeds but the on-chain leg fails, the history row stays **pending** for a human, and the user is told nothing is lost.
+- **Treasury sends are serialised:** each waits until the previous treasury transaction is committed.
+- Hosted wallet nodes are configured as `WALLET_NODES=name=url,...` and registered at startup with their pubkey read from the node.
+
+**Why:** the live testnet run showed a second withdrawal a few seconds after the first fails with `TransactionFailedToResolve`, because it tries to spend the first one's change before the node knows about it. Serialising fixed it (two back-to-back withdrawals passed). The live run also showed liquidity drift is real: wallet-1 ran down to 36.82 CKB and the balance check correctly refused a 61 CKB withdrawal.

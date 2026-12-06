@@ -173,10 +173,14 @@ Goal: the `GameModule` interface and the tools every game uses.
 
 ### Session 15: Wallet service [A]
 
-- [ ] `GET /wallet`: balance from the user's channel, plus history
-- [ ] `POST /wallet/faucet`: testnet top-up, rate-limited per user
-- [ ] `POST /wallet/withdraw`: to the JoyID address
-- [ ] Tests for each endpoint
+- [x] `GET /wallet`: available and locked balance read live from the user's hosted node, plus the 20 latest history rows
+- [x] `POST /wallet/faucet`: 100 test CKB from the hub over Fiber, once an hour per user
+- [x] `POST /wallet/withdraw`: Fiber payment to the hub, then an on-chain payment to the user's own address; minimum 61 CKB; serialised treasury sends (D29)
+- [x] Hosted wallet nodes registered at startup from `WALLET_NODES`
+- [x] 13 tests against an in-memory fake Fiber network (`testing/fake-fiber.ts`, reused by Session 16)
+- [x] Live test on testnet (`FIBER_LIVE=1`): real faucet payment and two back-to-back real withdrawals
+
+**Passed 6 Dec.**
 
 ### Session 16: Bounty service and referee [A]
 

@@ -71,6 +71,7 @@ Workspace packages export their TypeScript source under the `@beatme/source` con
 - [docs/API.md](docs/API.md): the REST, WebSocket and bounty lifecycle contract
 - [docs/DECISIONS.md](docs/DECISIONS.md): every technical decision and why we made it
 - [docs/rules/](docs/rules/): the exact rules of each game, as the code enforces them
+- [docs/SPIKE-RESULTS.md](docs/SPIKE-RESULTS.md): the Day 1 Fiber hold-invoice tests (GO)
 - [infra/fiber/README.md](infra/fiber/README.md): running local Fiber testnet nodes
 
 ## Team

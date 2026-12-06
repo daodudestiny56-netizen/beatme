@@ -115,3 +115,19 @@ Every technical decision we make, with the reason. Newest at the bottom. If a de
 **Decision:** Abapa rules (lap skip, 2-or-3 captures, grand slam captures nothing, must feed). Online addition: 100 moves without a capture end the game, and each player keeps the seeds on their side.
 
 **Why:** Abapa is the written, widely agreed form. The limit replaces the face-to-face agreement to stop endless cycles, which strangers cannot negotiate. See docs/rules/ayo.md.
+
+## D20. The hub routes bounties for free (6 Dec 2026)
+
+**Decision:** the hub's channels use `tlc_fee_proportional_millionths: 0`.
+
+**Why:** with Fiber's default 0.1% routing fee, a 10 CKB bounty locked 10.01 CKB (measured in the spike). Bounty amounts must be exact, and the PRD has no house edge. The hub is ours, so it charges nothing.
+
+## D21. D15 confirmed on testnet (6 Dec 2026)
+
+**Decision:** D15 is no longer INFERRED. The spike cancelled held (`Received`) hold invoices 7 times in 4 runs, and the payer's funds returned in about 0.3 s every time. See docs/SPIKE-RESULTS.md.
+
+## D22. Checkers uses English draughts rules (6 Dec 2026)
+
+**Decision:** 8×8, men move and capture forward only, kings move one square, captures compulsory (any sequence, not the longest), crowning ends the move. Draws by threefold repetition or 40 moves each with no capture and no man moving, both automatic.
+
+**Why:** English draughts is the best-documented 8×8 ruleset. Automatic draws stop endless king shuffles in bounty games. See docs/rules/checkers.md.

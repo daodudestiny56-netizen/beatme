@@ -50,27 +50,28 @@ Goal: Dev A and Dev B agree the interfaces, so they can work in parallel without
 Goal: real Fiber nodes running locally that can lock, settle and cancel a hold invoice.
 
 - [x] `infra/fiber/`: fnn **v0.10.1** native binary (SHA-256 checked) plus generated configs for 1 hub and 2 wallet nodes (D13)
-- [~] Node keys generated (done); **fund them from the faucet (waiting on a faucet claim for the treasury address)**
-- [~] Open hub-to-wallet channels with liquidity on both sides (`pnpm fiber channels` written; runs once funded)
+- [x] Node keys generated and funded from the faucet via the treasury (6 Dec, tx `0xaa0bf8e0…7018`)
+- [x] Hub-to-wallet channels with liquidity on both sides: 500 + 500 CKB each, 400 spendable per side. Opened one at a time (SPIKE-RESULTS finding 4)
+- [x] Hub routes for free (D20)
 - [x] RPC bound to localhost only; Biscuit deferred to the deployed nodes (D16)
 - [x] `infra/fiber/README.md`: how to bring the nodes up from nothing
 - [x] All three nodes start and answer RPC (5 Dec)
 
-**Done when:** `list_channels` on the hub shows 2 ready channels. **Blocked on testnet CKB.**
+**Done when:** `list_channels` on the hub shows 2 ready channels. **Passed 6 Dec.**
 
 ### Session 4: Day 1 Fiber tests [A]
 
 Goal: run every test in PRD section 14, record the results and make the go/no-go decision.
 
-- [~] `pnpm fiber spike` (one script, `infra/fiber/src/spike/run.ts`) written: lock then settle (under 5 s), lock then cancel (funds back under 1 min), 10 concurrent holds. **Runs once the channels are open.**
-- [x] Hash algorithm: invoices accept `hash_algorithm: "sha256"`, and we use it (D14). Confirmed in the spike run.
-- [x] Source check: `cancel_invoice` works on a held (`Received`) payment in v0.10.1 (D15). Confirmed in the spike run.
-- [ ] Measure the RAM each fnn node uses
-- [ ] JoyID sign-in on testnet: moved to Session 20, where the sign-in screen is built
-- [ ] fiber-js browser node: opens a channel and pays (stretch, do not block on it)
-- [ ] Results written to `docs/SPIKE-RESULTS.md` with timings
+- [x] `pnpm fiber spike`: lock then settle (0.29 s), lock then cancel (0.30 s), 10 concurrent holds (all lock and resolve). 4 runs, all pass
+- [x] Hash algorithm: `sha256` works for hold invoices (D14)
+- [x] `cancel_invoice` releases a held (`Received`) payment in about 0.3 s (D15, D21)
+- [x] RAM per fnn node: 32 MB idle, 40-62 MB under load, 152 MB peak
+- [ ] JoyID sign-in on testnet: **moved to Session 20**, where the sign-in screen is built
+- [ ] fiber-js browser node: stretch, **deferred** until after Session 20
+- [x] Results written to `docs/SPIKE-RESULTS.md` with timings
 
-**Done when:** `SPIKE-RESULTS.md` records a GO, or a NO-GO with the fallback we switch to.
+**Done when:** `SPIKE-RESULTS.md` records a GO, or a NO-GO with the fallback we switch to. **GO, 6 Dec.**
 
 ---
 
@@ -108,13 +109,17 @@ Goal: the `GameModule` interface and the tools every game uses.
 
 ### Session 8: Checkers module [B]
 
-- [ ] English draughts 8x8: forced captures, multi-jumps, kinging, no legal moves means a loss, draw rule
-- [ ] `docs/rules/checkers.md`; conformance kit and rule tests
+- [x] English draughts 8x8: forced captures, multi-jumps, kinging (ends the move), no legal moves means a loss, threefold repetition and 40-move draws (D22)
+- [x] `docs/rules/checkers.md`; conformance kit (150 random games) and rule tests
+
+**Passed 6 Dec.**
 
 ### Session 9: Connect Four module [B]
 
-- [ ] 7x6 board, gravity drops, win detection in 4 directions, full board is a draw
-- [ ] Conformance kit and tests
+- [x] 7x6 board, gravity drops, win detection in 4 directions (winning line returned), full board is a draw
+- [x] `docs/rules/connect-four.md`; conformance kit (300 random games) and tests
+
+**Passed 6 Dec.**
 
 ### Session 10: Quick games, part 1 [B]
 

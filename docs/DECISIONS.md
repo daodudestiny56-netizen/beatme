@@ -131,3 +131,13 @@ Every technical decision we make, with the reason. Newest at the bottom. If a de
 **Decision:** 8×8, men move and capture forward only, kings move one square, captures compulsory (any sequence, not the longest), crowning ends the move. Draws by threefold repetition or 40 moves each with no capture and no man moving, both automatic.
 
 **Why:** English draughts is the best-documented 8×8 ruleset. Automatic draws stop endless king shuffles in bounty games. See docs/rules/checkers.md.
+
+## D23. Quick-game rule choices (6 Dec 2026)
+
+**Decision:**
+
+- **Ultimate Tic-Tac-Toe:** being sent to a closed board frees you to play anywhere; a drawn small board counts for nobody; all boards closed without a line is a draw (no tie-break on board count).
+- **Dots and Boxes:** 5×5 dots (16 boxes), the common casual size; 8-8 is a draw.
+- **Reversi:** passing is automatic, never a move the player has to make.
+
+**Why:** these are the most common versions, they keep games short (about 3-5 minutes), and automatic passing removes a move that only confuses new players.

@@ -123,10 +123,12 @@ Goal: the `GameModule` interface and the tools every game uses.
 
 ### Session 10: Quick games, part 1 [B]
 
-- [ ] Ultimate Tic-Tac-Toe (send-to-board rule, full mini-board means free choice)
-- [ ] Dots and Boxes (5x5 dots; completing a box gives an extra turn)
-- [ ] Reversi (8x8, flips, pass when there is no legal move, game ends when neither player can move)
-- [ ] Conformance kit and tests for each
+- [x] Ultimate Tic-Tac-Toe (send-to-board rule, closed board means free choice; 200 random games)
+- [x] Dots and Boxes (5x5 dots; completing a box gives an extra turn; 200 random games)
+- [x] Reversi (8x8, flips, automatic pass, game ends when neither player can move; 100 random games)
+- [x] Conformance kit, rule tests and `docs/rules/` for each (D23)
+
+**Passed 6 Dec.**
 
 ### Session 11: Quick games, part 2 [B]
 

@@ -211,7 +211,7 @@ describe("handing out wallet nodes", () => {
     const newcomers = await Promise.all(
       Array.from({ length: 10 }, () => signedInUser(database.db)),
     );
-    for (let i = 0; i < newcomers.length; i++) {
+    for (const _ of newcomers) {
       const url = `http://fake-wallet-${++nodeCount}`;
       fiber.addNode(`wallet-${nodeCount}`, url, 0n);
       await database.db

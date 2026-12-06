@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BeatMe: Fiber node on this phone</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        background: #08080a;
+        color: #eee;
+        margin: 0;
+        padding: 20px;
+      }
+      h1 {
+        font-size: 22px;
+        margin: 0 0 4px;
+      }
+      p {
+        color: #aaa;
+        margin: 0 0 16px;
+        font-size: 14px;
+      }
+      button {
+        background: #18efb1;
+        color: #08080a;
+        border: 0;
+        border-radius: 999px;
+        padding: 14px 22px;
+        font-size: 16px;
+        font-weight: 700;
+        width: 100%;
+      }
+      button:disabled {
+        opacity: 0.5;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+        margin: 20px 0 0;
+      }
+      li {
+        padding: 10px 0;
+        border-bottom: 1px solid #222;
+        font-size: 15px;
+      }
+      .ok {
+        color: #18efb1;
+      }
+      .bad {
+        color: #ff6b6b;
+      }
+      .wait {
+        color: #aaa;
+      }
+      pre {
+        white-space: pre-wrap;
+        font-size: 11px;
+        color: #777;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Fiber node on this phone</h1>
+    <p>
+      BeatMe spike: runs a real CKB Fiber node inside this browser and connects to the public
+      testnet. No money moves.
+    </p>
+    <button id="go">Start the node</button>
+    <ul id="checks"></ul>
+    <pre id="detail"></pre>
+    <script type="module" src="/phone.js"></script>
+  </body>
+</html>

@@ -6,7 +6,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["**/dist/**", "**/coverage/**", "**/node_modules/**", "e2e/out/**"] },
+  { ignores: ["**/dist/**", "**/coverage/**", "**/node_modules/**", "e2e/out/**", "spikes/**"] },
 
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,

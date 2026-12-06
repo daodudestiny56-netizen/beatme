@@ -168,3 +168,13 @@ Every technical decision we make, with the reason. Newest at the bottom. If a de
 - The server listens on **port 4000** by default.
 
 **Why:** Docker Desktop was unreliable on the development machine and takes 4 GB of RAM. Drizzle runs on both node-postgres and PGlite with the same code, so tests need nothing installed and start in milliseconds; Prisma has no first-class PGlite support. Port 3000 was taken by another local project. Docker is still used on the production server (Session 28), where it is reliable.
+
+## D27. Fiber client rules: whitelist, no write retries, held funds are offered TLCs (6 Dec 2026)
+
+**Decision:**
+
+- The server talks to Fiber only through `FiberClient` (`apps/server/src/fiber/client.ts`), which refuses any method outside an 8-method whitelist and validates every response with zod.
+- Reads (`node_info`, `list_channels`, `get_invoice`, `get_payment`) are retried twice on network errors. **Writes are never retried automatically**: a `send_payment` that timed out may still have gone through, so the bounty service must check `get_payment` before trying again.
+- A held bounty shows in the payer's channel as `offered_tlc_balance`; `local_balance` only drops when the payment settles. The wallet's "locked" figure comes from offered TLCs (Session 15).
+
+**Why:** a whitelist limits the damage of any bug in the server, and blind write retries are how payment systems pay twice. The third point was found by the live test and would otherwise make balances look wrong.

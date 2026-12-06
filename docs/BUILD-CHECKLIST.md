@@ -154,9 +154,12 @@ Goal: the `GameModule` interface and the tools every game uses.
 
 ### Session 13: Fiber RPC client [A]
 
-- [ ] Typed client for only the methods we use (`new_invoice`, `get_invoice`, `settle_invoice`, `cancel_invoice`, `send_payment`, `list_channels`, `node_info`)
-- [ ] Method whitelist, Biscuit token, timeouts and retries
-- [ ] Tests against a mock RPC server, plus one live test against the testnet nodes
+- [x] Typed client for only the methods we use (`new_invoice`, `get_invoice`, `settle_invoice`, `cancel_invoice`, `send_payment`, `get_payment`, `list_channels`, `node_info`), every response validated, hex to bigint
+- [x] Method whitelist, Biscuit bearer token, timeouts, read-only retries (writes never retried) (D27)
+- [x] Referee preimages: 32 random bytes, sha256 payment hash (`fiber/preimage.ts`)
+- [x] 16 tests against a mock RPC server, plus a live test (`FIBER_LIVE=1`) that settles and cancels a real 10 CKB bounty on testnet
+
+**Passed 6 Dec**: mock tests pass; live test passed 3 runs out of 3.
 
 ### Session 14: Auth [A]
 

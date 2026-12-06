@@ -22,14 +22,11 @@ export interface DepositChain {
   sweep(userId: string, cells: DepositCell[]): Promise<string | null>;
 }
 
+/** Below this a sweep could not pay a 61 CKB cell plus its fee from the cells alone. */
+const MIN_SWEEP = 62n * 100_000_000n;
+
 /** A deposit counts once its transaction is this many blocks deep (about 30 s on testnet). */
 const CONFIRMATIONS = 3n;
-
-/** Indexer filter for plain CKB cells: no type script and no data. Tokens are never touched. */
-const PLAIN_CKB: ccc.ClientIndexerSearchKeyFilterLike = {
-  scriptLenRange: [0, 1],
-  outputDataLenRange: [0, 1],
-};
 
 /**
  * Deposit addresses on CKB testnet. Each user's address comes from a private key derived from the
@@ -76,13 +73,16 @@ export function testnetDepositChain(treasuryKeyHex: string): DepositChain {
       if (cells.length === 0) return null;
       const signer = signerFor(userId);
       const { script: treasuryLock } = await treasury.getRecommendedAddressObj();
-      // Spend only the recorded cells; the fee comes out of them (each holds at least 61 CKB),
-      // and everything else goes to the treasury as change.
+      // Spend exactly the recorded cells into one treasury output and take the fee out of that
+      // output, so no other input is ever added. Too little to cover a cell plus fee: leave it.
+      const total = cells.reduce((sum, c) => sum + c.capacity, 0n);
+      if (total < MIN_SWEEP) return null;
       const tx = ccc.Transaction.from({
         inputs: cells.map((c) => ({ previousOutput: { txHash: c.txHash, index: c.index } })),
-        outputs: [],
+        outputs: [{ lock: treasuryLock, capacity: total }],
       });
-      await tx.completeFeeChangeToLock(signer, treasuryLock, undefined, PLAIN_CKB);
+      await tx.completeFeeChangeToOutput(signer, 0);
+      if (tx.inputs.length !== cells.length) throw new Error("sweep would spend other cells");
       return signer.sendTransaction(tx);
     },
   };

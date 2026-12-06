@@ -47,6 +47,27 @@ export async function signInUser(db: Db, address: string): Promise<UserRow> {
  * null when every node is taken. Safe under concurrency: nodes are claimed with SKIP LOCKED.
  */
 export async function assignWalletNode(db: Db, userId: string): Promise<string | null> {
+  // Two transactions can both see the same node as free (the "is it taken?" check reads users
+  // from the statement's snapshot, while SKIP LOCKED only guards the node row). The unique
+  // index on users.wallet_node_id stops a double assignment; the loser simply tries again.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await tryAssignWalletNode(db, userId);
+    } catch (error) {
+      if (attempt < 5 && isUniqueViolation(error)) continue;
+      throw error;
+    }
+  }
+}
+
+function isUniqueViolation(error: unknown): boolean {
+  for (let e: unknown = error; e; e = (e as { cause?: unknown }).cause) {
+    if ((e as { code?: string }).code === "23505") return true;
+  }
+  return false;
+}
+
+async function tryAssignWalletNode(db: Db, userId: string): Promise<string | null> {
   return db.transaction(async (tx) => {
     const [user] = await tx.select().from(users).where(eq(users.id, userId)).limit(1).for("update");
     if (!user) return null;

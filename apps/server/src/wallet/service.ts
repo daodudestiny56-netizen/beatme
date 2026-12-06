@@ -74,7 +74,10 @@ export async function settledResult(
   }
   try {
     let status = await payee.getInvoiceStatus(paymentHash);
-    if (status === "Open") status = await payee.cancelInvoice(paymentHash);
+    if (status === "Open") {
+      await payee.cancelInvoice(paymentHash);
+      status = await payee.getInvoiceStatus(paymentHash); // a payment may have just landed
+    }
     if (status === "Paid") return "Success";
     if (status === "Cancelled" || status === "Expired") return "Failed";
     return "Pending";
@@ -330,8 +333,17 @@ export class WalletService {
     let released = 0;
     for (const user of idle) {
       try {
-        const { available, locked } = await this.balances(user);
-        if (available !== 0n || locked !== 0n) continue;
+        // Every channel, in any state, must be empty: a channel that is closing or
+        // re-establishing still holds the user's money.
+        const channels = await (await this.nodeFor(user)).listChannels();
+        const holdsMoney = channels.some(
+          (c) =>
+            c.state !== "ChannelReady" ||
+            c.localBalance !== 0n ||
+            c.offeredTlcBalance !== 0n ||
+            c.receivedTlcBalance !== 0n,
+        );
+        if (holdsMoney) continue;
         const [freed] = await db
           .update(users)
           .set({ walletNodeId: null })
@@ -392,7 +404,13 @@ export class WalletService {
           "Your withdrawal is taking longer than usual. We'll complete it; nothing is lost.",
         );
       }
-      // 2. On-chain: the treasury pays the user's own address.
+      // 2. On-chain: the treasury pays the user's own address. Claim the row first: if the send
+      // fails unclearly it may still have gone out, so it is left for a person ("sending"),
+      // never retried automatically.
+      await this.deps.db
+        .update(walletTxns)
+        .set({ reference: "sending" })
+        .where(eq(walletTxns.id, txnId));
       try {
         return await onchain.send(user.address, amount);
       } catch (error) {

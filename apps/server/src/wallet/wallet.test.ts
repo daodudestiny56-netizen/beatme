@@ -206,6 +206,32 @@ describe("finishing unclear withdrawals", () => {
   });
 });
 
+describe("handing out wallet nodes", () => {
+  it("gives every one of many simultaneous newcomers their own free node", async () => {
+    const newcomers = await Promise.all(
+      Array.from({ length: 10 }, () => signedInUser(database.db)),
+    );
+    for (let i = 0; i < newcomers.length; i++) {
+      const url = `http://fake-wallet-${++nodeCount}`;
+      fiber.addNode(`wallet-${nodeCount}`, url, 0n);
+      await database.db
+        .insert(walletNodes)
+        .values({ name: `burst-${nodeCount}`, rpcUrl: url, pubkey: `02burst${nodeCount}` });
+    }
+    const results = await Promise.all(
+      newcomers.map((n, i) =>
+        app.inject({
+          method: "POST",
+          url: "/wallet/faucet",
+          cookies: n.cookies,
+          remoteAddress: `10.9.0.${i + 1}`, // each from their own phone
+        }),
+      ),
+    );
+    expect(results.map((r) => r.statusCode)).toEqual(Array(10).fill(200));
+  });
+});
+
 describe("idle wallet nodes", () => {
   it("gives an idle, empty node back to the pool and keeps one that holds CKB", async () => {
     const empty = await player(0n);

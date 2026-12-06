@@ -11,6 +11,10 @@ const ConfigSchema = z.object({
   WEB_ORIGIN: z.url().default("http://localhost:5173"),
   /** Requests per minute per client before the server answers 429. */
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(300),
+  /** How long a sign-in lasts. */
+  SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+  /** JoyID's credential API, which confirms a passkey belongs to an address. */
+  JOYID_SERVER_URL: z.url().default("https://api.testnet.joyid.dev/api/v1"),
 });
 
 export type Config = z.infer<typeof ConfigSchema>;

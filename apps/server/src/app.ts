@@ -1,8 +1,11 @@
+import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
 import { sql } from "drizzle-orm";
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from "fastify";
 import { ZodError } from "zod";
 
+import { authRoutes } from "./auth/routes.js";
+import { joyIdCredentialCheck, type JoyIdCredentialCheck } from "./auth/verify.js";
 import type { Config } from "./config.js";
 import type { Db } from "./db/client.js";
 import { AppError, errorBody } from "./errors.js";
@@ -10,6 +13,8 @@ import { AppError, errorBody } from "./errors.js";
 export interface AppDeps {
   config: Config;
   db: Db;
+  /** Defaults to JoyID's credential API; tests pass a stub. */
+  checkJoyIdCredential?: JoyIdCredentialCheck;
 }
 
 function loggerOptions(config: Config): FastifyServerOptions["logger"] {
@@ -24,8 +29,14 @@ function loggerOptions(config: Config): FastifyServerOptions["logger"] {
   };
 }
 
-export async function buildApp({ config, db }: AppDeps): Promise<FastifyInstance> {
+export async function buildApp({
+  config,
+  db,
+  checkJoyIdCredential = joyIdCredentialCheck(config.JOYID_SERVER_URL),
+}: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({ logger: loggerOptions(config), trustProxy: true });
+  app.decorateRequest("user", null);
+  await app.register(cookie);
 
   await app.register(rateLimit, {
     max: config.RATE_LIMIT_PER_MINUTE,
@@ -73,6 +84,8 @@ export async function buildApp({ config, db }: AppDeps): Promise<FastifyInstance
       return reply.status(503).send({ status: "degraded", db: "down" });
     }
   });
+
+  authRoutes(app, { db, config, checkJoyIdCredential });
 
   return app;
 }

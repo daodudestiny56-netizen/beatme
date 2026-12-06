@@ -40,6 +40,16 @@ export function useWallet(enabled = true) {
   });
 }
 
+/** The deposit address; while the deposit screen is open it is checked every 10 seconds. */
+export function useDeposit(open: boolean) {
+  return useQuery({
+    queryKey: ["deposit"],
+    queryFn: async () => (await api("deposit")).deposit,
+    enabled: open,
+    refetchInterval: open ? 10_000 : false,
+  });
+}
+
 export function useOpenBounties() {
   return useQuery({
     queryKey: ["bounties", "open"],

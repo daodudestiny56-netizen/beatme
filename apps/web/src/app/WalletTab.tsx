@@ -14,9 +14,11 @@ import { signOut } from "../auth/signIn.js";
 import { Badge } from "../ui/Badge.js";
 import { Button } from "../ui/Button.js";
 import { Amount, EmptyState, ErrorNote, Sheet, Spinner } from "../ui/kit.js";
+import { DepositSheet } from "./DepositSheet.js";
 
 const KIND: Record<WalletTxnKind, { label: string; sign: "+" | "-" | "" }> = {
   faucet: { label: "Test CKB claimed", sign: "+" },
+  deposit: { label: "Deposit", sign: "+" },
   withdraw: { label: "Withdrawn", sign: "-" },
   bounty_locked: { label: "Bounty locked", sign: "" },
   bounty_released: { label: "Bounty released", sign: "" },
@@ -132,6 +134,7 @@ export function WalletTab() {
   const me = useMe();
   const wallet = useWallet();
   const [withdrawing, setWithdrawing] = useState(false);
+  const [depositing, setDepositing] = useState(false);
   const faucet = useMutation({
     mutationFn: () => api("faucet"),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["wallet"] }),
@@ -186,6 +189,9 @@ export function WalletTab() {
               {faucet.isPending && <Spinner />}
               Claim test CKB
             </Button>
+            <Button variant="secondary" onClick={() => setDepositing(true)}>
+              Deposit
+            </Button>
             <Button variant="secondary" onClick={() => setWithdrawing(true)} disabled={!data}>
               Withdraw
             </Button>
@@ -228,6 +234,13 @@ export function WalletTab() {
         </Button>
       </section>
 
+      <DepositSheet
+        open={depositing}
+        onClose={() => {
+          setDepositing(false);
+          void queryClient.invalidateQueries({ queryKey: ["wallet"] });
+        }}
+      />
       {data && (
         <WithdrawSheet
           open={withdrawing}

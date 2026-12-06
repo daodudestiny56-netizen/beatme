@@ -3,6 +3,18 @@ import react from "@vitejs/plugin-react";
 import { defaultClientConditions, defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
+// The app talks to the API on the same origin under /api (and the live socket at /api/ws), so
+// the session cookie just works. In production Caddy does this; locally Vite does.
+const API = process.env.BEATME_API ?? "http://127.0.0.1:4000";
+const proxy = {
+  "/api": {
+    target: API,
+    changeOrigin: true,
+    ws: true,
+    rewrite: (path: string) => path.replace(/^\/api/, ""),
+  },
+};
+
 export default defineConfig({
   plugins: [
     react(),
@@ -66,4 +78,6 @@ export default defineConfig({
   // Use workspace packages' TypeScript source directly (see the root vitest.config.ts).
   resolve: { conditions: ["@beatme/source", ...defaultClientConditions] },
   build: { target: "es2022" },
+  server: { proxy },
+  preview: { proxy },
 });

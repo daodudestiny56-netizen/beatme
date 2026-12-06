@@ -3,8 +3,8 @@ import { Route, Switch } from "wouter";
 
 import { Landing } from "./pages/Landing.js";
 
-// The landing page ships in the first bundle; every other screen loads when first visited.
-const AppHome = lazy(() => import("./pages/AppHome.js").then((m) => ({ default: m.AppHome })));
+// The landing page ships in the first bundle; the app loads when first opened.
+const AppRoot = lazy(() => import("./app/AppRoot.js").then((m) => ({ default: m.AppRoot })));
 const NotFound = lazy(() => import("./pages/NotFound.js").then((m) => ({ default: m.NotFound })));
 
 export function App() {
@@ -12,7 +12,9 @@ export function App() {
     <Suspense fallback={<div className="min-h-dvh bg-ink-950" />}>
       <Switch>
         <Route path="/" component={Landing} />
-        <Route path="/app" component={AppHome} />
+        <Route path="/app" nest>
+          <AppRoot />
+        </Route>
         <Route component={NotFound} />
       </Switch>
     </Suspense>

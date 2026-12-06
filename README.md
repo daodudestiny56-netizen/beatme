@@ -54,7 +54,7 @@ sequenceDiagram
     R->>R: Make a secret preimage P, keep only it encrypted
     R->>O: new_invoice with payment hash sha256(P), held
     C->>H: send_payment (10 CKB)
-    H->>O: forwards it; the invoice is now "Received"
+    H->>O: forwards it, and the invoice is now Received
     Note over C,O: 10 CKB is locked in the channels. Nobody can take it.
     R-->>C: game starts, every move checked by the server
     alt the opponent wins
@@ -100,7 +100,7 @@ flowchart LR
     CKB[("CKB testnet<br/>deposits · withdrawals")]
     PWA -- "HTTPS /api" --> API
     PWA -- "WebSocket" --> WS
-    Joy -. signs the sign-in message .-> PWA
+    Joy -.->|signs the sign-in message| PWA
     WS --> Games
     API --> DB
     WS --> DB

@@ -6,9 +6,30 @@ import { SHANNONS_PER_CKB, ShannonsSchema } from "./money.js";
 import type { GameOutcome } from "./outcome.js";
 import { PublicUserSchema } from "./user.js";
 
-/** Smallest and largest bounty for the hackathon build. Per-account caps come in Session 27. */
+/** Smallest and largest bounty for the hackathon build; new accounts have lower caps (below). */
 export const BOUNTY_MIN = 1n * SHANNONS_PER_CKB;
 export const BOUNTY_MAX = 1_000n * SHANNONS_PER_CKB;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * The largest bounty an account may post grows with its age (PRD section 12): fresh accounts are
+ * where most cheating comes from, so they start small. Ordered from the oldest tier down.
+ */
+export const BOUNTY_CAP_TIERS: readonly { minAgeMs: number; cap: bigint }[] = [
+  { minAgeMs: 7 * DAY_MS, cap: BOUNTY_MAX },
+  { minAgeMs: DAY_MS, cap: 200n * SHANNONS_PER_CKB },
+  { minAgeMs: 0, cap: 50n * SHANNONS_PER_CKB },
+];
+
+/** The bounty cap for an account created at `createdAt`. */
+export function bountyCapFor(createdAt: Date | string, now = Date.now()): bigint {
+  const age = now - new Date(createdAt).getTime();
+  return (BOUNTY_CAP_TIERS.find((tier) => age >= tier.minAgeMs) ?? BOUNTY_CAP_TIERS.at(-1)!).cap;
+}
+
+/** How many open (publicly listed) bounties one account may have waiting at once. */
+export const OPEN_BOUNTY_LIMIT = 3;
 
 /** A bounty that stays `posted` this long without being accepted is cancelled. */
 export const BOUNTY_POSTED_TTL_MS = 24 * 60 * 60 * 1000;

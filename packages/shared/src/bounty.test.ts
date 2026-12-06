@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   BOUNTY_EVENTS,
   BOUNTY_STATUSES,
+  BOUNTY_MAX,
   BountyTransitionError,
+  bountyCapFor,
   canTransitionBounty,
   isBountyFundsLocked,
   isTerminalBountyStatus,
@@ -111,5 +113,23 @@ describe("payoutForOutcome", () => {
   it("works when the challenger sits in seat 1", () => {
     expect(payoutForOutcome({ kind: "win", winner: 0, reason: "rules" }, 1)).toBe("settle");
     expect(payoutForOutcome({ kind: "win", winner: 1, reason: "rules" }, 1)).toBe("release");
+  });
+});
+
+describe("bountyCapFor", () => {
+  const now = Date.parse("2026-12-10T12:00:00Z");
+  const ago = (hours: number) => new Date(now - hours * 3_600_000);
+  const CKB = 100_000_000n;
+
+  it("starts new accounts at 50 CKB", () => {
+    expect(bountyCapFor(ago(0), now)).toBe(50n * CKB);
+    expect(bountyCapFor(ago(23.9), now)).toBe(50n * CKB);
+  });
+
+  it("raises the cap to 200 CKB after a day and to the maximum after a week", () => {
+    expect(bountyCapFor(ago(24), now)).toBe(200n * CKB);
+    expect(bountyCapFor(ago(7 * 24 - 1), now)).toBe(200n * CKB);
+    expect(bountyCapFor(ago(7 * 24), now)).toBe(BOUNTY_MAX);
+    expect(bountyCapFor(ago(400 * 24).toISOString(), now)).toBe(BOUNTY_MAX);
   });
 });

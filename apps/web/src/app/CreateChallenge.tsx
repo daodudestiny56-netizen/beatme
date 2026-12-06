@@ -11,7 +11,7 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 
 import { api } from "../api/client.js";
-import { useWallet } from "../api/queries.js";
+import { useMe, useWallet } from "../api/queries.js";
 import { Button } from "../ui/Button.js";
 import { ErrorNote, Sheet, Spinner } from "../ui/kit.js";
 
@@ -22,6 +22,8 @@ export function CreateChallenge({ game, onClose }: { game: GameInfo | null; onCl
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
   const wallet = useWallet();
+  const me = useMe();
+  const cap = me.data ? BigInt(me.data.bountyCap) : BOUNTY_MAX;
   const [amount, setAmount] = useState("10");
   const [free, setFree] = useState(false);
   const [mode, setMode] = useState<BountyMode>("friend");
@@ -35,7 +37,9 @@ export function CreateChallenge({ game, onClose }: { game: GameInfo | null; onCl
       shannons = ckbToShannons(amount);
       if (shannons < BOUNTY_MIN || shannons > BOUNTY_MAX)
         problem = "Choose between 1 and 1,000 CKB.";
-      else if (wallet.data && shannons > BigInt(wallet.data.wallet.available)) {
+      else if (shannons > cap) {
+        problem = `New accounts can post up to ${formatCkb(cap)} CKB. Your limit grows as your account gets older.`;
+      } else if (wallet.data && shannons > BigInt(wallet.data.wallet.available)) {
         problem = `You have ${formatCkb(wallet.data.wallet.available)} CKB. Claim test CKB in your wallet.`;
       }
     } catch {
@@ -107,6 +111,7 @@ export function CreateChallenge({ game, onClose }: { game: GameInfo | null; onCl
                 <p className="mt-3 text-xs text-ink-400">
                   Only you put CKB in. If your opponent wins, it&apos;s theirs; otherwise it comes
                   back to you.
+                  {cap < BOUNTY_MAX && ` Your limit for now: ${formatCkb(cap)} CKB.`}
                 </p>
               </>
             )}

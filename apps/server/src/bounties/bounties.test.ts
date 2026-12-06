@@ -140,6 +140,39 @@ describe("creating bounties", () => {
     expect(ids).not.toContain(friend.id);
   });
 
+  it("caps bounties by account age: 50 CKB on day one, 200 after a day", async () => {
+    const challenger = await player(500n);
+    const tooBig = await post("/bounties", challenger, {
+      gameId: "chess",
+      amount: (51n * CKB).toString(),
+      mode: "friend",
+    });
+    expect(tooBig.statusCode).toBe(403);
+    expect(tooBig.json()).toMatchObject({ error: { code: "bounty_too_large" } });
+    expect((await postBounty(challenger, 50n)).status).toBe("posted");
+
+    await database.db
+      .update(users)
+      .set({ createdAt: new Date(Date.now() - 2 * 24 * 3_600_000) })
+      .where(eq(users.id, challenger.user.id));
+    expect((await postBounty(challenger, 150n)).status).toBe("posted");
+    const me = await app.inject({ method: "GET", url: "/me", cookies: challenger.cookies });
+    expect(me.json<ApiResponse<"me">>().me.bountyCap).toBe((200n * CKB).toString());
+  });
+
+  it("allows at most 3 open bounties waiting at once, but any number of friend links", async () => {
+    const challenger = await player(200n);
+    for (let i = 0; i < 3; i++) await postBounty(challenger, 1n, "chess", "open");
+    const fourth = await post("/bounties", challenger, {
+      gameId: "chess",
+      amount: (1n * CKB).toString(),
+      mode: "open",
+    });
+    expect(fourth.statusCode).toBe(409);
+    expect(fourth.json()).toMatchObject({ error: { code: "too_many_open_bounties" } });
+    expect((await postBounty(challenger, 1n, "chess", "friend")).status).toBe("posted");
+  });
+
   it("lets only the challenger cancel, and only before acceptance", async () => {
     const challenger = await player(200n);
     const stranger = await player(0n);

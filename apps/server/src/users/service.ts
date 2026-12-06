@@ -1,4 +1,4 @@
-import type { Me } from "@beatme/shared";
+import { bountyCapFor, type Me } from "@beatme/shared";
 import { eq, isNull } from "drizzle-orm";
 
 import type { Db } from "../db/client.js";
@@ -17,6 +17,7 @@ export function toMe(user: UserRow): Me {
     createdAt: user.createdAt.toISOString(),
     wallet: user.walletNodeId ? "assigned" : "waitlisted",
     ageConfirmed: user.ageConfirmed,
+    bountyCap: bountyCapFor(user.createdAt).toString(),
   };
 }
 

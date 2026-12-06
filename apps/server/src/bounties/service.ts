@@ -14,6 +14,8 @@ import { getGameModule } from "@beatme/games";
 import {
   BOUNTY_POSTED_TTL_MS,
   GAMES,
+  OPEN_BOUNTY_LIMIT,
+  bountyCapFor,
   formatCkb,
   isFreePlay,
   payoutForOutcome,
@@ -194,6 +196,32 @@ export class BountyService {
       throw new AppError("age_not_confirmed", "Please confirm you are 18 or over first.");
     }
     const amount = BigInt(request.amount);
+    const cap = bountyCapFor(user.createdAt);
+    if (amount > cap) {
+      throw new AppError(
+        "bounty_too_large",
+        `Your account can post bounties up to ${formatCkb(cap)} CKB for now. The limit grows as your account gets older.`,
+      );
+    }
+    if (request.mode === "open") {
+      const waiting = await this.deps.db
+        .select({ id: bounties.id })
+        .from(bounties)
+        .where(
+          and(
+            eq(bounties.challengerId, user.id),
+            eq(bounties.mode, "open"),
+            eq(bounties.status, "posted"),
+          ),
+        )
+        .limit(OPEN_BOUNTY_LIMIT);
+      if (waiting.length >= OPEN_BOUNTY_LIMIT) {
+        throw new AppError(
+          "too_many_open_bounties",
+          `You already have ${OPEN_BOUNTY_LIMIT} open bounties waiting. Cancel one or send a friend link instead.`,
+        );
+      }
+    }
     if (amount > 0n) {
       const { available } = await this.deps.wallet.balances(user);
       if (available < amount) {

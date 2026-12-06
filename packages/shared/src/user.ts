@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { CkbAddressSchema, IdSchema, TimestampSchema } from "./common.js";
+import { ShannonsSchema } from "./money.js";
 
 /** What other players can see about a user. */
 export const PublicUserSchema = z.object({
@@ -22,5 +23,7 @@ export const MeSchema = PublicUserSchema.extend({
   wallet: WalletAssignmentSchema,
   /** The user ticked the 18+ box. Required before creating or accepting a bounty. */
   ageConfirmed: z.boolean(),
+  /** The largest bounty this account may post today; it grows with account age. */
+  bountyCap: ShannonsSchema,
 });
 export type Me = z.infer<typeof MeSchema>;

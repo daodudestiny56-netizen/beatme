@@ -108,7 +108,7 @@ export function ChessBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
               key={square}
               onClick={() => click(square, piece)}
               className={`relative flex aspect-square items-center justify-center text-[min(9vw,2.6rem)] leading-none ${dark ? "bg-[#a8774f]" : "bg-[#e9d3ae]"} ${selected === square ? "ring-4 ring-mint ring-inset" : ""}`}
-              aria-label={`${square}${piece ? ` ${piece}` : ""}`}
+              aria-label={`${square}${piece ? ` ${piece}` : ""}${targets.has(square) ? ", move here" : ""}`}
             >
               {last && <span className="absolute inset-0 bg-gold/35" />}
               {piece && (
@@ -182,7 +182,7 @@ export function DraughtsBoard({ view, seat, myTurn, active, onMove }: BoardProps
               } else setSelected(legal.some((m) => m.path[0] === square) ? square : null);
             }}
             className={`relative flex aspect-square items-center justify-center ${dark ? "bg-[#7a5232]" : "bg-[#e9d3ae]"} ${selected === square ? "ring-4 ring-mint ring-inset" : ""}`}
-            aria-label={`square ${square}`}
+            aria-label={`square ${square}${destinations.has(square) ? ", move here" : ""}`}
           >
             {last && <span className="absolute inset-0 bg-gold/25" />}
             {piece && (

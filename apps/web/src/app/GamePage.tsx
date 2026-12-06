@@ -264,7 +264,7 @@ export function GamePage({ id }: { id: string }) {
 
       {playerBar(order[0]!)}
 
-      <div className="relative">
+      <div className="relative" data-testid="board">
         {game.status === "waiting" && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-xl bg-ink-950/85 text-center">
             <Spinner className="size-6 text-mint" />

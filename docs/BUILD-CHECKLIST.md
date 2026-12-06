@@ -145,12 +145,12 @@ Goal: the `GameModule` interface and the tools every game uses.
 
 ### Session 12: Server skeleton [A]
 
-- [ ] Fastify app with config loaded from env (validated with zod), structured logging (pino), `/health`
-- [ ] Prisma schema for `users`, `wallet_nodes`, `bounties`, `games`, `payments`, plus the first migration
-- [ ] Docker Compose for local dev: Postgres plus the server
-- [ ] Error handling and rate limiting
+- [x] Fastify 5 app with config loaded from env (validated with zod), structured logging (pino, cookies redacted), `/health`
+- [x] Drizzle schema for `users`, `wallet_nodes`, `bounties`, `games`, `payments`, `wallet_txns`, with safety constraints, plus the first migration (applied on startup) (D26)
+- [x] Local PostgreSQL 17 without Docker (`db:start`), tests on in-process PGlite (D26). Docker Compose moves to Session 28 (deploy)
+- [x] Error handling (every error in the shared `ApiError` shape, internals hidden) and rate limiting
 
-**Done when:** `docker compose up` gives a healthy server connected to Postgres.
+**Done when:** a healthy server connected to Postgres. **Passed 6 Dec**: `/health` returns ok from both `pnpm dev` and the compiled `node dist/index.js`, on PostgreSQL 17.12 with all 6 tables migrated.
 
 ### Session 13: Fiber RPC client [A]
 

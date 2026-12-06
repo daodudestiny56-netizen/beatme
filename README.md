@@ -43,7 +43,9 @@ Requirements: Node.js 24 LTS (see `.nvmrc`) and pnpm 11.
 
 ```sh
 pnpm install
-pnpm dev        # start the server and web app
+cp apps/server/.env.example apps/server/.env
+pnpm --filter @beatme/server db:start   # local PostgreSQL 17, no Docker needed (keep it running)
+pnpm dev        # in another terminal: server on :4000, web app on :5173
 pnpm check      # format check, lint, typecheck, test and build
 ```
 
@@ -56,12 +58,14 @@ pnpm check      # format check, lint, typecheck, test and build
 | `pnpm lint`      | Lints the whole repo                             |
 | `pnpm format`    | Formats the whole repo with Prettier             |
 
+No Docker is needed for development: `db:start` runs real PostgreSQL binaries, and tests use PGlite (Postgres in WebAssembly) in-process.
+
 Workspace packages export their TypeScript source under the `@beatme/source` condition, so tests, the dev server and the web build use `src/` directly. Only `node dist/...` in production uses the compiled output.
 
 ## Tech stack
 
 - **Payments:** Fiber Network (fnn v0.10.1) on CKB testnet, using hold invoices
-- **Backend:** Node.js, TypeScript, Fastify, WebSocket, Prisma, Postgres
+- **Backend:** Node.js, TypeScript, Fastify, WebSocket, Drizzle ORM, PostgreSQL 17
 - **Frontend:** React, Vite, Tailwind, PWA, JoyID via CCC
 - **Tooling:** pnpm workspaces, TypeScript (strict), ESLint, Prettier, Vitest
 

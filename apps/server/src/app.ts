@@ -5,11 +5,14 @@ import Fastify, { type FastifyInstance, type FastifyServerOptions } from "fastif
 import { ZodError } from "zod";
 
 import { authRoutes } from "./auth/routes.js";
+import { bountyRoutes } from "./bounties/routes.js";
+import { BountyService } from "./bounties/service.js";
 import { joyIdCredentialCheck, type JoyIdCredentialCheck } from "./auth/verify.js";
 import type { Config } from "./config.js";
 import type { Db } from "./db/client.js";
 import { AppError, errorBody } from "./errors.js";
 import { fiberDirectory, type FiberDirectory } from "./fiber/nodes.js";
+import { PreimageBox } from "./fiber/preimage-box.js";
 import { treasurySender, type OnchainSender } from "./wallet/onchain.js";
 import { walletRoutes } from "./wallet/routes.js";
 import { WalletService } from "./wallet/service.js";
@@ -98,6 +101,23 @@ export async function buildApp({
   authRoutes(app, { db, config, checkJoyIdCredential });
   const wallet = new WalletService({ db, config, fiber, onchain, log: app.log });
   walletRoutes(app, { db, wallet });
+  const bounties = new BountyService({
+    db,
+    config,
+    fiber,
+    wallet,
+    box: new PreimageBox(config.PREIMAGE_KEY),
+    log: app.log,
+  });
+  bountyRoutes(app, { db, bounties });
+  app.decorate("bounties", bounties);
 
   return app;
+}
+
+declare module "fastify" {
+  interface FastifyInstance {
+    /** The bounty service, for the startup recovery and the game server. */
+    bounties: BountyService;
+  }
 }

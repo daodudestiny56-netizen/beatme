@@ -12,6 +12,15 @@ async function main() {
   const fiber = fiberDirectory(config);
   const app = await buildApp({ config, db: database.db, fiber });
   await syncWalletNodes(database.db, fiber, config.WALLET_NODES, app.log);
+  const recovered = await app.bounties.recover();
+  app.log.info(recovered, "bounty recovery finished");
+  // Expire unaccepted bounties every minute.
+  const sweeper = setInterval(() => {
+    app.bounties
+      .expireStale()
+      .catch((error: unknown) => app.log.error({ err: error }, "expiry sweep failed"));
+  }, 60_000);
+  sweeper.unref();
 
   const shutdown = async (signal: string) => {
     app.log.info(`${signal} received, shutting down`);

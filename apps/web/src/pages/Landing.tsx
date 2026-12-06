@@ -20,35 +20,58 @@ function usePrefersReducedMotion() {
   return reduced;
 }
 
-/** The 4-second hero loop (about 40 KB). People who ask for less motion see the still frame. */
+/** Ayo in Abeokuta: a 9-second loop of about 40 KB. Reduced motion shows the still frame. */
 function HeroLoop() {
   const reduced = usePrefersReducedMotion();
   const media = "absolute inset-0 size-full object-cover";
   return (
-    <div className="relative aspect-video overflow-hidden rounded-xl border border-white/10 bg-ink-950 shadow-[0_40px_120px_-40px_rgb(87_0_255/0.45)]">
-      {reduced ? (
-        <img src="/media/hero-poster.webp" alt="" width={640} height={360} className={media} />
-      ) : (
-        <video
-          className={media}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          poster="/media/hero-poster.webp"
-          width={640}
-          height={360}
-          aria-hidden
-        >
-          <source src="/media/hero.webm" type="video/webm" />
-          <source src="/media/hero.mp4" type="video/mp4" />
-        </video>
-      )}
-      <div className="pointer-events-none absolute inset-0 ring-1 ring-white/5 ring-inset" />
-    </div>
+    <figure>
+      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-white/10 bg-ink-900 shadow-[0_40px_120px_-40px_rgb(242_181_68/0.35)]">
+        {reduced ? (
+          <img
+            src="/media/hero-poster.webp"
+            alt="Hands playing Ayo on a wooden board"
+            width={384}
+            height={480}
+            className={media}
+          />
+        ) : (
+          <video
+            className={media}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            poster="/media/hero-poster.webp"
+            width={384}
+            height={480}
+            aria-label="Hands playing Ayo on a wooden board in Abeokuta"
+          >
+            <source src="/media/hero.webm" type="video/webm" />
+            <source src="/media/hero.mp4" type="video/mp4" />
+          </video>
+        )}
+        <div className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-white/5 ring-inset" />
+        <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-full border border-white/10 bg-ink-950/70 py-2 pr-2 pl-4 backdrop-blur-md">
+          <span className="text-[13px] text-ink-200">
+            <span className="font-semibold text-ink-50">Ayo</span> · Abeokuta, Ogun
+          </span>
+          <Badge tone="mint">Bounty</Badge>
+        </div>
+      </div>
+      <figcaption className="mt-3 text-right text-[11px] text-ink-500">
+        Photos: Amusan John, jagaba / Pexels
+      </figcaption>
+    </figure>
   );
 }
+
+const NAV = [
+  ["#how", "How it works"],
+  ["#games", "Games"],
+  ["#fair", "Fair play"],
+] as const;
 
 function Nav() {
   return (
@@ -60,18 +83,18 @@ function Nav() {
         <Link href="/" aria-label="BeatMe home">
           <Logo />
         </Link>
-        <div className="hidden items-center gap-8 text-sm text-ink-300 md:flex">
-          <a href="#how" className="transition hover:text-ink-50">
-            How it works
-          </a>
-          <a href="#games" className="transition hover:text-ink-50">
-            Games
-          </a>
-          <a href="#fair" className="transition hover:text-ink-50">
-            Fair play
-          </a>
+        <div className="hidden items-center gap-1 md:flex">
+          {NAV.map(([href, label]) => (
+            <a
+              key={href}
+              href={href}
+              className="inline-flex h-8 items-center rounded-full px-3.5 text-[13px] font-medium text-ink-300 transition hover:bg-white/[0.05] hover:text-ink-50"
+            >
+              {label}
+            </a>
+          ))}
         </div>
-        <ButtonLink href="/app" variant="secondary" className="h-9 px-4">
+        <ButtonLink href="/app" variant="secondary" className="h-9 px-4 text-[13px]">
           Open app
         </ButtonLink>
       </nav>
@@ -81,26 +104,21 @@ function Nav() {
 
 function Hero() {
   return (
-    <section className="relative overflow-hidden">
-      <div className="grid-lines absolute inset-0" aria-hidden />
-      <div
-        className="absolute -top-40 left-1/2 h-[480px] w-[780px] -translate-x-1/2 rounded-full bg-iris/20 blur-[120px]"
-        aria-hidden
-      />
-      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-14 pb-20 md:grid-cols-[1.05fr_1fr] md:pt-24 md:pb-28">
+    <section className="page-glow relative overflow-hidden">
+      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-14 pb-20 md:grid-cols-[1.15fr_1fr] md:gap-16 md:pt-24 md:pb-28">
         <div className="animate-rise">
-          <Badge tone="mint" dot>
-            Live on Fiber Network testnet
+          <Badge tone="gold" dot>
+            Ayo · Draughts · Ludo · Chess + 6 more
           </Badge>
-          <h1 className="mt-6 text-[2.75rem] leading-[1.02] font-bold text-ink-50 sm:text-6xl md:text-[4.25rem]">
-            Beat me.
+          <h1 className="mt-7 text-[2.9rem] sm:text-6xl md:text-[4.6rem]">
+            <span className="text-fade">Beat me.</span>
             <br />
             <span className="text-mint">Get paid in seconds.</span>
           </h1>
-          <p className="mt-6 max-w-lg text-lg leading-relaxed text-ink-300">
-            Put up a CKB bounty and challenge anyone to chess, Ayo and 8 more games. If they win,
-            they&apos;re paid over Fiber the moment the game ends. If they don&apos;t, your bounty
-            comes straight back. Nobody holds the pot, not even us.
+          <p className="mt-6 max-w-lg text-lg leading-relaxed font-[380] text-ink-300">
+            The games we grew up playing, now with a CKB bounty on the line. Challenge anyone to
+            Ayo, draughts, Ludo or chess. Beat the challenger and you&apos;re paid over Fiber the
+            moment the game ends. Lose, and you&apos;ve risked nothing.
           </p>
           <div className="mt-9 flex flex-wrap items-start gap-3">
             <InstallButton />
@@ -108,8 +126,11 @@ function Hero() {
               Play in the browser
             </ButtonLink>
           </div>
+          <p className="mt-6 text-[13px] text-ink-500">
+            Runs on CKB testnet. Free to play, no app store.
+          </p>
         </div>
-        <div className="animate-rise [animation-delay:120ms]">
+        <div className="animate-rise mx-auto w-full max-w-sm [animation-delay:120ms] md:max-w-none">
           <HeroLoop />
         </div>
       </div>
@@ -119,17 +140,17 @@ function Hero() {
 
 const PROOF = [
   { value: "0.3 s", label: "From checkmate to paid, measured on testnet" },
-  { value: "10", label: "Games: strategy, classics and quick fire" },
-  { value: "0 CKB", label: "Held by us. Bounties sit in a Fiber hold invoice" },
+  { value: "10", label: "Games, from Ayo to Battleship" },
+  { value: "0 CKB", label: "Held by us. The pot sits in a Fiber hold invoice" },
 ];
 
 function Proof() {
   return (
-    <section className="border-y border-white/[0.06] bg-ink-900">
-      <dl className="mx-auto grid max-w-6xl gap-px overflow-hidden px-5 sm:grid-cols-3">
+    <section className="border-y border-white/[0.06]">
+      <dl className="mx-auto grid max-w-6xl divide-white/[0.06] px-5 sm:grid-cols-3 sm:divide-x">
         {PROOF.map((item) => (
-          <div key={item.value} className="py-8 sm:px-6 sm:first:pl-0">
-            <dt className="font-display text-4xl font-semibold tracking-tight text-ink-50">
+          <div key={item.value} className="py-8 sm:px-8 sm:first:pl-0">
+            <dt className="font-display text-4xl font-medium tracking-[-0.04em] text-ink-50">
               {item.value}
             </dt>
             <dd className="mt-2 text-sm text-ink-400">{item.label}</dd>
@@ -139,21 +160,6 @@ function Proof() {
     </section>
   );
 }
-
-const STEPS = [
-  {
-    title: "Lock a bounty",
-    body: "Pick a game and a bounty, then send the link to a friend or post it for anyone. When they accept, your CKB is locked on Fiber before the first move.",
-  },
-  {
-    title: "Play it out",
-    body: "Real-time games with server clocks. Every move is checked by the referee, so nobody can cheat their way to a win.",
-  },
-  {
-    title: "Settled in seconds",
-    body: "Your opponent wins: the bounty is theirs, paid over Fiber in under a second. You win or draw: the lock is released and it never left your wallet.",
-  },
-];
 
 function SectionHeading({
   eyebrow,
@@ -166,25 +172,44 @@ function SectionHeading({
 }) {
   return (
     <div className="max-w-2xl">
-      <p className="eyebrow text-mint">{eyebrow}</p>
-      <h2 className="mt-4 text-4xl font-semibold text-ink-50 md:text-5xl">{title}</h2>
-      {children && <p className="mt-5 text-lg leading-relaxed text-ink-300">{children}</p>}
+      <p className="eyebrow text-gold">{eyebrow}</p>
+      <h2 className="text-fade mt-4 text-4xl md:text-[3.4rem]">{title}</h2>
+      {children && (
+        <p className="mt-5 text-lg leading-relaxed font-[380] text-ink-300">{children}</p>
+      )}
     </div>
   );
 }
 
+const STEPS = [
+  {
+    title: "Lock a bounty",
+    body: "Pick a game and a bounty, then send the link on WhatsApp or post it for anyone. When they accept, your CKB is locked on Fiber before the first move.",
+  },
+  {
+    title: "Play it out",
+    body: "Live games with real clocks. The referee checks every move, so nobody can cheat their way to a win.",
+  },
+  {
+    title: "Settled in seconds",
+    body: "They win: the bounty is theirs, paid over Fiber in under a second. You win or it's a draw: the lock is released and it never left your wallet.",
+  },
+];
+
 function HowItWorks() {
   return (
-    <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-24">
+    <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-24 md:py-32">
       <SectionHeading eyebrow="How it works" title="Bounties, not bets.">
-        Only the challenger puts CKB on the line. The person who accepts risks nothing, so a
-        challenge is a gift to whoever can beat you.
+        Only the challenger puts CKB down. Whoever accepts risks nothing, so every challenge is a
+        gift to anyone good enough to take it.
       </SectionHeading>
-      <ol className="mt-14 grid gap-4 md:grid-cols-3">
+      <ol className="mt-14 grid gap-3 md:grid-cols-3">
         {STEPS.map((step, i) => (
-          <li key={step.title} className="surface relative p-7">
-            <span className="font-display text-sm font-semibold text-mint">0{i + 1}</span>
-            <h3 className="mt-4 text-2xl font-semibold text-ink-50">{step.title}</h3>
+          <li key={step.title} className="surface p-7">
+            <span className="inline-flex size-8 items-center justify-center rounded-full border border-mint/30 text-sm font-semibold text-mint">
+              {i + 1}
+            </span>
+            <h3 className="mt-6 text-2xl text-ink-50">{step.title}</h3>
             <p className="mt-3 leading-relaxed text-ink-300">{step.body}</p>
           </li>
         ))}
@@ -202,23 +227,26 @@ const TIER_LABEL: Record<GameTier, string> = {
 function Games() {
   return (
     <section id="games" className="scroll-mt-20 border-t border-white/[0.06] bg-ink-900">
-      <div className="mx-auto max-w-6xl px-5 py-24">
+      <div className="mx-auto max-w-6xl px-5 py-24 md:py-32">
         <SectionHeading eyebrow="The games" title="Ten games. Your call.">
-          From a five-minute chess blitz to Ayo, the sowing game played across West Africa.
+          From Ayo, the sowing game played across Yorubaland, to a five-minute chess blitz.
         </SectionHeading>
-        <ul className="mt-14 grid gap-px overflow-hidden rounded-lg border border-white/[0.07] bg-white/[0.07] sm:grid-cols-2 lg:grid-cols-5">
+        <ul className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {GAME_LIST.map((game) => (
-            <li key={game.id} className="flex flex-col bg-ink-850 p-6 transition hover:bg-ink-800">
+            <li
+              key={game.id}
+              className="surface flex flex-col p-6 transition hover:border-white/20"
+            >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold tracking-[0.12em] text-ink-400 uppercase">
+                <span className="text-[11px] font-semibold tracking-[0.12em] text-ink-500 uppercase">
                   {TIER_LABEL[game.tier]}
                 </span>
                 {game.bountyAllowed ? <Badge tone="mint">Bounty</Badge> : <Badge>Free play</Badge>}
               </div>
-              <h3 className="mt-5 text-xl font-semibold text-ink-50">{game.name}</h3>
+              <h3 className="mt-5 text-xl text-ink-50">{game.name}</h3>
               <p className="mt-2 text-sm leading-relaxed text-ink-400">{game.tagline}</p>
               <p className="mt-auto pt-5 font-mono text-xs text-ink-500">
-                {game.clock.initialMs / 60_000 >= 1
+                {game.clock.initialMs >= 60_000
                   ? `${game.clock.initialMs / 60_000} min`
                   : `${game.clock.initialMs / 1000} s`}{" "}
                 + {game.clock.incrementMs / 1000} s
@@ -242,7 +270,7 @@ const PRINCIPLES = [
   },
   {
     title: "Walk away, lose the game",
-    body: "Leave for 60 seconds and you forfeit, so nobody can dodge a loss by closing the tab. Neither of you turned up? The game is void and the bounty released.",
+    body: "Leave for 60 seconds and you forfeit, so nobody can dodge a loss by closing the app. Nobody turned up? The game is void and the bounty comes back.",
   },
   {
     title: "Straight about it",
@@ -252,12 +280,12 @@ const PRINCIPLES = [
 
 function FairPlay() {
   return (
-    <section id="fair" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-24">
+    <section id="fair" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-24 md:py-32">
       <SectionHeading eyebrow="Fair by design" title="Built so the money is never in doubt." />
-      <div className="mt-14 grid gap-4 sm:grid-cols-2">
+      <div className="mt-14 grid gap-3 sm:grid-cols-2">
         {PRINCIPLES.map((p) => (
           <div key={p.title} className="surface p-7">
-            <h3 className="text-xl font-semibold text-ink-50">{p.title}</h3>
+            <h3 className="text-xl text-ink-50">{p.title}</h3>
             <p className="mt-3 leading-relaxed text-ink-300">{p.body}</p>
           </div>
         ))}
@@ -270,17 +298,15 @@ function InstallSection() {
   return (
     <section className="relative overflow-hidden border-t border-white/[0.06]">
       <div
-        className="absolute -bottom-48 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-mint/10 blur-[120px]"
+        className="absolute -bottom-48 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-gold/10 blur-[120px]"
         aria-hidden
       />
-      <div className="relative mx-auto max-w-3xl px-5 py-28 text-center">
-        <p className="eyebrow text-mint">Get the app</p>
-        <h2 className="mt-4 text-4xl font-semibold text-ink-50 md:text-6xl">
-          Put it on your home screen.
-        </h2>
-        <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-ink-300">
-          No app store. Install BeatMe straight from your browser: it opens full screen, loads
-          instantly and stays under a megabyte.
+      <div className="relative mx-auto max-w-3xl px-5 py-28 text-center md:py-36">
+        <p className="eyebrow text-gold">Get the app</p>
+        <h2 className="text-fade mt-4 text-4xl md:text-[4rem]">Put it on your home screen.</h2>
+        <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed font-[380] text-ink-300">
+          No app store, no big download. Install BeatMe straight from your browser: it opens full
+          screen, loads instantly and stays under a megabyte, even on a slow connection.
         </p>
         <div className="mt-10 flex justify-center">
           <InstallButton />

@@ -1,16 +1,42 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="bg-black">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>BeatMe: play for CKB bounties</title>
     <meta
       name="description"
-      content="Challenge anyone to a game with a CKB bounty. Win and get paid in seconds."
+      content="Challenge anyone to chess, Ayo and 8 more games with a CKB bounty locked on Fiber Network. Win and get paid in seconds. Testnet."
     />
-    <title>BeatMe</title>
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#000000" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- iOS home-screen app -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="BeatMe" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+    <!-- Link previews -->
+    <meta property="og:title" content="BeatMe: play for CKB bounties" />
+    <meta
+      property="og:description"
+      content="Lock a CKB bounty, challenge anyone, and get paid in seconds over Fiber Network."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/icons/icon-512.png" />
+
+    <!-- The hero poster is the first thing painted. -->
+    <link rel="preload" as="image" href="/media/hero-poster.webp" type="image/webp" />
   </head>
   <body>
     <div id="root"></div>
+    <noscript>BeatMe needs JavaScript to run.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,8 +1,9 @@
 import { GAME_LIST, type GameTier } from "@beatme/shared/catalog";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Link } from "wouter";
 
 import { InstallButton } from "../pwa/InstallButton.js";
+import { BoardBoundary, BoardPlaceholder } from "./hero-chess/BoardPlaceholder.js";
 import { Badge } from "../ui/Badge.js";
 import { ButtonLink } from "../ui/Button.js";
 import { Logo, LogoMark } from "../ui/Logo.js";
@@ -20,98 +21,26 @@ function usePrefersReducedMotion() {
   return reduced;
 }
 
-type Quality = "hd" | "lite";
+// The 3D board brings three.js with it, so it loads after the page has painted.
+const HeroChess = lazy(() => import("./hero-chess/HeroChess.js"));
 
-interface NetworkInformation {
-  saveData?: boolean;
-  effectiveType?: string;
-}
-
-/**
- * HD unless the browser says data saver is on or the connection is 2G/3G. (Its downlink figure
- * is not used: Chrome reports a placeholder until it has measured something.)
- */
-function startingQuality(): Quality {
-  const network = (navigator as Navigator & { connection?: NetworkInformation }).connection;
-  if (!network) return "hd";
-  if (network.saveData) return "lite";
-  if (network.effectiveType && network.effectiveType !== "4g") return "lite";
-  return "hd";
-}
-
-/** If HD has not started playing this soon, the connection is too slow for it. */
-const HD_PATIENCE_MS = 3_500;
-
-/**
- * Ayo, chess, draughts and Ludo being played in Nigeria: a 12-second loop. HD (1152x1440) on fast
- * connections, a lite version on slow ones or when HD stalls. Reduced motion shows the poster.
- */
-function HeroLoop() {
+/** The hero's chessboard: plays itself, and anyone can take over a side. */
+function HeroBoard() {
   const reduced = usePrefersReducedMotion();
-  const [quality, setQuality] = useState<Quality>(startingQuality);
-  const video = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const element = video.current;
-    if (reduced || quality !== "hd" || !element) return;
-    let playing = false;
-    const onPlaying = () => {
-      playing = true;
-    };
-    element.addEventListener("playing", onPlaying);
-    const timer = setTimeout(() => {
-      if (!playing) setQuality("lite");
-    }, HD_PATIENCE_MS);
-    return () => {
-      clearTimeout(timer);
-      element.removeEventListener("playing", onPlaying);
-    };
-  }, [quality, reduced]);
-
-  const media = "absolute inset-0 size-full object-cover";
-  const label = "Ayo, chess, draughts and Ludo being played in Nigeria";
-  const name = quality === "hd" ? "hero-hd" : "hero-sd";
   return (
     <figure>
-      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-white/10 bg-ink-900 shadow-[0_40px_120px_-40px_rgb(24_239_177/0.22)]">
-        {reduced ? (
-          <img
-            src="/media/hero-poster.webp"
-            alt={label}
-            width={768}
-            height={960}
-            className={media}
-          />
-        ) : (
-          <video
-            key={quality}
-            ref={video}
-            className={media}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-            poster="/media/hero-poster.webp"
-            width={1152}
-            height={1440}
-            aria-label={label}
-          >
-            <source src={`/media/${name}.webm`} type="video/webm" />
-            <source src={`/media/${name}.mp4`} type="video/mp4" />
-          </video>
-        )}
-        <div className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-white/5 ring-inset" />
-        <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-full border border-white/10 bg-ink-950/70 py-2 pr-2 pl-4 backdrop-blur-md">
-          <span className="text-[13px] text-ink-200">
-            <span className="font-semibold text-ink-50">The games we grew up on</span>
-          </span>
-          <Badge tone="mint">Bounty</Badge>
-        </div>
-      </div>
-      <figcaption className="mt-3 text-right text-[11px] text-ink-500">
-        Photos: Amusan John, Kold Shots, Made by Pixels, Eze Joshua / Pexels
-      </figcaption>
+      {/* If the 3D code fails to load or crashes, the 2D board stands in. */}
+      <BoardBoundary>
+        <Suspense
+          fallback={
+            <div className="relative aspect-square">
+              <BoardPlaceholder pieces={false} />
+            </div>
+          }
+        >
+          <HeroChess reducedMotion={reduced} />
+        </Suspense>
+      </BoardBoundary>
     </figure>
   );
 }
@@ -206,7 +135,7 @@ function Hero() {
           </div>
         </div>
         <div className="animate-rise mx-auto w-full max-w-sm [animation-delay:120ms] md:max-w-none">
-          <HeroLoop />
+          <HeroBoard />
         </div>
       </div>
     </section>

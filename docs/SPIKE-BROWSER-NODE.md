@@ -7,16 +7,16 @@ same Fiber version as our hub, 0.10.1). Code: [`spikes/fiber-browser`](../spikes
 
 ## Results
 
-| Question                                         | Answer                                                                                                                                                                                                                                         | Evidence    |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| Does a Fiber node run in a browser tab?          | **Yes, in desktop Chrome.** Boots in 9 to 12 s.                                                                                                                                                                                                | `step1.mjs` |
-| Does it run in a phone browser?                  | **Not yet tested.** Needs an HTTPS address (see below).                                                                                                                                                                                        | pending     |
-| Can it reach public testnet nodes?               | **Yes.** Connects to Nervos' public nodes `thrall` and `onyxia` over secure WebSocket within 5 s.                                                                                                                                              | `step1.mjs` |
-| Can it open a channel to a public node?          | **Yes.** Funded on-chain from its own key; `ChannelReady` 95 to 125 s after opening.                                                                                                                                                           | `step2.mjs` |
-| Can a browser node pay another browser node?     | **Yes**, through `thrall` as a trampoline hop.                                                                                                                                                                                                 | `step2.mjs` |
-| Can it create, hold and settle a hold invoice?   | **Yes.** Browser B issued a hold invoice for a hash only the "referee" knew; browser A paid it; it was held on B's side 2.6 s later; B settled with the revealed preimage and A's payment succeeded 0.7 s after that. Fee 0.05 CKB for 10 CKB. | `step2.mjs` |
-| Can it cancel a held payment (the release path)? | **Yes.** B cancelled a held 5 CKB invoice and A's payment came back (`Failed`, funds returned) 1.7 s later.                                                                                                                                    | `step2.mjs` |
-| Does it survive restarts?                        | **Not reliably.** See "State loss" below.                                                                                                                                                                                                      | runs 3 to 5 |
+| Question                                         | Answer                                                                                                                                                                                                                                         | Evidence     |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Does a Fiber node run in a browser tab?          | **Yes, in desktop Chrome.** Boots in 9 to 12 s.                                                                                                                                                                                                | `step1.mjs`  |
+| Does it run in a phone browser?                  | **Yes, on Android Chrome**: started in 10.7 s and connected to the public testnet in 2.1 s. iPhone not tested yet.                                                                                                                             | `phone.html` |
+| Can it reach public testnet nodes?               | **Yes.** Connects to Nervos' public nodes `thrall` and `onyxia` over secure WebSocket within 5 s.                                                                                                                                              | `step1.mjs`  |
+| Can it open a channel to a public node?          | **Yes.** Funded on-chain from its own key; `ChannelReady` 95 to 125 s after opening.                                                                                                                                                           | `step2.mjs`  |
+| Can a browser node pay another browser node?     | **Yes**, through `thrall` as a trampoline hop.                                                                                                                                                                                                 | `step2.mjs`  |
+| Can it create, hold and settle a hold invoice?   | **Yes.** Browser B issued a hold invoice for a hash only the "referee" knew; browser A paid it; it was held on B's side 2.6 s later; B settled with the revealed preimage and A's payment succeeded 0.7 s after that. Fee 0.05 CKB for 10 CKB. | `step2.mjs`  |
+| Can it cancel a held payment (the release path)? | **Yes.** B cancelled a held 5 CKB invoice and A's payment came back (`Failed`, funds returned) 1.7 s later.                                                                                                                                    | `step2.mjs`  |
+| Does it survive restarts?                        | **Not reliably.** See "State loss" below.                                                                                                                                                                                                      | runs 3 to 5  |
 
 Final balances after the first settle test matched to the hundredth of a CKB: A 100 → 89.95 (paid 10 + 0.05 fee), B 100 → 70 (pushed 40 to `thrall`, received 10).
 
@@ -68,7 +68,7 @@ Phones only allow cross-origin isolation on HTTPS pages. `phone.html` is a one-b
 served through a temporary Cloudflare tunnel. Through the tunnel from desktop Chrome: download
 37 s (7.4 MB compressed), start 6.5 s, connected to `thrall` in 2 s.
 
-| Phone          | Result        |
-| -------------- | ------------- |
-| Android Chrome | PHONE_ANDROID |
-| iPhone Safari  | PHONE_IOS     |
+| Phone                                  | Result                                                                                                                                            |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Android Chrome 158 (real phone, 6 Dec) | **Passed.** Isolated, `SharedArrayBuffer` available, downloaded in 23.3 s, node started in 10.7 s (Fiber 0.10.1), connected to `thrall` in 2.1 s. |
+| iPhone Safari                          | Not tested yet (no iPhone available).                                                                                                             |

@@ -52,10 +52,10 @@ export const GAME_LIST: readonly GameInfo[] = [
   },
   {
     id: "checkers",
-    name: "Checkers",
+    name: "Draughts",
     tier: "headline",
     bountyAllowed: true,
-    tagline: "8x8 draughts. Captures are compulsory.",
+    tagline: "Jump, capture, crown. Captures are compulsory.",
     clock: { initialMs: minutes(5), incrementMs: seconds(3) },
   },
   {

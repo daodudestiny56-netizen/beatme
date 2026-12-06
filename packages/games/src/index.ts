@@ -14,11 +14,14 @@ import { ultimateTicTacToe } from "./ultimate-tic-tac-toe/index.js";
 
 export { ayo, type AyoMove, type AyoState, type AyoView } from "./ayo/index.js";
 export {
+  FLEET,
+  SIZE as BATTLESHIP_SIZE,
   battleship,
   randomPlacement,
   type BattleshipMove,
   type BattleshipState,
   type BattleshipView,
+  type ShipPlacement,
 } from "./battleship/index.js";
 export {
   checkers,

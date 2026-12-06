@@ -1,11 +1,30 @@
-import { GAME_MODULES } from "@beatme/games";
-import { APP_NAME } from "@beatme/shared";
+import { existsSync } from "node:fs";
 
-// Placeholder until Session 12 adds the Fastify server.
-export function describeServer(): string {
-  return `${APP_NAME} server (games: ${Object.keys(GAME_MODULES).join(", ")})`;
+import { buildApp } from "./app.js";
+import { loadConfig } from "./config.js";
+import { connectDatabase } from "./db/client.js";
+
+async function main() {
+  if (existsSync(".env")) process.loadEnvFile(".env");
+  const config = loadConfig();
+  const database = await connectDatabase(config.DATABASE_URL);
+  const app = await buildApp({ config, db: database.db });
+
+  const shutdown = async (signal: string) => {
+    app.log.info(`${signal} received, shutting down`);
+    await app.close();
+    await database.close();
+    process.exit(0);
+  };
+  process.on("SIGINT", () => void shutdown("SIGINT"));
+  process.on("SIGTERM", () => void shutdown("SIGTERM"));
+
+  await app.listen({ host: config.HOST, port: config.PORT });
 }
 
 if (import.meta.main) {
-  console.log(describeServer());
+  main().catch((error: unknown) => {
+    console.error(error);
+    process.exit(1);
+  });
 }

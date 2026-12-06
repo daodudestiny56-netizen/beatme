@@ -1,0 +1,78 @@
+import rateLimit from "@fastify/rate-limit";
+import { sql } from "drizzle-orm";
+import Fastify, { type FastifyInstance, type FastifyServerOptions } from "fastify";
+import { ZodError } from "zod";
+
+import type { Config } from "./config.js";
+import type { Db } from "./db/client.js";
+import { AppError, errorBody } from "./errors.js";
+
+export interface AppDeps {
+  config: Config;
+  db: Db;
+}
+
+function loggerOptions(config: Config): FastifyServerOptions["logger"] {
+  if (config.NODE_ENV === "test") return false;
+  return {
+    level: config.LOG_LEVEL,
+    // Never log cookies or auth headers.
+    redact: ["req.headers.cookie", "req.headers.authorization"],
+    ...(config.NODE_ENV === "development"
+      ? { transport: { target: "pino-pretty", options: { translateTime: "HH:MM:ss" } } }
+      : {}),
+  };
+}
+
+export async function buildApp({ config, db }: AppDeps): Promise<FastifyInstance> {
+  const app = Fastify({ logger: loggerOptions(config), trustProxy: true });
+
+  await app.register(rateLimit, {
+    max: config.RATE_LIMIT_PER_MINUTE,
+    timeWindow: "1 minute",
+    errorResponseBuilder: (_request, context) => ({
+      statusCode: context.statusCode,
+      ...errorBody("rate_limited", "Too many requests. Please wait a moment and try again."),
+    }),
+  });
+
+  // Every error leaves the server in the shared ApiError shape.
+  app.setErrorHandler((error, request, reply) => {
+    if (error instanceof AppError) {
+      return reply.status(error.status).send(errorBody(error.code, error.message));
+    }
+    if (error instanceof ZodError) {
+      const issue = error.issues[0];
+      const message = issue
+        ? `${issue.path.join(".") || "request"}: ${issue.message}`
+        : "Invalid request";
+      return reply.status(400).send(errorBody("validation", message));
+    }
+    const status = (error as { statusCode?: number }).statusCode;
+    if (status === 429) {
+      return reply
+        .status(429)
+        .send(errorBody("rate_limited", "Too many requests. Please wait a moment and try again."));
+    }
+    if (status !== undefined && status >= 400 && status < 500) {
+      return reply.status(status).send(errorBody("validation", (error as Error).message));
+    }
+    request.log.error({ err: error }, "unhandled error");
+    return reply.status(500).send(errorBody("internal", "Something went wrong on our side."));
+  });
+
+  app.setNotFoundHandler((request, reply) =>
+    reply.status(404).send(errorBody("not_found", `No route for ${request.method} ${request.url}`)),
+  );
+
+  app.get("/health", async (_request, reply) => {
+    try {
+      await db.execute(sql`select 1`);
+      return { status: "ok", db: "ok" };
+    } catch {
+      return reply.status(503).send({ status: "degraded", db: "down" });
+    }
+  });
+
+  return app;
+}

@@ -9,6 +9,7 @@ export function testConfig(overrides: Record<string, string> = {}): Config {
     NODE_ENV: "test",
     DATABASE_URL: "postgres://unused@localhost/unused",
     PREIMAGE_KEY: TEST_PREIMAGE_KEY,
+    SIGN_IN_PER_MINUTE: "1000",
     ...overrides,
   });
 }

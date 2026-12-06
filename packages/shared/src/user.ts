@@ -13,9 +13,10 @@ export const PublicUserSchema = z.object({
 export type PublicUser = z.infer<typeof PublicUserSchema>;
 
 /**
- * The signed-in user's hosted Fiber wallet. `waitlisted` means every demo wallet node is taken.
+ * The signed-in user's hosted Fiber wallet. `unassigned` means they get one on first use (test
+ * CKB, a deposit or a bounty); if every node is taken then, they are told to try again later.
  */
-export const WalletAssignmentSchema = z.enum(["assigned", "waitlisted"]);
+export const WalletAssignmentSchema = z.enum(["assigned", "unassigned"]);
 export type WalletAssignment = z.infer<typeof WalletAssignmentSchema>;
 
 export const MeSchema = PublicUserSchema.extend({

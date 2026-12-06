@@ -15,15 +15,16 @@ export function toMe(user: UserRow): Me {
     displayName: user.displayName,
     address: user.address,
     createdAt: user.createdAt.toISOString(),
-    wallet: user.walletNodeId ? "assigned" : "waitlisted",
+    wallet: user.walletNodeId ? "assigned" : "unassigned",
     ageConfirmed: user.ageConfirmed,
     bountyCap: bountyCapFor(user.createdAt).toString(),
   };
 }
 
 /**
- * Finds the user for an address, creating them on first sign-in. A user without a wallet node
- * gets the first free one; if none is free they stay on the waiting list until one is.
+ * Finds the user for an address, creating them on first sign-in. Signing in does not hand out a
+ * wallet node: that happens on first real use (`assignWalletNode`), so accounts made only to sign
+ * in cannot use up the nodes.
  */
 export async function signInUser(db: Db, address: string): Promise<UserRow> {
   return db.transaction(async (tx) => {
@@ -37,7 +38,19 @@ export async function signInUser(db: Db, address: string): Promise<UserRow> {
     )[0];
     // A parallel first sign-in may have inserted the row; read it back.
     user ??= (await tx.select().from(users).where(eq(users.address, address)).limit(1))[0]!;
-    if (user.walletNodeId) return user;
+    return user;
+  });
+}
+
+/**
+ * Gives the user the first free wallet node, if they have none yet. Returns their node id, or
+ * null when every node is taken. Safe under concurrency: nodes are claimed with SKIP LOCKED.
+ */
+export async function assignWalletNode(db: Db, userId: string): Promise<string | null> {
+  return db.transaction(async (tx) => {
+    const [user] = await tx.select().from(users).where(eq(users.id, userId)).limit(1).for("update");
+    if (!user) return null;
+    if (user.walletNodeId) return user.walletNodeId;
 
     const [free] = await tx
       .select({ id: walletNodes.id })
@@ -47,14 +60,10 @@ export async function signInUser(db: Db, address: string): Promise<UserRow> {
       .orderBy(walletNodes.createdAt)
       .limit(1)
       .for("update", { of: walletNodes, skipLocked: true });
-    if (!free) return user;
+    if (!free) return null;
 
-    const [assigned] = await tx
-      .update(users)
-      .set({ walletNodeId: free.id })
-      .where(eq(users.id, user.id))
-      .returning();
-    return assigned!;
+    await tx.update(users).set({ walletNodeId: free.id }).where(eq(users.id, user.id));
+    return free.id;
   });
 }
 

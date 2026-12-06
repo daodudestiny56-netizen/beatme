@@ -47,30 +47,46 @@ export function authRoutes(app: FastifyInstance, { db, config, checkJoyIdCredent
   const authenticated = { preHandler: requireUser(db) };
   const sessionTtlMs = config.SESSION_TTL_DAYS * 24 * 60 * 60 * 1000;
 
-  app.post(API_ROUTES.authChallenge.path, async (): Promise<ApiResponse<"authChallenge">> => {
-    const challenge = await createChallenge(db);
-    return { ...challenge, expiresAt: challenge.expiresAt.toISOString() };
-  });
+  // Tighter per-IP limits than the API default: sign-in is where throwaway accounts are made.
+  const signInLimit = {
+    config: { rateLimit: { max: config.SIGN_IN_PER_MINUTE, timeWindow: "1 minute" } },
+  };
+  const challengeLimit = {
+    config: { rateLimit: { max: config.SIGN_IN_PER_MINUTE * 3, timeWindow: "1 minute" } },
+  };
 
-  app.post(API_ROUTES.authJoyId.path, async (request, reply): Promise<ApiResponse<"authJoyId">> => {
-    const body = JoyIdLoginRequestSchema.parse(request.body);
-    if (!(await consumeChallenge(db, body.message))) {
-      throw new AppError("unauthorized", "This sign-in request has expired. Please try again.");
-    }
-    if (!(await verifySignedMessage(body, checkJoyIdCredential))) {
-      throw new AppError("unauthorized", "We could not verify your wallet's signature.");
-    }
-    const user = await signInUser(db, body.address);
-    const session = await createSession(db, user.id, sessionTtlMs);
-    reply.setCookie(SESSION_COOKIE, session.token, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: config.NODE_ENV === "production",
-      path: "/",
-      expires: session.expiresAt,
-    });
-    return { me: toMe(user) };
-  });
+  app.post(
+    API_ROUTES.authChallenge.path,
+    challengeLimit,
+    async (): Promise<ApiResponse<"authChallenge">> => {
+      const challenge = await createChallenge(db);
+      return { ...challenge, expiresAt: challenge.expiresAt.toISOString() };
+    },
+  );
+
+  app.post(
+    API_ROUTES.authJoyId.path,
+    signInLimit,
+    async (request, reply): Promise<ApiResponse<"authJoyId">> => {
+      const body = JoyIdLoginRequestSchema.parse(request.body);
+      if (!(await consumeChallenge(db, body.message))) {
+        throw new AppError("unauthorized", "This sign-in request has expired. Please try again.");
+      }
+      if (!(await verifySignedMessage(body, checkJoyIdCredential))) {
+        throw new AppError("unauthorized", "We could not verify your wallet's signature.");
+      }
+      const user = await signInUser(db, body.address);
+      const session = await createSession(db, user.id, sessionTtlMs);
+      reply.setCookie(SESSION_COOKIE, session.token, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: config.NODE_ENV === "production",
+        path: "/",
+        expires: session.expiresAt,
+      });
+      return { me: toMe(user) };
+    },
+  );
 
   app.post(API_ROUTES.authLogout.path, authenticated, async (request, reply) => {
     const token = request.cookies[SESSION_COOKIE];

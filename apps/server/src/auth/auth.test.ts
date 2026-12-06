@@ -1,11 +1,12 @@
 import { ccc } from "@ckb-ccc/core";
+import { eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { buildApp } from "../app.js";
 import { testConfig } from "../testing/config.js";
 import type { Database } from "../db/client.js";
-import { sessions, walletNodes } from "../db/schema.js";
+import { sessions, users, walletNodes } from "../db/schema.js";
 import { createTestDatabase } from "../testing/db.js";
 import { createChallenge } from "./challenge.js";
 import { SESSION_COOKIE } from "./sessions.js";
@@ -224,22 +225,37 @@ describe("sessions", () => {
 });
 
 describe("hosted wallet assignment", () => {
-  it("gives the first free node to a new user and waitlists the rest", async () => {
+  it("does not hand out a wallet node at sign-in, so throwaway accounts cannot use them up", async () => {
     await database.db
       .insert(walletNodes)
       .values({ name: "wallet-test", rpcUrl: "http://127.0.0.1:1", pubkey: "02test" });
+    const w = await wallet("31");
+    const message = await challenge();
+    const res = await login({ address: w.address, message, signature: await w.sign(message) });
+    expect(res.json<{ me: { wallet: string } }>().me.wallet).toBe("unassigned");
+    const [node] = await database.db
+      .select()
+      .from(walletNodes)
+      .where(eq(walletNodes.name, "wallet-test"));
+    const holders = await database.db.select().from(users).where(eq(users.walletNodeId, node!.id));
+    expect(holders).toHaveLength(0);
+  });
 
-    const signInAs = async (seed: string) => {
-      const w = await wallet(seed);
-      const message = await challenge();
-      return (await login({ address: w.address, message, signature: await w.sign(message) })).json<{
-        me: { wallet: string };
-      }>().me;
-    };
-    // Users from earlier tests signed in before any node existed: they are still waitlisted,
-    // and the next sign-in of any of them takes the free node.
-    expect((await signInAs("31")).wallet).toBe("assigned");
-    expect((await signInAs("32")).wallet).toBe("waitlisted");
-    expect((await signInAs("31")).wallet).toBe("assigned");
+  it("limits sign-ins per client", async () => {
+    await app.close();
+    app = await buildApp({
+      config: testConfig({ SIGN_IN_PER_MINUTE: "2" }),
+      db: database.db,
+      checkJoyIdCredential: () => Promise.resolve(true),
+    });
+    await app.ready();
+    const codes: number[] = [];
+    for (let i = 0; i < 3; i++) {
+      codes.push(
+        (await app.inject({ method: "POST", url: "/auth/joyid", payload: {} })).statusCode,
+      );
+    }
+    expect(codes.slice(0, 2)).not.toContain(429);
+    expect(codes[2]).toBe(429);
   });
 });

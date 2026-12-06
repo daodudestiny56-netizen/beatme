@@ -275,7 +275,8 @@ export class BountyService {
     if (row.status !== "posted" || row.expiresAt.getTime() < Date.now()) {
       throw new AppError("bounty_unavailable", "This bounty is no longer available.");
     }
-    if (!isFreePlay({ amount: row.amount.toString() })) await this.nodeOf(user.id); // must have a wallet
+    // A paid bounty needs the opponent's own wallet to receive it (first real use: assign one).
+    if (!isFreePlay({ amount: row.amount.toString() })) await this.deps.wallet.nodeFor(user);
     row = await this.move(row, "accept", { opponentId: user.id });
 
     if (!isFreePlay({ amount: row.amount.toString() })) row = await this.lock(row);

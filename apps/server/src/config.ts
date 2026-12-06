@@ -16,6 +16,8 @@ const ConfigSchema = z.object({
   TRUST_PROXY: z.stringbool().default(false),
   /** Requests per minute per client before the server answers 429. */
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(300),
+  /** Sign-ins per minute per client: lower, because sign-in is where new accounts are made. */
+  SIGN_IN_PER_MINUTE: z.coerce.number().int().min(1).default(10),
   /** How long a sign-in lasts. */
   SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
   /** JoyID's credential API, which confirms a passkey belongs to an address. */

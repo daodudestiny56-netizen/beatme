@@ -145,6 +145,7 @@ export class DepositService {
       if (result === "Success") row.credited += row.creditingAmount!;
     }
 
+    await wallet.nodeFor(user); // a deposit is a first real use: make sure they have a node
     let room = (await wallet.receivable(user)) - MARGIN;
     for (const row of open) {
       const give = row.amount - row.credited < room ? row.amount - row.credited : room;

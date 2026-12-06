@@ -147,14 +147,6 @@ export function WalletTab() {
     },
   });
 
-  if (me.data?.wallet === "waitlisted") {
-    return (
-      <EmptyState title="You're on the waiting list">
-        Every game wallet is in use right now. Sign in again a little later and you&apos;ll get one.
-      </EmptyState>
-    );
-  }
-
   const data = wallet.data;
   return (
     <>

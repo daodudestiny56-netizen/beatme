@@ -6,7 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { buildApp } from "../app.js";
 import { testConfig } from "../testing/config.js";
 import type { Database } from "../db/client.js";
-import { walletNodes, walletTxns } from "../db/schema.js";
+import { users, walletNodes, walletTxns } from "../db/schema.js";
 import { syncWalletNodes } from "../fiber/nodes.js";
 import { newHold } from "../fiber/preimage.js";
 import { createTestDatabase } from "../testing/db.js";
@@ -105,11 +105,28 @@ describe("GET /wallet", () => {
     });
   });
 
-  it("tells a waitlisted user they have no wallet yet", async () => {
-    const { cookies } = await signedInUser(database.db);
+  it("shows an empty wallet to a user who has no node yet, without giving them one", async () => {
+    const { cookies, user } = await signedInUser(database.db);
     const res = await get(cookies);
-    expect(res.statusCode).toBe(503);
-    expect(res.json()).toMatchObject({ error: { code: "wallet_unavailable" } });
+    expect(res.statusCode).toBe(200);
+    expect(res.json<ApiResponse<"wallet">>().wallet).toMatchObject({ available: "0", locked: "0" });
+    const [row] = await database.db.select().from(users).where(eq(users.id, user.id));
+    expect(row!.walletNodeId).toBeNull();
+  });
+
+  it("gives a free node on first real use, and says so when every node is taken", async () => {
+    const first = await signedInUser(database.db);
+    const second = await signedInUser(database.db);
+    const url = `http://fake-wallet-${++nodeCount}`;
+    fiber.addNode(`wallet-${nodeCount}`, url, 0n);
+    await database.db
+      .insert(walletNodes)
+      .values({ name: `free-${nodeCount}`, rpcUrl: url, pubkey: `02free${nodeCount}` });
+    expect((await post("/wallet/faucet", first.cookies)).statusCode).toBe(200);
+    expect(fiber.balance(`wallet-${nodeCount}`).local).toBe(100n * CKB);
+    const full = await post("/wallet/faucet", second.cookies);
+    expect(full.statusCode).toBe(503);
+    expect(full.json()).toMatchObject({ error: { code: "wallet_unavailable" } });
   });
 
   it("requires a session", async () => {

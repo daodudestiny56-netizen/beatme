@@ -24,7 +24,7 @@ import { AppError } from "../errors.js";
 import { FiberRpcError, type FiberApi } from "../fiber/client.js";
 import type { FiberDirectory } from "../fiber/nodes.js";
 import { waitForPayment } from "../fiber/payments.js";
-import type { UserRow } from "../users/service.js";
+import { assignWalletNode, type UserRow } from "../users/service.js";
 import type { OnchainSender } from "./onchain.js";
 
 type TxnRow = typeof walletTxns.$inferSelect;
@@ -97,13 +97,19 @@ export class WalletService {
     }
   }
 
-  /** The user's hosted Fiber node, or an error if they are still on the waiting list. */
+  /**
+   * The user's hosted Fiber node. A user without one gets the first free node now (first real
+   * use); if every node is taken, they are told to try again later.
+   */
   async nodeFor(user: UserRow): Promise<FiberApi> {
     if (!user.walletNodeId) {
-      throw new AppError(
-        "wallet_unavailable",
-        "You're on the waiting list for a game wallet. Sign in again a little later.",
-      );
+      user.walletNodeId = await assignWalletNode(this.deps.db, user.id);
+      if (!user.walletNodeId) {
+        throw new AppError(
+          "wallet_unavailable",
+          "Every game wallet is in use right now. Please try again a little later.",
+        );
+      }
     }
     const [node] = await this.deps.db
       .select({ rpcUrl: walletNodes.rpcUrl })
@@ -116,6 +122,7 @@ export class WalletService {
 
   /** Spendable and locked CKB across the user's channels. */
   async balances(user: UserRow): Promise<{ available: bigint; locked: bigint }> {
+    if (!user.walletNodeId) return { available: 0n, locked: 0n }; // looking never assigns a node
     const channels = await (await this.nodeFor(user)).listChannels();
     return channels
       .filter((c) => c.state === "ChannelReady")
@@ -185,6 +192,7 @@ export class WalletService {
 
   /** How much more the user's wallet can receive now: the hub's side of their channels. */
   async receivable(user: UserRow): Promise<bigint> {
+    if (!user.walletNodeId) return 0n;
     const channels = await (await this.nodeFor(user)).listChannels();
     return channels
       .filter((c) => c.state === "ChannelReady")

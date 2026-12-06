@@ -141,3 +141,19 @@ Every technical decision we make, with the reason. Newest at the bottom. If a de
 - **Reversi:** passing is automatic, never a move the player has to make.
 
 **Why:** these are the most common versions, they keep games short (about 3-5 minutes), and automatic passing removes a move that only confuses new players.
+
+## D24. Rules for RPS, Battleship and Ludo (6 Dec 2026)
+
+**Decision:**
+
+- **RPS:** first to 3 round wins; ties are replayed; a 15-round cap ends endless ties (leader wins, else draw).
+- **Battleship:** 10×10, fleet 5-4-3-3-2, ships may touch, one shot per turn whether it hits or not, ships revealed only when sunk.
+- **Ludo:** two players on opposite sides, server-seeded dice, 6 to leave the yard, exact roll home, captures except on 8 safe squares, a 6 gives another roll and a third 6 forfeits the turn, rolls with no move are skipped.
+
+**Why:** the most common rules for each game, kept short for online play. The 15-round cap means an RPS bounty always resolves. The dice RNG never leaves the server, so a player cannot predict rolls (tested).
+
+## D25. The game registry is complete and compiler-checked (6 Dec 2026)
+
+**Decision:** `GAME_MODULES` is a `Record<GameId, AnyGameModule>`, not a partial map.
+
+**Why:** adding a game to the catalog without a module is now a type error, not a runtime crash.

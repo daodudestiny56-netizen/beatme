@@ -132,12 +132,12 @@ Goal: the `GameModule` interface and the tools every game uses.
 
 ### Session 11: Quick games, part 2 [B]
 
-- [ ] Rock-Paper-Scissors best of 5 (moves hidden until both submit; `view` never leaks the other move)
-- [ ] Battleship (ship placement phase, `view` hides the opponent's ships, hit/miss/sunk)
-- [ ] Ludo, 2 players, free play only (`bountyAllowed: false`, dice from the server seed)
-- [ ] Conformance kit and tests for each
+- [x] Rock-Paper-Scissors best of 5 (moves hidden until both submit; `view` never leaks the other move; 15-round cap)
+- [x] Battleship (simultaneous placement, `view` hides the opponent's ships until sunk, hit/miss/sunk)
+- [x] Ludo, 2 players, free play only (`bountyAllowed: false`, dice from the server seed, RNG never in the view)
+- [x] Conformance kit, rule tests and `docs/rules/` for each (D24); registry complete and compiler-checked (D25)
 
-**Done when (sessions 8-11):** every game passes the conformance kit and its own rule tests.
+**Done when (sessions 8-11):** every game passes the conformance kit and its own rule tests. **Passed 6 Dec: all 10 games, 441 tests.**
 
 ---
 

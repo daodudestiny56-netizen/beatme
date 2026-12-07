@@ -1,0 +1,6 @@
+[Unit]
+Description=BeatMe nightly backup (database and Fiber node keys)
+
+[Service]
+Type=oneshot
+ExecStart=/opt/beatme/deploy/backup.sh

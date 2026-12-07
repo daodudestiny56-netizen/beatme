@@ -49,13 +49,34 @@ export interface NodeDef {
 }
 
 /**
- * Local topology: one hub that routes every payment, and hosted wallet nodes that each
- * open one channel to the hub. Ports step by 10 so each node keeps the 8227/8228 pattern.
+ * How many hosted wallet nodes to run: FIBER_WALLETS in the environment or in infra/fiber/.env,
+ * 2 by default (enough to play locally). A public deployment runs more, because each player who
+ * receives a bounty needs a node of their own; idle, empty nodes go back to the pool.
+ */
+function walletCount(): number {
+  let value = process.env.FIBER_WALLETS;
+  if (!value && existsSync(ENV_FILE)) {
+    value = /^FIBER_WALLETS=(\d+)\s*$/m.exec(readFileSync(ENV_FILE, "utf8"))?.[1];
+  }
+  const count = Number(value ?? 2);
+  if (!Number.isInteger(count) || count < 2 || count > 60) {
+    throw new Error(`FIBER_WALLETS must be a whole number from 2 to 60, got "${value}"`);
+  }
+  return count;
+}
+
+/**
+ * Topology: one hub that routes every payment, and hosted wallet nodes that each open one
+ * channel to the hub. Ports step by 10 so each node keeps the 8227/8228 pattern.
  */
 export const NODES: readonly NodeDef[] = [
   { name: "hub", role: "hub", p2pPort: 8228, rpcPort: 8227 },
-  { name: "wallet-1", role: "wallet", p2pPort: 8238, rpcPort: 8237 },
-  { name: "wallet-2", role: "wallet", p2pPort: 8248, rpcPort: 8247 },
+  ...Array.from({ length: walletCount() }, (_, i) => ({
+    name: `wallet-${i + 1}`,
+    role: "wallet" as const,
+    p2pPort: 8238 + i * 10,
+    rpcPort: 8237 + i * 10,
+  })),
 ];
 
 export const nodeDir = (node: NodeDef): string => join(NODES_DIR, node.name);

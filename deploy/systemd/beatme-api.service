@@ -1,0 +1,21 @@
+[Unit]
+Description=BeatMe API and game server
+After=network-online.target postgresql.service beatme-fiber.service
+Wants=network-online.target beatme-fiber.service
+Requires=postgresql.service
+
+[Service]
+User=beatme
+Group=beatme
+WorkingDirectory=/opt/beatme/apps/server
+# Applies pending database migrations on start, then listens on 127.0.0.1:4000 behind Caddy.
+ExecStart=/usr/bin/node --env-file=/etc/beatme/api.env dist/index.js
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

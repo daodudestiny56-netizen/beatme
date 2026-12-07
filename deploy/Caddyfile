@@ -1,0 +1,40 @@
+# BeatMe behind Caddy: automatic HTTPS (Let's Encrypt), the web app as static files, and the API
+# (REST and WebSocket) under /api. Installed to /etc/caddy/Caddyfile by install.sh, which writes in
+# the domain. TRUST_PROXY=1 in the API's env tells it this one proxy sits in front.
+__DOMAIN__ {
+	encode zstd gzip
+
+	# The API. /api is stripped, exactly as the Vite dev proxy does; WebSockets pass through.
+	handle_path /api/* {
+		reverse_proxy 127.0.0.1:4000
+	}
+
+	# The app: hashed assets cached for a year, everything else revalidated, routes fall back to
+	# index.html so deep links like /app/b/<id> work.
+	handle {
+		root * /opt/beatme/apps/web/dist
+		@hashed path /assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@fresh path / /index.html /sw.js /registerSW.js /manifest.webmanifest
+		header @fresh Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+
+	# docs/SECURITY.md, "Production headers".
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		Content-Security-Policy "frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
+		X-Frame-Options DENY
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	log {
+		output file /var/log/caddy/beatme.log {
+			roll_size 20MiB
+			roll_keep 5
+		}
+	}
+}

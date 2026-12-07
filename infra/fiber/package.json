@@ -12,7 +12,8 @@
     "channels": "tsx src/scripts/channels.ts",
     "status": "tsx src/scripts/status.ts",
     "spike": "tsx src/spike/run.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "server-env": "tsx src/scripts/server-env.ts"
   },
   "dependencies": {
     "@ckb-ccc/core": "1.24.0"

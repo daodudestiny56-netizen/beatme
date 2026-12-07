@@ -1,0 +1,21 @@
+[Unit]
+Description=BeatMe Fiber nodes (hub and wallets, CKB testnet)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=beatme
+Group=beatme
+WorkingDirectory=/opt/beatme
+# Starts every node and stops them all on SIGTERM. Logs: infra/fiber/nodes/<name>/fnn.log
+ExecStart=/usr/bin/env pnpm fiber start
+Restart=always
+RestartSec=10
+TimeoutStopSec=60
+KillMode=mixed
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

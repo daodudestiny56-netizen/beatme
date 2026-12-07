@@ -43,6 +43,5 @@ spikes/**/dist-phone/
 *.key
 *.pem
 
-# README chess game
-comment.md
-scripts/readme-game/node_modules/
+# README animation generators
+scripts/readme-media/node_modules/

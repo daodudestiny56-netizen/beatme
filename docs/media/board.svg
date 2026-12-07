@@ -1,0 +1,513 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" width="480" height="480" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>A chessboard replaying Morphy's Opera Game (Paris, 1858)</title>
+<style>
+.board-anim{animation:fade 58.75s infinite}@keyframes fade{0%{opacity:0}1.191%{opacity:1}98.809%{opacity:1}100%{opacity:0}}
+@keyframes p0{0%{transform:translate(0px,0px)}62.723%{transform:translate(0px,0px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}63.438%{transform:translate(180px,0px)}68.000%{transform:translate(180px,0px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}68.715%{transform:translate(180px,60px)}99.983%{transform:translate(180px,60px)}100%{transform:translate(0px,0px)}}
+@keyframes p0o{0%{opacity:1}76.344%{opacity:1}76.684%{opacity:0}99.983%{opacity:0}100%{opacity:1}}
+.p0{animation:p0 58.75s infinite linear,p0o 58.75s infinite linear}
+@keyframes p1{0%{transform:translate(60px,0px)}57.447%{transform:translate(60px,0px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}58.162%{transform:translate(180px,60px)}99.983%{transform:translate(180px,60px)}100%{transform:translate(60px,0px)}}
+@keyframes p1o{0%{opacity:1}65.791%{opacity:1}66.131%{opacity:0}99.983%{opacity:0}100%{opacity:1}}
+.p1{animation:p1 58.75s infinite linear,p1o 58.75s infinite linear}
+@keyframes p2{0%{transform:translate(120px,0px)}15.234%{transform:translate(120px,0px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}15.949%{transform:translate(360px,240px)}20.511%{transform:translate(360px,240px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}21.226%{transform:translate(300px,300px)}99.983%{transform:translate(300px,300px)}100%{transform:translate(120px,0px)}}
+@keyframes p2o{0%{opacity:1}23.578%{opacity:1}23.918%{opacity:0}99.983%{opacity:0}100%{opacity:1}}
+.p2{animation:p2 58.75s infinite linear,p2o 58.75s infinite linear}
+@keyframes p3{0%{transform:translate(180px,0px)}36.340%{transform:translate(180px,0px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}37.055%{transform:translate(240px,60px)}73.277%{transform:translate(240px,60px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}73.991%{transform:translate(240px,120px)}99.983%{transform:translate(240px,120px)}100%{transform:translate(180px,0px)}}
+.p3{animation:p3 58.75s infinite linear}
+@keyframes p4{0%{transform:translate(240px,0px)}99.983%{transform:translate(240px,0px)}100%{transform:translate(240px,0px)}}
+.p4{animation:p4 58.75s infinite linear}
+@keyframes p5{0%{transform:translate(300px,0px)}99.983%{transform:translate(300px,0px)}100%{transform:translate(300px,0px)}}
+.p5{animation:p5 58.75s infinite linear}
+@keyframes p6{0%{transform:translate(360px,0px)}31.064%{transform:translate(360px,0px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}31.779%{transform:translate(300px,120px)}78.553%{transform:translate(300px,120px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}79.268%{transform:translate(180px,60px)}83.830%{transform:translate(180px,60px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}84.545%{transform:translate(60px,0px)}99.983%{transform:translate(60px,0px)}100%{transform:translate(360px,0px)}}
+.p6{animation:p6 58.75s infinite linear}
+@keyframes p7{0%{transform:translate(420px,0px)}99.983%{transform:translate(420px,0px)}100%{transform:translate(420px,0px)}}
+.p7{animation:p7 58.75s infinite linear}
+@keyframes p8{0%{transform:translate(0px,60px)}99.983%{transform:translate(0px,60px)}100%{transform:translate(0px,60px)}}
+.p8{animation:p8 58.75s infinite linear}
+@keyframes p9{0%{transform:translate(60px,60px)}46.894%{transform:translate(60px,60px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}47.609%{transform:translate(60px,180px)}99.983%{transform:translate(60px,180px)}100%{transform:translate(60px,60px)}}
+@keyframes p9o{0%{opacity:1}49.961%{opacity:1}50.301%{opacity:0}99.983%{opacity:0}100%{opacity:1}}
+.p9{animation:p9 58.75s infinite linear,p9o 58.75s infinite linear}
+@keyframes p10{0%{transform:translate(120px,60px)}41.617%{transform:translate(120px,60px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}42.332%{transform:translate(120px,120px)}52.170%{transform:translate(120px,120px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}52.885%{transform:translate(60px,180px)}99.983%{transform:translate(60px,180px)}100%{transform:translate(120px,60px)}}
+@keyframes p10o{0%{opacity:1}55.237%{opacity:1}55.578%{opacity:0}99.983%{opacity:0}100%{opacity:1}}
+.p10{animation:p10 58.75s infinite linear,p10o 58.75s infinite linear}
+@keyframes p11{0%{transform:translate(180px,60px)}9.957%{transform:translate(180px,60px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}10.672%{transform:translate(180px,120px)}25.787%{transform:translate(180px,120px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}26.502%{transform:translate(240px,180px)}99.983%{transform:translate(240px,180px)}100%{transform:translate(180px,60px)}}
+.p11{animation:p11 58.75s infinite linear}
+@keyframes p12{0%{transform:translate(240px,60px)}4.681%{transform:translate(240px,60px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}5.396%{transform:translate(240px,180px)}99.983%{transform:translate(240px,180px)}100%{transform:translate(240px,60px)}}
+@keyframes p12o{0%{opacity:1}18.301%{opacity:1}18.642%{opacity:0}99.983%{opacity:0}100%{opacity:1}}
+.p12{animation:p12 58.75s infinite linear,p12o 58.75s infinite linear}
+@keyframes p13{0%{transform:translate(300px,60px)}99.983%{transform:translate(300px,60px)}100%{transform:translate(300px,60px)}}
+.p13{animation:p13 58.75s infinite linear}
+@keyframes p14{0%{transform:translate(360px,60px)}99.983%{transform:translate(360px,60px)}100%{transform:translate(360px,60px)}}
+.p14{animation:p14 58.75s infinite linear}
+@keyframes p15{0%{transform:translate(420px,60px)}99.983%{transform:translate(420px,60px)}100%{transform:translate(420px,60px)}}
+.p15{animation:p15 58.75s infinite linear}
+@keyframes p16{0%{transform:translate(0px,360px)}99.983%{transform:translate(0px,360px)}100%{transform:translate(0px,360px)}}
+.p16{animation:p16 58.75s infinite linear}
+@keyframes p17{0%{transform:translate(60px,360px)}99.983%{transform:translate(60px,360px)}100%{transform:translate(60px,360px)}}
+.p17{animation:p17 58.75s infinite linear}
+@keyframes p18{0%{transform:translate(120px,360px)}99.983%{transform:translate(120px,360px)}100%{transform:translate(120px,360px)}}
+.p18{animation:p18 58.75s infinite linear}
+@keyframes p19{0%{transform:translate(180px,360px)}12.596%{transform:translate(180px,360px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}13.311%{transform:translate(180px,240px)}17.872%{transform:translate(180px,240px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}18.587%{transform:translate(240px,180px)}99.983%{transform:translate(240px,180px)}100%{transform:translate(180px,360px)}}
+@keyframes p19o{0%{opacity:1}26.216%{opacity:1}26.557%{opacity:0}99.983%{opacity:0}100%{opacity:1}}
+.p19{animation:p19 58.75s infinite linear,p19o 58.75s infinite linear}
+@keyframes p20{0%{transform:translate(240px,360px)}2.043%{transform:translate(240px,360px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}2.757%{transform:translate(240px,240px)}99.983%{transform:translate(240px,240px)}100%{transform:translate(240px,360px)}}
+.p20{animation:p20 58.75s infinite linear}
+@keyframes p21{0%{transform:translate(300px,360px)}99.983%{transform:translate(300px,360px)}100%{transform:translate(300px,360px)}}
+.p21{animation:p21 58.75s infinite linear}
+@keyframes p22{0%{transform:translate(360px,360px)}99.983%{transform:translate(360px,360px)}100%{transform:translate(360px,360px)}}
+.p22{animation:p22 58.75s infinite linear}
+@keyframes p23{0%{transform:translate(420px,360px)}99.983%{transform:translate(420px,360px)}100%{transform:translate(420px,360px)}}
+.p23{animation:p23 58.75s infinite linear}
+@keyframes p24{0%{transform:translate(0px,420px)}60.085%{transform:translate(0px,420px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}60.800%{transform:translate(180px,420px)}65.362%{transform:translate(180px,420px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}66.077%{transform:translate(180px,60px)}99.983%{transform:translate(180px,60px)}100%{transform:translate(0px,420px)}}
+@keyframes p24o{0%{opacity:1}68.429%{opacity:1}68.769%{opacity:0}99.983%{opacity:0}100%{opacity:1}}
+.p24{animation:p24 58.75s infinite linear,p24o 58.75s infinite linear}
+@keyframes p25{0%{transform:translate(60px,420px)}38.979%{transform:translate(60px,420px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}39.694%{transform:translate(120px,300px)}49.532%{transform:translate(120px,300px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}50.247%{transform:translate(60px,180px)}99.983%{transform:translate(60px,180px)}100%{transform:translate(60px,420px)}}
+@keyframes p25o{0%{opacity:1}52.599%{opacity:1}52.940%{opacity:0}99.983%{opacity:0}100%{opacity:1}}
+.p25{animation:p25 58.75s infinite linear,p25o 58.75s infinite linear}
+@keyframes p26{0%{transform:translate(120px,420px)}44.255%{transform:translate(120px,420px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}44.970%{transform:translate(360px,180px)}99.983%{transform:translate(360px,180px)}100%{transform:translate(120px,420px)}}
+.p26{animation:p26 58.75s infinite linear}
+@keyframes p27{0%{transform:translate(180px,420px)}23.149%{transform:translate(180px,420px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}23.864%{transform:translate(300px,300px)}33.702%{transform:translate(300px,300px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}34.417%{transform:translate(60px,300px)}81.191%{transform:translate(60px,300px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}81.906%{transform:translate(60px,0px)}99.983%{transform:translate(60px,0px)}100%{transform:translate(180px,420px)}}
+@keyframes p27o{0%{opacity:1}84.259%{opacity:1}84.599%{opacity:0}99.983%{opacity:0}100%{opacity:1}}
+.p27{animation:p27 58.75s infinite linear,p27o 58.75s infinite linear}
+@keyframes p28{0%{transform:translate(240px,420px)}60.085%{transform:translate(240px,420px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}60.800%{transform:translate(120px,420px)}99.983%{transform:translate(120px,420px)}100%{transform:translate(240px,420px)}}
+.p28{animation:p28 58.75s infinite linear}
+@keyframes p29{0%{transform:translate(300px,420px)}28.426%{transform:translate(300px,420px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}29.140%{transform:translate(120px,240px)}54.809%{transform:translate(120px,240px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}55.523%{transform:translate(60px,180px)}75.915%{transform:translate(60px,180px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}76.630%{transform:translate(180px,60px)}99.983%{transform:translate(180px,60px)}100%{transform:translate(300px,420px)}}
+@keyframes p29o{0%{opacity:1}78.982%{opacity:1}79.323%{opacity:0}99.983%{opacity:0}100%{opacity:1}}
+.p29{animation:p29 58.75s infinite linear,p29o 58.75s infinite linear}
+@keyframes p30{0%{transform:translate(360px,420px)}7.319%{transform:translate(360px,420px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}8.034%{transform:translate(300px,300px)}99.983%{transform:translate(300px,300px)}100%{transform:translate(360px,420px)}}
+@keyframes p30o{0%{opacity:1}20.940%{opacity:1}21.280%{opacity:0}99.983%{opacity:0}100%{opacity:1}}
+.p30{animation:p30 58.75s infinite linear,p30o 58.75s infinite linear}
+@keyframes p31{0%{transform:translate(420px,420px)}70.638%{transform:translate(420px,420px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}71.353%{transform:translate(180px,420px)}86.468%{transform:translate(180px,420px);animation-timing-function:cubic-bezier(.45,.05,.25,1)}87.183%{transform:translate(180px,0px)}99.983%{transform:translate(180px,0px)}100%{transform:translate(420px,420px)}}
+.p31{animation:p31 58.75s infinite linear}
+@keyframes hlfrom{0%{opacity:0;transform:translate(0,0)}2.043%{opacity:0;transform:translate(0px,0px)}2.060%{opacity:1;transform:translate(240px,360px)}4.681%{opacity:1;transform:translate(240px,360px)}4.698%{opacity:1;transform:translate(240px,60px)}7.319%{opacity:1;transform:translate(240px,60px)}7.336%{opacity:1;transform:translate(360px,420px)}9.957%{opacity:1;transform:translate(360px,420px)}9.974%{opacity:1;transform:translate(180px,60px)}12.596%{opacity:1;transform:translate(180px,60px)}12.613%{opacity:1;transform:translate(180px,360px)}15.234%{opacity:1;transform:translate(180px,360px)}15.251%{opacity:1;transform:translate(120px,0px)}17.872%{opacity:1;transform:translate(120px,0px)}17.889%{opacity:1;transform:translate(180px,240px)}20.511%{opacity:1;transform:translate(180px,240px)}20.528%{opacity:1;transform:translate(360px,240px)}23.149%{opacity:1;transform:translate(360px,240px)}23.166%{opacity:1;transform:translate(180px,420px)}25.787%{opacity:1;transform:translate(180px,420px)}25.804%{opacity:1;transform:translate(180px,120px)}28.426%{opacity:1;transform:translate(180px,120px)}28.443%{opacity:1;transform:translate(300px,420px)}31.064%{opacity:1;transform:translate(300px,420px)}31.081%{opacity:1;transform:translate(360px,0px)}33.702%{opacity:1;transform:translate(360px,0px)}33.719%{opacity:1;transform:translate(300px,300px)}36.340%{opacity:1;transform:translate(300px,300px)}36.357%{opacity:1;transform:translate(180px,0px)}38.979%{opacity:1;transform:translate(180px,0px)}38.996%{opacity:1;transform:translate(60px,420px)}41.617%{opacity:1;transform:translate(60px,420px)}41.634%{opacity:1;transform:translate(120px,60px)}44.255%{opacity:1;transform:translate(120px,60px)}44.272%{opacity:1;transform:translate(120px,420px)}46.894%{opacity:1;transform:translate(120px,420px)}46.911%{opacity:1;transform:translate(60px,60px)}49.532%{opacity:1;transform:translate(60px,60px)}49.549%{opacity:1;transform:translate(120px,300px)}52.170%{opacity:1;transform:translate(120px,300px)}52.187%{opacity:1;transform:translate(120px,120px)}54.809%{opacity:1;transform:translate(120px,120px)}54.826%{opacity:1;transform:translate(120px,240px)}57.447%{opacity:1;transform:translate(120px,240px)}57.464%{opacity:1;transform:translate(60px,0px)}60.085%{opacity:1;transform:translate(60px,0px)}60.102%{opacity:1;transform:translate(240px,420px)}62.723%{opacity:1;transform:translate(240px,420px)}62.740%{opacity:1;transform:translate(0px,0px)}65.362%{opacity:1;transform:translate(0px,0px)}65.379%{opacity:1;transform:translate(180px,420px)}68.000%{opacity:1;transform:translate(180px,420px)}68.017%{opacity:1;transform:translate(180px,0px)}70.638%{opacity:1;transform:translate(180px,0px)}70.655%{opacity:1;transform:translate(420px,420px)}73.277%{opacity:1;transform:translate(420px,420px)}73.294%{opacity:1;transform:translate(240px,60px)}75.915%{opacity:1;transform:translate(240px,60px)}75.932%{opacity:1;transform:translate(60px,180px)}78.553%{opacity:1;transform:translate(60px,180px)}78.570%{opacity:1;transform:translate(300px,120px)}81.191%{opacity:1;transform:translate(300px,120px)}81.209%{opacity:1;transform:translate(60px,300px)}83.830%{opacity:1;transform:translate(60px,300px)}83.847%{opacity:1;transform:translate(180px,60px)}86.468%{opacity:1;transform:translate(180px,60px)}86.485%{opacity:1;transform:translate(180px,420px)}99.983%{opacity:1;transform:translate(180px,420px)}100%{opacity:0}}.hlfrom{animation:hlfrom 58.75s infinite step-end}
+@keyframes hlto{0%{opacity:0;transform:translate(0,0)}2.043%{opacity:0;transform:translate(0px,0px)}2.060%{opacity:1;transform:translate(240px,240px)}4.681%{opacity:1;transform:translate(240px,240px)}4.698%{opacity:1;transform:translate(240px,180px)}7.319%{opacity:1;transform:translate(240px,180px)}7.336%{opacity:1;transform:translate(300px,300px)}9.957%{opacity:1;transform:translate(300px,300px)}9.974%{opacity:1;transform:translate(180px,120px)}12.596%{opacity:1;transform:translate(180px,120px)}12.613%{opacity:1;transform:translate(180px,240px)}15.234%{opacity:1;transform:translate(180px,240px)}15.251%{opacity:1;transform:translate(360px,240px)}17.872%{opacity:1;transform:translate(360px,240px)}17.889%{opacity:1;transform:translate(240px,180px)}20.511%{opacity:1;transform:translate(240px,180px)}20.528%{opacity:1;transform:translate(300px,300px)}23.149%{opacity:1;transform:translate(300px,300px)}23.166%{opacity:1;transform:translate(300px,300px)}25.787%{opacity:1;transform:translate(300px,300px)}25.804%{opacity:1;transform:translate(240px,180px)}28.426%{opacity:1;transform:translate(240px,180px)}28.443%{opacity:1;transform:translate(120px,240px)}31.064%{opacity:1;transform:translate(120px,240px)}31.081%{opacity:1;transform:translate(300px,120px)}33.702%{opacity:1;transform:translate(300px,120px)}33.719%{opacity:1;transform:translate(60px,300px)}36.340%{opacity:1;transform:translate(60px,300px)}36.357%{opacity:1;transform:translate(240px,60px)}38.979%{opacity:1;transform:translate(240px,60px)}38.996%{opacity:1;transform:translate(120px,300px)}41.617%{opacity:1;transform:translate(120px,300px)}41.634%{opacity:1;transform:translate(120px,120px)}44.255%{opacity:1;transform:translate(120px,120px)}44.272%{opacity:1;transform:translate(360px,180px)}46.894%{opacity:1;transform:translate(360px,180px)}46.911%{opacity:1;transform:translate(60px,180px)}49.532%{opacity:1;transform:translate(60px,180px)}49.549%{opacity:1;transform:translate(60px,180px)}52.170%{opacity:1;transform:translate(60px,180px)}52.187%{opacity:1;transform:translate(60px,180px)}54.809%{opacity:1;transform:translate(60px,180px)}54.826%{opacity:1;transform:translate(60px,180px)}57.447%{opacity:1;transform:translate(60px,180px)}57.464%{opacity:1;transform:translate(180px,60px)}60.085%{opacity:1;transform:translate(180px,60px)}60.102%{opacity:1;transform:translate(120px,420px)}62.723%{opacity:1;transform:translate(120px,420px)}62.740%{opacity:1;transform:translate(180px,0px)}65.362%{opacity:1;transform:translate(180px,0px)}65.379%{opacity:1;transform:translate(180px,60px)}68.000%{opacity:1;transform:translate(180px,60px)}68.017%{opacity:1;transform:translate(180px,60px)}70.638%{opacity:1;transform:translate(180px,60px)}70.655%{opacity:1;transform:translate(180px,420px)}73.277%{opacity:1;transform:translate(180px,420px)}73.294%{opacity:1;transform:translate(240px,120px)}75.915%{opacity:1;transform:translate(240px,120px)}75.932%{opacity:1;transform:translate(180px,60px)}78.553%{opacity:1;transform:translate(180px,60px)}78.570%{opacity:1;transform:translate(180px,60px)}81.191%{opacity:1;transform:translate(180px,60px)}81.209%{opacity:1;transform:translate(60px,0px)}83.830%{opacity:1;transform:translate(60px,0px)}83.847%{opacity:1;transform:translate(60px,0px)}86.468%{opacity:1;transform:translate(60px,0px)}86.485%{opacity:1;transform:translate(180px,0px)}99.983%{opacity:1;transform:translate(180px,0px)}100%{opacity:0}}.hlto{animation:hlto 58.75s infinite step-end}
+@keyframes ck0{0%{opacity:0}55.523%{opacity:0}55.779%{opacity:1}57.447%{opacity:1}57.702%{opacity:0}100%{opacity:0}}.ck0{opacity:0;animation:ck0 58.75s infinite linear}
+@keyframes ck1{0%{opacity:0}76.630%{opacity:0}76.885%{opacity:1}78.553%{opacity:1}78.809%{opacity:0}100%{opacity:0}}.ck1{opacity:0;animation:ck1 58.75s infinite linear}
+@keyframes ck2{0%{opacity:0}81.906%{opacity:0}82.162%{opacity:1}83.830%{opacity:1}84.085%{opacity:0}100%{opacity:0}}.ck2{opacity:0;animation:ck2 58.75s infinite linear}
+@keyframes ck3{0%{opacity:0}87.183%{opacity:0}87.438%{opacity:1}98.809%{opacity:1}99.064%{opacity:0}100%{opacity:0}}.ck3{opacity:0;animation:ck3 58.75s infinite linear}
+</style>
+<defs><radialGradient id="check"><stop offset="0" stop-color="#ff0000"/><stop offset="0.3" stop-color="#e70000"/><stop offset="1" stop-color="#a90000" stop-opacity="0"/></radialGradient></defs>
+<rect x="0" y="0" width="60" height="60" fill="#eeeed2"/>
+<text x="3" y="13" font-size="12" font-weight="700" fill="#769656">8</text>
+<rect x="60" y="0" width="60" height="60" fill="#769656"/>
+<rect x="120" y="0" width="60" height="60" fill="#eeeed2"/>
+<rect x="180" y="0" width="60" height="60" fill="#769656"/>
+<rect x="240" y="0" width="60" height="60" fill="#eeeed2"/>
+<rect x="300" y="0" width="60" height="60" fill="#769656"/>
+<rect x="360" y="0" width="60" height="60" fill="#eeeed2"/>
+<rect x="420" y="0" width="60" height="60" fill="#769656"/>
+<rect x="0" y="60" width="60" height="60" fill="#769656"/>
+<text x="3" y="73" font-size="12" font-weight="700" fill="#eeeed2">7</text>
+<rect x="60" y="60" width="60" height="60" fill="#eeeed2"/>
+<rect x="120" y="60" width="60" height="60" fill="#769656"/>
+<rect x="180" y="60" width="60" height="60" fill="#eeeed2"/>
+<rect x="240" y="60" width="60" height="60" fill="#769656"/>
+<rect x="300" y="60" width="60" height="60" fill="#eeeed2"/>
+<rect x="360" y="60" width="60" height="60" fill="#769656"/>
+<rect x="420" y="60" width="60" height="60" fill="#eeeed2"/>
+<rect x="0" y="120" width="60" height="60" fill="#eeeed2"/>
+<text x="3" y="133" font-size="12" font-weight="700" fill="#769656">6</text>
+<rect x="60" y="120" width="60" height="60" fill="#769656"/>
+<rect x="120" y="120" width="60" height="60" fill="#eeeed2"/>
+<rect x="180" y="120" width="60" height="60" fill="#769656"/>
+<rect x="240" y="120" width="60" height="60" fill="#eeeed2"/>
+<rect x="300" y="120" width="60" height="60" fill="#769656"/>
+<rect x="360" y="120" width="60" height="60" fill="#eeeed2"/>
+<rect x="420" y="120" width="60" height="60" fill="#769656"/>
+<rect x="0" y="180" width="60" height="60" fill="#769656"/>
+<text x="3" y="193" font-size="12" font-weight="700" fill="#eeeed2">5</text>
+<rect x="60" y="180" width="60" height="60" fill="#eeeed2"/>
+<rect x="120" y="180" width="60" height="60" fill="#769656"/>
+<rect x="180" y="180" width="60" height="60" fill="#eeeed2"/>
+<rect x="240" y="180" width="60" height="60" fill="#769656"/>
+<rect x="300" y="180" width="60" height="60" fill="#eeeed2"/>
+<rect x="360" y="180" width="60" height="60" fill="#769656"/>
+<rect x="420" y="180" width="60" height="60" fill="#eeeed2"/>
+<rect x="0" y="240" width="60" height="60" fill="#eeeed2"/>
+<text x="3" y="253" font-size="12" font-weight="700" fill="#769656">4</text>
+<rect x="60" y="240" width="60" height="60" fill="#769656"/>
+<rect x="120" y="240" width="60" height="60" fill="#eeeed2"/>
+<rect x="180" y="240" width="60" height="60" fill="#769656"/>
+<rect x="240" y="240" width="60" height="60" fill="#eeeed2"/>
+<rect x="300" y="240" width="60" height="60" fill="#769656"/>
+<rect x="360" y="240" width="60" height="60" fill="#eeeed2"/>
+<rect x="420" y="240" width="60" height="60" fill="#769656"/>
+<rect x="0" y="300" width="60" height="60" fill="#769656"/>
+<text x="3" y="313" font-size="12" font-weight="700" fill="#eeeed2">3</text>
+<rect x="60" y="300" width="60" height="60" fill="#eeeed2"/>
+<rect x="120" y="300" width="60" height="60" fill="#769656"/>
+<rect x="180" y="300" width="60" height="60" fill="#eeeed2"/>
+<rect x="240" y="300" width="60" height="60" fill="#769656"/>
+<rect x="300" y="300" width="60" height="60" fill="#eeeed2"/>
+<rect x="360" y="300" width="60" height="60" fill="#769656"/>
+<rect x="420" y="300" width="60" height="60" fill="#eeeed2"/>
+<rect x="0" y="360" width="60" height="60" fill="#eeeed2"/>
+<text x="3" y="373" font-size="12" font-weight="700" fill="#769656">2</text>
+<rect x="60" y="360" width="60" height="60" fill="#769656"/>
+<rect x="120" y="360" width="60" height="60" fill="#eeeed2"/>
+<rect x="180" y="360" width="60" height="60" fill="#769656"/>
+<rect x="240" y="360" width="60" height="60" fill="#eeeed2"/>
+<rect x="300" y="360" width="60" height="60" fill="#769656"/>
+<rect x="360" y="360" width="60" height="60" fill="#eeeed2"/>
+<rect x="420" y="360" width="60" height="60" fill="#769656"/>
+<rect x="0" y="420" width="60" height="60" fill="#769656"/>
+<text x="3" y="433" font-size="12" font-weight="700" fill="#eeeed2">1</text>
+<text x="50" y="476" font-size="12" font-weight="700" fill="#eeeed2">a</text>
+<rect x="60" y="420" width="60" height="60" fill="#eeeed2"/>
+<text x="110" y="476" font-size="12" font-weight="700" fill="#769656">b</text>
+<rect x="120" y="420" width="60" height="60" fill="#769656"/>
+<text x="170" y="476" font-size="12" font-weight="700" fill="#eeeed2">c</text>
+<rect x="180" y="420" width="60" height="60" fill="#eeeed2"/>
+<text x="230" y="476" font-size="12" font-weight="700" fill="#769656">d</text>
+<rect x="240" y="420" width="60" height="60" fill="#769656"/>
+<text x="290" y="476" font-size="12" font-weight="700" fill="#eeeed2">e</text>
+<rect x="300" y="420" width="60" height="60" fill="#eeeed2"/>
+<text x="350" y="476" font-size="12" font-weight="700" fill="#769656">f</text>
+<rect x="360" y="420" width="60" height="60" fill="#769656"/>
+<text x="410" y="476" font-size="12" font-weight="700" fill="#eeeed2">g</text>
+<rect x="420" y="420" width="60" height="60" fill="#eeeed2"/>
+<text x="470" y="476" font-size="12" font-weight="700" fill="#769656">h</text>
+<g class="board-anim">
+<rect class="hlfrom" width="60" height="60" fill="#ffff33" opacity="0.5"/>
+<rect class="hlto" width="60" height="60" fill="#ffff33" opacity="0.5"/>
+<circle class="ck0" cx="270" cy="30" r="28.799999999999997" fill="url(#check)"/>
+<circle class="ck1" cx="270" cy="30" r="28.799999999999997" fill="url(#check)"/>
+<circle class="ck2" cx="270" cy="30" r="28.799999999999997" fill="url(#check)"/>
+<circle class="ck3" cx="270" cy="30" r="28.799999999999997" fill="url(#check)"/>
+<g class="p0"><svg width="60" height="60" viewBox="0 0 45 45">
+  <g style="opacity:1; fill:#000000; fill-opacity:1; fill-rule:evenodd; stroke:#000000; stroke-width:1.5; stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;" transform="translate(0,0.3)">
+    <path
+      d="M 9,39 L 36,39 L 36,36 L 9,36 L 9,39 z "
+      style="stroke-linecap:butt;" />
+    <path
+      d="M 12.5,32 L 14,29.5 L 31,29.5 L 32.5,32 L 12.5,32 z "
+      style="stroke-linecap:butt;" />
+    <path
+      d="M 12,36 L 12,32 L 33,32 L 33,36 L 12,36 z "
+      style="stroke-linecap:butt;" />
+    <path
+      d="M 14,29.5 L 14,16.5 L 31,16.5 L 31,29.5 L 14,29.5 z "
+      style="stroke-linecap:butt;stroke-linejoin:miter;" />
+    <path
+      d="M 14,16.5 L 11,14 L 34,14 L 31,16.5 L 14,16.5 z "
+      style="stroke-linecap:butt;" />
+    <path
+      d="M 11,14 L 11,9 L 15,9 L 15,11 L 20,11 L 20,9 L 25,9 L 25,11 L 30,11 L 30,9 L 34,9 L 34,14 L 11,14 z "
+      style="stroke-linecap:butt;" />
+    <path
+      d="M 12,35.5 L 33,35.5 L 33,35.5"
+      style="fill:none; stroke:#ffffff; stroke-width:1; stroke-linejoin:miter;" />
+    <path
+      d="M 13,31.5 L 32,31.5"
+      style="fill:none; stroke:#ffffff; stroke-width:1; stroke-linejoin:miter;" />
+    <path
+      d="M 14,29.5 L 31,29.5"
+      style="fill:none; stroke:#ffffff; stroke-width:1; stroke-linejoin:miter;" />
+    <path
+      d="M 14,16.5 L 31,16.5"
+      style="fill:none; stroke:#ffffff; stroke-width:1; stroke-linejoin:miter;" />
+    <path
+      d="M 11,14 L 34,14"
+      style="fill:none; stroke:#ffffff; stroke-width:1; stroke-linejoin:miter;" />
+  </g>
+</svg></g>
+<g class="p1"><svg width="60" height="60" viewBox="0 0 45 45">
+  <g style="opacity:1; fill:none; fill-opacity:1; fill-rule:evenodd; stroke:#000000; stroke-width:1.5; stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;" transform="translate(0,0.3)">
+    <path
+      d="M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18"
+      style="fill:#000000; stroke:#000000;" />
+    <path
+      d="M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10"
+      style="fill:#000000; stroke:#000000;" />
+    <path
+      d="M 9.5 25.5 A 0.5 0.5 0 1 1 8.5,25.5 A 0.5 0.5 0 1 1 9.5 25.5 z"
+      style="fill:#ffffff; stroke:#ffffff;" />
+    <path
+      d="M 15 15.5 A 0.5 1.5 0 1 1  14,15.5 A 0.5 1.5 0 1 1  15 15.5 z"
+      transform="matrix(0.866,0.5,-0.5,0.866,9.693,-5.173)"
+      style="fill:#ffffff; stroke:#ffffff;" />
+    <path
+      d="M 24.55,10.4 L 24.1,11.85 L 24.6,12 C 27.75,13 30.25,14.49 32.5,18.75 C 34.75,23.01 35.75,29.06 35.25,39 L 35.2,39.5 L 37.45,39.5 L 37.5,39 C 38,28.94 36.62,22.15 34.25,17.66 C 31.88,13.17 28.46,11.02 25.06,10.5 L 24.55,10.4 z "
+      style="fill:#ffffff; stroke:none;" />
+  </g>
+</svg></g>
+<g class="p2"><svg width="60" height="60" viewBox="0 0 45 45">
+  <g style="opacity:1; fill:none; fill-rule:evenodd; fill-opacity:1; stroke:#000000; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;" transform="translate(0,0.6)">
+    <g style="fill:#000000; stroke:#000000; stroke-linecap:butt;">
+      <path d="M 9,36 C 12.39,35.03 19.11,36.43 22.5,34 C 25.89,36.43 32.61,35.03 36,36 C 36,36 37.65,36.54 39,38 C 38.32,38.97 37.35,38.99 36,38.5 C 32.61,37.53 25.89,38.96 22.5,37.5 C 19.11,38.96 12.39,37.53 9,38.5 C 7.65,38.99 6.68,38.97 6,38 C 7.35,36.54 9,36 9,36 z"/>
+      <path d="M 15,32 C 17.5,34.5 27.5,34.5 30,32 C 30.5,30.5 30,30 30,30 C 30,27.5 27.5,26 27.5,26 C 33,24.5 33.5,14.5 22.5,10.5 C 11.5,14.5 12,24.5 17.5,26 C 17.5,26 15,27.5 15,30 C 15,30 14.5,30.5 15,32 z"/>
+      <path d="M 25 8 A 2.5 2.5 0 1 1  20,8 A 2.5 2.5 0 1 1  25 8 z"/>
+    </g>
+    <path d="M 17.5,26 L 27.5,26 M 15,30 L 30,30 M 22.5,15.5 L 22.5,20.5 M 20,18 L 25,18" style="fill:none; stroke:#ffffff; stroke-linejoin:miter;"/>
+  </g>
+</svg></g>
+<g class="p3"><svg width="60" height="60" viewBox="0 0 45 45">
+  <g style="fill:#000000;stroke:#000000;stroke-width:1.5; stroke-linecap:round;stroke-linejoin:round">
+
+    <path d="M 9,26 C 17.5,24.5 30,24.5 36,26 L 38.5,13.5 L 31,25 L 30.7,10.9 L 25.5,24.5 L 22.5,10 L 19.5,24.5 L 14.3,10.9 L 14,25 L 6.5,13.5 L 9,26 z"
+    style="stroke-linecap:butt;fill:#000000" />
+    <path d="m 9,26 c 0,2 1.5,2 2.5,4 1,1.5 1,1 0.5,3.5 -1.5,1 -1,2.5 -1,2.5 -1.5,1.5 0,2.5 0,2.5 6.5,1 16.5,1 23,0 0,0 1.5,-1 0,-2.5 0,0 0.5,-1.5 -1,-2.5 -0.5,-2.5 -0.5,-2 0.5,-3.5 1,-2 2.5,-2 2.5,-4 -8.5,-1.5 -18.5,-1.5 -27,0 z" />
+    <path d="M 11.5,30 C 15,29 30,29 33.5,30" />
+    <path d="m 12,33.5 c 6,-1 15,-1 21,0" />
+    <circle cx="6" cy="12" r="2" />
+    <circle cx="14" cy="9" r="2" />
+    <circle cx="22.5" cy="8" r="2" />
+    <circle cx="31" cy="9" r="2" />
+    <circle cx="39" cy="12" r="2" />
+    <path d="M 11,38.5 A 35,35 1 0 0 34,38.5"
+    style="fill:none; stroke:#000000;stroke-linecap:butt;" />
+    <g style="fill:none; stroke:#ffffff;">
+      <path d="M 11,29 A 35,35 1 0 1 34,29" />
+      <path d="M 12.5,31.5 L 32.5,31.5" />
+      <path d="M 11.5,34.5 A 35,35 1 0 0 33.5,34.5" />
+      <path d="M 10.5,37.5 A 35,35 1 0 0 34.5,37.5" />
+    </g>
+  </g>
+</svg></g>
+<g class="p4"><svg width="60" height="60" viewBox="0 0 45 45">
+  <g style="fill:none; fill-opacity:1; fill-rule:evenodd; stroke:#000000; stroke-width:1.5; stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;">
+    <path d="M 22.5,11.63 L 22.5,6" style="fill:none; stroke:#000000; stroke-linejoin:miter;" id="path6570"/>
+    <path d="M 22.5,25 C 22.5,25 27,17.5 25.5,14.5 C 25.5,14.5 24.5,12 22.5,12 C 20.5,12 19.5,14.5 19.5,14.5 C 18,17.5 22.5,25 22.5,25" style="fill:#000000;fill-opacity:1; stroke-linecap:butt; stroke-linejoin:miter;"/>
+    <path d="M 12.5,37 C 18,40.5 27,40.5 32.5,37 L 32.5,30 C 32.5,30 41.5,25.5 38.5,19.5 C 34.5,13 25,16 22.5,23.5 L 22.5,27 L 22.5,23.5 C 20,16 10.5,13 6.5,19.5 C 3.5,25.5 12.5,30 12.5,30 L 12.5,37" style="fill:#000000; stroke:#000000;"/>
+    <path d="M 20,8 L 25,8" style="fill:none; stroke:#000000; stroke-linejoin:miter;"/>
+    <path d="M 32,29.5 C 32,29.5 40.5,25.5 38.03,19.85 C 34.15,14 25,18 22.5,24.5 L 22.5,26.6 L 22.5,24.5 C 20,18 10.85,14 6.97,19.85 C 4.5,25.5 13,29.5 13,29.5" style="fill:none; stroke:#ffffff;"/>
+    <path d="M 12.5,30 C 18,27 27,27 32.5,30 M 12.5,33.5 C 18,30.5 27,30.5 32.5,33.5 M 12.5,37 C 18,34 27,34 32.5,37" style="fill:none; stroke:#ffffff;"/>
+  </g>
+</svg></g>
+<g class="p5"><svg width="60" height="60" viewBox="0 0 45 45">
+  <g style="opacity:1; fill:none; fill-rule:evenodd; fill-opacity:1; stroke:#000000; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;" transform="translate(0,0.6)">
+    <g style="fill:#000000; stroke:#000000; stroke-linecap:butt;">
+      <path d="M 9,36 C 12.39,35.03 19.11,36.43 22.5,34 C 25.89,36.43 32.61,35.03 36,36 C 36,36 37.65,36.54 39,38 C 38.32,38.97 37.35,38.99 36,38.5 C 32.61,37.53 25.89,38.96 22.5,37.5 C 19.11,38.96 12.39,37.53 9,38.5 C 7.65,38.99 6.68,38.97 6,38 C 7.35,36.54 9,36 9,36 z"/>
+      <path d="M 15,32 C 17.5,34.5 27.5,34.5 30,32 C 30.5,30.5 30,30 30,30 C 30,27.5 27.5,26 27.5,26 C 33,24.5 33.5,14.5 22.5,10.5 C 11.5,14.5 12,24.5 17.5,26 C 17.5,26 15,27.5 15,30 C 15,30 14.5,30.5 15,32 z"/>
+      <path d="M 25 8 A 2.5 2.5 0 1 1  20,8 A 2.5 2.5 0 1 1  25 8 z"/>
+    </g>
+    <path d="M 17.5,26 L 27.5,26 M 15,30 L 30,30 M 22.5,15.5 L 22.5,20.5 M 20,18 L 25,18" style="fill:none; stroke:#ffffff; stroke-linejoin:miter;"/>
+  </g>
+</svg></g>
+<g class="p6"><svg width="60" height="60" viewBox="0 0 45 45">
+  <g style="opacity:1; fill:none; fill-opacity:1; fill-rule:evenodd; stroke:#000000; stroke-width:1.5; stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;" transform="translate(0,0.3)">
+    <path
+      d="M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18"
+      style="fill:#000000; stroke:#000000;" />
+    <path
+      d="M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10"
+      style="fill:#000000; stroke:#000000;" />
+    <path
+      d="M 9.5 25.5 A 0.5 0.5 0 1 1 8.5,25.5 A 0.5 0.5 0 1 1 9.5 25.5 z"
+      style="fill:#ffffff; stroke:#ffffff;" />
+    <path
+      d="M 15 15.5 A 0.5 1.5 0 1 1  14,15.5 A 0.5 1.5 0 1 1  15 15.5 z"
+      transform="matrix(0.866,0.5,-0.5,0.866,9.693,-5.173)"
+      style="fill:#ffffff; stroke:#ffffff;" />
+    <path
+      d="M 24.55,10.4 L 24.1,11.85 L 24.6,12 C 27.75,13 30.25,14.49 32.5,18.75 C 34.75,23.01 35.75,29.06 35.25,39 L 35.2,39.5 L 37.45,39.5 L 37.5,39 C 38,28.94 36.62,22.15 34.25,17.66 C 31.88,13.17 28.46,11.02 25.06,10.5 L 24.55,10.4 z "
+      style="fill:#ffffff; stroke:none;" />
+  </g>
+</svg></g>
+<g class="p7"><svg width="60" height="60" viewBox="0 0 45 45">
+  <g style="opacity:1; fill:#000000; fill-opacity:1; fill-rule:evenodd; stroke:#000000; stroke-width:1.5; stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;" transform="translate(0,0.3)">
+    <path
+      d="M 9,39 L 36,39 L 36,36 L 9,36 L 9,39 z "
+      style="stroke-linecap:butt;" />
+    <path
+      d="M 12.5,32 L 14,29.5 L 31,29.5 L 32.5,32 L 12.5,32 z "
+      style="stroke-linecap:butt;" />
+    <path
+      d="M 12,36 L 12,32 L 33,32 L 33,36 L 12,36 z "
+      style="stroke-linecap:butt;" />
+    <path
+      d="M 14,29.5 L 14,16.5 L 31,16.5 L 31,29.5 L 14,29.5 z "
+      style="stroke-linecap:butt;stroke-linejoin:miter;" />
+    <path
+      d="M 14,16.5 L 11,14 L 34,14 L 31,16.5 L 14,16.5 z "
+      style="stroke-linecap:butt;" />
+    <path
+      d="M 11,14 L 11,9 L 15,9 L 15,11 L 20,11 L 20,9 L 25,9 L 25,11 L 30,11 L 30,9 L 34,9 L 34,14 L 11,14 z "
+      style="stroke-linecap:butt;" />
+    <path
+      d="M 12,35.5 L 33,35.5 L 33,35.5"
+      style="fill:none; stroke:#ffffff; stroke-width:1; stroke-linejoin:miter;" />
+    <path
+      d="M 13,31.5 L 32,31.5"
+      style="fill:none; stroke:#ffffff; stroke-width:1; stroke-linejoin:miter;" />
+    <path
+      d="M 14,29.5 L 31,29.5"
+      style="fill:none; stroke:#ffffff; stroke-width:1; stroke-linejoin:miter;" />
+    <path
+      d="M 14,16.5 L 31,16.5"
+      style="fill:none; stroke:#ffffff; stroke-width:1; stroke-linejoin:miter;" />
+    <path
+      d="M 11,14 L 34,14"
+      style="fill:none; stroke:#ffffff; stroke-width:1; stroke-linejoin:miter;" />
+  </g>
+</svg></g>
+<g class="p8"><svg width="60" height="60" viewBox="0 0 45 45">
+  <path d="m 22.5,9 c -2.21,0 -4,1.79 -4,4 0,0.89 0.29,1.71 0.78,2.38 C 17.33,16.5 16,18.59 16,21 c 0,2.03 0.94,3.84 2.41,5.03 C 15.41,27.09 11,31.58 11,39.5 H 34 C 34,31.58 29.59,27.09 26.59,26.03 28.06,24.84 29,23.03 29,21 29,18.59 27.67,16.5 25.72,15.38 26.21,14.71 26.5,13.89 26.5,13 c 0,-2.21 -1.79,-4 -4,-4 z" style="opacity:1; fill:#000000; fill-opacity:1; fill-rule:nonzero; stroke:#000000; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:miter; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;"/>
+</svg></g>
+<g class="p9"><svg width="60" height="60" viewBox="0 0 45 45">
+  <path d="m 22.5,9 c -2.21,0 -4,1.79 -4,4 0,0.89 0.29,1.71 0.78,2.38 C 17.33,16.5 16,18.59 16,21 c 0,2.03 0.94,3.84 2.41,5.03 C 15.41,27.09 11,31.58 11,39.5 H 34 C 34,31.58 29.59,27.09 26.59,26.03 28.06,24.84 29,23.03 29,21 29,18.59 27.67,16.5 25.72,15.38 26.21,14.71 26.5,13.89 26.5,13 c 0,-2.21 -1.79,-4 -4,-4 z" style="opacity:1; fill:#000000; fill-opacity:1; fill-rule:nonzero; stroke:#000000; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:miter; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;"/>
+</svg></g>
+<g class="p10"><svg width="60" height="60" viewBox="0 0 45 45">
+  <path d="m 22.5,9 c -2.21,0 -4,1.79 -4,4 0,0.89 0.29,1.71 0.78,2.38 C 17.33,16.5 16,18.59 16,21 c 0,2.03 0.94,3.84 2.41,5.03 C 15.41,27.09 11,31.58 11,39.5 H 34 C 34,31.58 29.59,27.09 26.59,26.03 28.06,24.84 29,23.03 29,21 29,18.59 27.67,16.5 25.72,15.38 26.21,14.71 26.5,13.89 26.5,13 c 0,-2.21 -1.79,-4 -4,-4 z" style="opacity:1; fill:#000000; fill-opacity:1; fill-rule:nonzero; stroke:#000000; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:miter; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;"/>
+</svg></g>
+<g class="p11"><svg width="60" height="60" viewBox="0 0 45 45">
+  <path d="m 22.5,9 c -2.21,0 -4,1.79 -4,4 0,0.89 0.29,1.71 0.78,2.38 C 17.33,16.5 16,18.59 16,21 c 0,2.03 0.94,3.84 2.41,5.03 C 15.41,27.09 11,31.58 11,39.5 H 34 C 34,31.58 29.59,27.09 26.59,26.03 28.06,24.84 29,23.03 29,21 29,18.59 27.67,16.5 25.72,15.38 26.21,14.71 26.5,13.89 26.5,13 c 0,-2.21 -1.79,-4 -4,-4 z" style="opacity:1; fill:#000000; fill-opacity:1; fill-rule:nonzero; stroke:#000000; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:miter; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;"/>
+</svg></g>
+<g class="p12"><svg width="60" height="60" viewBox="0 0 45 45">
+  <path d="m 22.5,9 c -2.21,0 -4,1.79 -4,4 0,0.89 0.29,1.71 0.78,2.38 C 17.33,16.5 16,18.59 16,21 c 0,2.03 0.94,3.84 2.41,5.03 C 15.41,27.09 11,31.58 11,39.5 H 34 C 34,31.58 29.59,27.09 26.59,26.03 28.06,24.84 29,23.03 29,21 29,18.59 27.67,16.5 25.72,15.38 26.21,14.71 26.5,13.89 26.5,13 c 0,-2.21 -1.79,-4 -4,-4 z" style="opacity:1; fill:#000000; fill-opacity:1; fill-rule:nonzero; stroke:#000000; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:miter; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;"/>
+</svg></g>
+<g class="p13"><svg width="60" height="60" viewBox="0 0 45 45">
+  <path d="m 22.5,9 c -2.21,0 -4,1.79 -4,4 0,0.89 0.29,1.71 0.78,2.38 C 17.33,16.5 16,18.59 16,21 c 0,2.03 0.94,3.84 2.41,5.03 C 15.41,27.09 11,31.58 11,39.5 H 34 C 34,31.58 29.59,27.09 26.59,26.03 28.06,24.84 29,23.03 29,21 29,18.59 27.67,16.5 25.72,15.38 26.21,14.71 26.5,13.89 26.5,13 c 0,-2.21 -1.79,-4 -4,-4 z" style="opacity:1; fill:#000000; fill-opacity:1; fill-rule:nonzero; stroke:#000000; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:miter; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;"/>
+</svg></g>
+<g class="p14"><svg width="60" height="60" viewBox="0 0 45 45">
+  <path d="m 22.5,9 c -2.21,0 -4,1.79 -4,4 0,0.89 0.29,1.71 0.78,2.38 C 17.33,16.5 16,18.59 16,21 c 0,2.03 0.94,3.84 2.41,5.03 C 15.41,27.09 11,31.58 11,39.5 H 34 C 34,31.58 29.59,27.09 26.59,26.03 28.06,24.84 29,23.03 29,21 29,18.59 27.67,16.5 25.72,15.38 26.21,14.71 26.5,13.89 26.5,13 c 0,-2.21 -1.79,-4 -4,-4 z" style="opacity:1; fill:#000000; fill-opacity:1; fill-rule:nonzero; stroke:#000000; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:miter; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;"/>
+</svg></g>
+<g class="p15"><svg width="60" height="60" viewBox="0 0 45 45">
+  <path d="m 22.5,9 c -2.21,0 -4,1.79 -4,4 0,0.89 0.29,1.71 0.78,2.38 C 17.33,16.5 16,18.59 16,21 c 0,2.03 0.94,3.84 2.41,5.03 C 15.41,27.09 11,31.58 11,39.5 H 34 C 34,31.58 29.59,27.09 26.59,26.03 28.06,24.84 29,23.03 29,21 29,18.59 27.67,16.5 25.72,15.38 26.21,14.71 26.5,13.89 26.5,13 c 0,-2.21 -1.79,-4 -4,-4 z" style="opacity:1; fill:#000000; fill-opacity:1; fill-rule:nonzero; stroke:#000000; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:miter; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;"/>
+</svg></g>
+<g class="p16"><svg width="60" height="60" viewBox="0 0 45 45">
+  <path d="m 22.5,9 c -2.21,0 -4,1.79 -4,4 0,0.89 0.29,1.71 0.78,2.38 C 17.33,16.5 16,18.59 16,21 c 0,2.03 0.94,3.84 2.41,5.03 C 15.41,27.09 11,31.58 11,39.5 H 34 C 34,31.58 29.59,27.09 26.59,26.03 28.06,24.84 29,23.03 29,21 29,18.59 27.67,16.5 25.72,15.38 26.21,14.71 26.5,13.89 26.5,13 c 0,-2.21 -1.79,-4 -4,-4 z" style="opacity:1; fill:#ffffff; fill-opacity:1; fill-rule:nonzero; stroke:#000000; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:miter; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;"/>
+</svg></g>
+<g class="p17"><svg width="60" height="60" viewBox="0 0 45 45">
+  <path d="m 22.5,9 c -2.21,0 -4,1.79 -4,4 0,0.89 0.29,1.71 0.78,2.38 C 17.33,16.5 16,18.59 16,21 c 0,2.03 0.94,3.84 2.41,5.03 C 15.41,27.09 11,31.58 11,39.5 H 34 C 34,31.58 29.59,27.09 26.59,26.03 28.06,24.84 29,23.03 29,21 29,18.59 27.67,16.5 25.72,15.38 26.21,14.71 26.5,13.89 26.5,13 c 0,-2.21 -1.79,-4 -4,-4 z" style="opacity:1; fill:#ffffff; fill-opacity:1; fill-rule:nonzero; stroke:#000000; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:miter; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;"/>
+</svg></g>
+<g class="p18"><svg width="60" height="60" viewBox="0 0 45 45">
+  <path d="m 22.5,9 c -2.21,0 -4,1.79 -4,4 0,0.89 0.29,1.71 0.78,2.38 C 17.33,16.5 16,18.59 16,21 c 0,2.03 0.94,3.84 2.41,5.03 C 15.41,27.09 11,31.58 11,39.5 H 34 C 34,31.58 29.59,27.09 26.59,26.03 28.06,24.84 29,23.03 29,21 29,18.59 27.67,16.5 25.72,15.38 26.21,14.71 26.5,13.89 26.5,13 c 0,-2.21 -1.79,-4 -4,-4 z" style="opacity:1; fill:#ffffff; fill-opacity:1; fill-rule:nonzero; stroke:#000000; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:miter; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;"/>
+</svg></g>
+<g class="p19"><svg width="60" height="60" viewBox="0 0 45 45">
+  <path d="m 22.5,9 c -2.21,0 -4,1.79 -4,4 0,0.89 0.29,1.71 0.78,2.38 C 17.33,16.5 16,18.59 16,21 c 0,2.03 0.94,3.84 2.41,5.03 C 15.41,27.09 11,31.58 11,39.5 H 34 C 34,31.58 29.59,27.09 26.59,26.03 28.06,24.84 29,23.03 29,21 29,18.59 27.67,16.5 25.72,15.38 26.21,14.71 26.5,13.89 26.5,13 c 0,-2.21 -1.79,-4 -4,-4 z" style="opacity:1; fill:#ffffff; fill-opacity:1; fill-rule:nonzero; stroke:#000000; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:miter; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;"/>
+</svg></g>
+<g class="p20"><svg width="60" height="60" viewBox="0 0 45 45">
+  <path d="m 22.5,9 c -2.21,0 -4,1.79 -4,4 0,0.89 0.29,1.71 0.78,2.38 C 17.33,16.5 16,18.59 16,21 c 0,2.03 0.94,3.84 2.41,5.03 C 15.41,27.09 11,31.58 11,39.5 H 34 C 34,31.58 29.59,27.09 26.59,26.03 28.06,24.84 29,23.03 29,21 29,18.59 27.67,16.5 25.72,15.38 26.21,14.71 26.5,13.89 26.5,13 c 0,-2.21 -1.79,-4 -4,-4 z" style="opacity:1; fill:#ffffff; fill-opacity:1; fill-rule:nonzero; stroke:#000000; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:miter; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;"/>
+</svg></g>
+<g class="p21"><svg width="60" height="60" viewBox="0 0 45 45">
+  <path d="m 22.5,9 c -2.21,0 -4,1.79 -4,4 0,0.89 0.29,1.71 0.78,2.38 C 17.33,16.5 16,18.59 16,21 c 0,2.03 0.94,3.84 2.41,5.03 C 15.41,27.09 11,31.58 11,39.5 H 34 C 34,31.58 29.59,27.09 26.59,26.03 28.06,24.84 29,23.03 29,21 29,18.59 27.67,16.5 25.72,15.38 26.21,14.71 26.5,13.89 26.5,13 c 0,-2.21 -1.79,-4 -4,-4 z" style="opacity:1; fill:#ffffff; fill-opacity:1; fill-rule:nonzero; stroke:#000000; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:miter; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;"/>
+</svg></g>
+<g class="p22"><svg width="60" height="60" viewBox="0 0 45 45">
+  <path d="m 22.5,9 c -2.21,0 -4,1.79 -4,4 0,0.89 0.29,1.71 0.78,2.38 C 17.33,16.5 16,18.59 16,21 c 0,2.03 0.94,3.84 2.41,5.03 C 15.41,27.09 11,31.58 11,39.5 H 34 C 34,31.58 29.59,27.09 26.59,26.03 28.06,24.84 29,23.03 29,21 29,18.59 27.67,16.5 25.72,15.38 26.21,14.71 26.5,13.89 26.5,13 c 0,-2.21 -1.79,-4 -4,-4 z" style="opacity:1; fill:#ffffff; fill-opacity:1; fill-rule:nonzero; stroke:#000000; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:miter; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;"/>
+</svg></g>
+<g class="p23"><svg width="60" height="60" viewBox="0 0 45 45">
+  <path d="m 22.5,9 c -2.21,0 -4,1.79 -4,4 0,0.89 0.29,1.71 0.78,2.38 C 17.33,16.5 16,18.59 16,21 c 0,2.03 0.94,3.84 2.41,5.03 C 15.41,27.09 11,31.58 11,39.5 H 34 C 34,31.58 29.59,27.09 26.59,26.03 28.06,24.84 29,23.03 29,21 29,18.59 27.67,16.5 25.72,15.38 26.21,14.71 26.5,13.89 26.5,13 c 0,-2.21 -1.79,-4 -4,-4 z" style="opacity:1; fill:#ffffff; fill-opacity:1; fill-rule:nonzero; stroke:#000000; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:miter; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;"/>
+</svg></g>
+<g class="p24"><svg width="60" height="60" viewBox="0 0 45 45">
+  <g style="opacity:1; fill:#ffffff; fill-opacity:1; fill-rule:evenodd; stroke:#000000; stroke-width:1.5; stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;" transform="translate(0,0.3)">
+    <path
+      d="M 9,39 L 36,39 L 36,36 L 9,36 L 9,39 z "
+      style="stroke-linecap:butt;" />
+    <path
+      d="M 12,36 L 12,32 L 33,32 L 33,36 L 12,36 z "
+      style="stroke-linecap:butt;" />
+    <path
+      d="M 11,14 L 11,9 L 15,9 L 15,11 L 20,11 L 20,9 L 25,9 L 25,11 L 30,11 L 30,9 L 34,9 L 34,14"
+      style="stroke-linecap:butt;" />
+    <path
+      d="M 34,14 L 31,17 L 14,17 L 11,14" />
+    <path
+      d="M 31,17 L 31,29.5 L 14,29.5 L 14,17"
+      style="stroke-linecap:butt; stroke-linejoin:miter;" />
+    <path
+      d="M 31,29.5 L 32.5,32 L 12.5,32 L 14,29.5" />
+    <path
+      d="M 11,14 L 34,14"
+      style="fill:none; stroke:#000000; stroke-linejoin:miter;" />
+  </g>
+</svg></g>
+<g class="p25"><svg width="60" height="60" viewBox="0 0 45 45">
+  <g style="opacity:1; fill:none; fill-opacity:1; fill-rule:evenodd; stroke:#000000; stroke-width:1.5; stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;" transform="translate(0,0.3)">
+    <path
+      d="M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18"
+      style="fill:#ffffff; stroke:#000000;" />
+    <path
+      d="M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10"
+      style="fill:#ffffff; stroke:#000000;" />
+    <path
+      d="M 9.5 25.5 A 0.5 0.5 0 1 1 8.5,25.5 A 0.5 0.5 0 1 1 9.5 25.5 z"
+      style="fill:#000000; stroke:#000000;" />
+    <path
+      d="M 15 15.5 A 0.5 1.5 0 1 1  14,15.5 A 0.5 1.5 0 1 1  15 15.5 z"
+      transform="matrix(0.866,0.5,-0.5,0.866,9.693,-5.173)"
+      style="fill:#000000; stroke:#000000;" />
+  </g>
+</svg></g>
+<g class="p26"><svg width="60" height="60" viewBox="0 0 45 45">
+  <g style="opacity:1; fill:none; fill-rule:evenodd; fill-opacity:1; stroke:#000000; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;" transform="translate(0,0.6)">
+    <g style="fill:#ffffff; stroke:#000000; stroke-linecap:butt;">
+      <path d="M 9,36 C 12.39,35.03 19.11,36.43 22.5,34 C 25.89,36.43 32.61,35.03 36,36 C 36,36 37.65,36.54 39,38 C 38.32,38.97 37.35,38.99 36,38.5 C 32.61,37.53 25.89,38.96 22.5,37.5 C 19.11,38.96 12.39,37.53 9,38.5 C 7.65,38.99 6.68,38.97 6,38 C 7.35,36.54 9,36 9,36 z"/>
+      <path d="M 15,32 C 17.5,34.5 27.5,34.5 30,32 C 30.5,30.5 30,30 30,30 C 30,27.5 27.5,26 27.5,26 C 33,24.5 33.5,14.5 22.5,10.5 C 11.5,14.5 12,24.5 17.5,26 C 17.5,26 15,27.5 15,30 C 15,30 14.5,30.5 15,32 z"/>
+      <path d="M 25 8 A 2.5 2.5 0 1 1  20,8 A 2.5 2.5 0 1 1  25 8 z"/>
+    </g>
+    <path d="M 17.5,26 L 27.5,26 M 15,30 L 30,30 M 22.5,15.5 L 22.5,20.5 M 20,18 L 25,18" style="fill:none; stroke:#000000; stroke-linejoin:miter;"/>
+  </g>
+</svg></g>
+<g class="p27"><svg width="60" height="60" viewBox="0 0 45 45">
+  <g style="fill:#ffffff;stroke:#000000;stroke-width:1.5;stroke-linejoin:round">
+    <path d="M 9,26 C 17.5,24.5 30,24.5 36,26 L 38.5,13.5 L 31,25 L 30.7,10.9 L 25.5,24.5 L 22.5,10 L 19.5,24.5 L 14.3,10.9 L 14,25 L 6.5,13.5 L 9,26 z"/>
+    <path d="M 9,26 C 9,28 10.5,28 11.5,30 C 12.5,31.5 12.5,31 12,33.5 C 10.5,34.5 11,36 11,36 C 9.5,37.5 11,38.5 11,38.5 C 17.5,39.5 27.5,39.5 34,38.5 C 34,38.5 35.5,37.5 34,36 C 34,36 34.5,34.5 33,33.5 C 32.5,31 32.5,31.5 33.5,30 C 34.5,28 36,28 36,26 C 27.5,24.5 17.5,24.5 9,26 z"/>
+    <path d="M 11.5,30 C 15,29 30,29 33.5,30" style="fill:none"/>
+    <path d="M 12,33.5 C 18,32.5 27,32.5 33,33.5" style="fill:none"/>
+    <circle cx="6" cy="12" r="2" />
+    <circle cx="14" cy="9" r="2" />
+    <circle cx="22.5" cy="8" r="2" />
+    <circle cx="31" cy="9" r="2" />
+    <circle cx="39" cy="12" r="2" />
+  </g>
+</svg></g>
+<g class="p28"><svg width="60" height="60" viewBox="0 0 45 45">
+  <g fill="none" fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+    <path stroke-linejoin="miter" d="M22.5 11.63V6M20 8h5"/>
+    <path fill="#fff" stroke-linecap="butt" stroke-linejoin="miter" d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/>
+    <path fill="#fff" d="M12.5 37c5.5 3.5 14.5 3.5 20 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-2.5-7.5-12-10.5-16-4-3 6 6 10.5 6 10.5v7"/>
+    <path d="M12.5 30c5.5-3 14.5-3 20 0m-20 3.5c5.5-3 14.5-3 20 0m-20 3.5c5.5-3 14.5-3 20 0"/>
+  </g>
+</svg></g>
+<g class="p29"><svg width="60" height="60" viewBox="0 0 45 45">
+  <g style="opacity:1; fill:none; fill-rule:evenodd; fill-opacity:1; stroke:#000000; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;" transform="translate(0,0.6)">
+    <g style="fill:#ffffff; stroke:#000000; stroke-linecap:butt;">
+      <path d="M 9,36 C 12.39,35.03 19.11,36.43 22.5,34 C 25.89,36.43 32.61,35.03 36,36 C 36,36 37.65,36.54 39,38 C 38.32,38.97 37.35,38.99 36,38.5 C 32.61,37.53 25.89,38.96 22.5,37.5 C 19.11,38.96 12.39,37.53 9,38.5 C 7.65,38.99 6.68,38.97 6,38 C 7.35,36.54 9,36 9,36 z"/>
+      <path d="M 15,32 C 17.5,34.5 27.5,34.5 30,32 C 30.5,30.5 30,30 30,30 C 30,27.5 27.5,26 27.5,26 C 33,24.5 33.5,14.5 22.5,10.5 C 11.5,14.5 12,24.5 17.5,26 C 17.5,26 15,27.5 15,30 C 15,30 14.5,30.5 15,32 z"/>
+      <path d="M 25 8 A 2.5 2.5 0 1 1  20,8 A 2.5 2.5 0 1 1  25 8 z"/>
+    </g>
+    <path d="M 17.5,26 L 27.5,26 M 15,30 L 30,30 M 22.5,15.5 L 22.5,20.5 M 20,18 L 25,18" style="fill:none; stroke:#000000; stroke-linejoin:miter;"/>
+  </g>
+</svg></g>
+<g class="p30"><svg width="60" height="60" viewBox="0 0 45 45">
+  <g style="opacity:1; fill:none; fill-opacity:1; fill-rule:evenodd; stroke:#000000; stroke-width:1.5; stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;" transform="translate(0,0.3)">
+    <path
+      d="M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18"
+      style="fill:#ffffff; stroke:#000000;" />
+    <path
+      d="M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10"
+      style="fill:#ffffff; stroke:#000000;" />
+    <path
+      d="M 9.5 25.5 A 0.5 0.5 0 1 1 8.5,25.5 A 0.5 0.5 0 1 1 9.5 25.5 z"
+      style="fill:#000000; stroke:#000000;" />
+    <path
+      d="M 15 15.5 A 0.5 1.5 0 1 1  14,15.5 A 0.5 1.5 0 1 1  15 15.5 z"
+      transform="matrix(0.866,0.5,-0.5,0.866,9.693,-5.173)"
+      style="fill:#000000; stroke:#000000;" />
+  </g>
+</svg></g>
+<g class="p31"><svg width="60" height="60" viewBox="0 0 45 45">
+  <g style="opacity:1; fill:#ffffff; fill-opacity:1; fill-rule:evenodd; stroke:#000000; stroke-width:1.5; stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;" transform="translate(0,0.3)">
+    <path
+      d="M 9,39 L 36,39 L 36,36 L 9,36 L 9,39 z "
+      style="stroke-linecap:butt;" />
+    <path
+      d="M 12,36 L 12,32 L 33,32 L 33,36 L 12,36 z "
+      style="stroke-linecap:butt;" />
+    <path
+      d="M 11,14 L 11,9 L 15,9 L 15,11 L 20,11 L 20,9 L 25,9 L 25,11 L 30,11 L 30,9 L 34,9 L 34,14"
+      style="stroke-linecap:butt;" />
+    <path
+      d="M 34,14 L 31,17 L 14,17 L 11,14" />
+    <path
+      d="M 31,17 L 31,29.5 L 14,29.5 L 14,17"
+      style="stroke-linecap:butt; stroke-linejoin:miter;" />
+    <path
+      d="M 31,29.5 L 32.5,32 L 12.5,32 L 14,29.5" />
+    <path
+      d="M 11,14 L 34,14"
+      style="fill:none; stroke:#000000; stroke-linejoin:miter;" />
+  </g>
+</svg></g>
+</g>
+</svg>

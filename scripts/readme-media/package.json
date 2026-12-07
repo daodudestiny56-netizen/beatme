@@ -1,0 +1,9 @@
+{
+  "name": "beatme-readme-media",
+  "private": true,
+  "type": "module",
+  "description": "Generators for the README animations",
+  "dependencies": {
+    "chess.js": "1.4.0"
+  }
+}

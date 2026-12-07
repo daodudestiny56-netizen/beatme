@@ -21,10 +21,7 @@ function BountyRow({ bounty, meId }: { bounty: Bounty; meId: string | undefined 
       : `/b/${bounty.id}`;
   return (
     <li>
-      <Link
-        href={href}
-        className="flex items-center gap-3 rounded-lg border border-white/[0.07] bg-ink-850 p-3 transition hover:border-white/20"
-      >
+      <Link href={href} className="surface surface-lift flex items-center gap-3 rounded-lg p-3">
         {other ? (
           <Avatar name={other.displayName} id={other.id} />
         ) : (
@@ -90,7 +87,7 @@ export function GamesTab() {
             <li key={game.id}>
               <button
                 onClick={() => setPicked(game)}
-                className="flex h-full w-full flex-col items-start rounded-lg border border-white/[0.07] bg-ink-850 p-4 text-left transition hover:border-mint/50 hover:bg-ink-800"
+                className="surface surface-lift flex h-full w-full flex-col items-start rounded-lg p-4 text-left"
               >
                 <span className="font-semibold text-ink-50">{game.name}</span>
                 <span className="mt-1 text-xs leading-snug text-ink-400">{game.tagline}</span>

@@ -149,9 +149,19 @@
       radial-gradient(60% 40% at 50% 110%, rgb(24 239 177 / 0.1) 0%, transparent 70%);
   }
 
-  /* Hairline card on a near-black surface. */
+  /*
+   * Hairline card on a near-black surface. On hover a soft light follows the pointer (--mx/--my are
+   * set by trackCardLight in main.tsx) and the edge brightens. `.surface-lift` cards also rise.
+   */
   .surface {
+    --spot: 0;
     background:
+      radial-gradient(
+        380px circle at var(--mx, 50%) var(--my, -20%),
+        rgb(255 255 255 / calc(0.07 * var(--spot))),
+        rgb(24 239 177 / calc(0.025 * var(--spot))) 40%,
+        transparent 70%
+      ),
       linear-gradient(
         160deg,
         rgb(255 255 255 / 0.045),
@@ -161,6 +171,87 @@
       var(--color-ink-850);
     border: 1px solid rgb(255 255 255 / 0.07);
     border-radius: var(--radius-lg);
+    transition:
+      --spot 0.5s var(--ease-out-expo),
+      border-color 0.5s var(--ease-out-expo),
+      box-shadow 0.6s var(--ease-out-expo),
+      transform 0.6s var(--ease-out-expo);
+  }
+  .surface:hover {
+    --spot: 1;
+    border-color: rgb(255 255 255 / 0.14);
+  }
+  .surface-lift:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 24px 48px -24px rgb(0 0 0 / 0.9),
+      0 0 0 1px rgb(24 239 177 / 0.06);
+  }
+
+  /* The travelling border light on every button (see <Beam> in ui/Button.tsx). */
+  .beam {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    border-radius: inherit;
+  }
+  .btn-secondary .beam {
+    inset: -1px;
+    width: calc(100% + 2px);
+    height: calc(100% + 2px);
+  }
+  .beam rect {
+    x: 0.75px;
+    y: 0.75px;
+    width: calc(100% - 1.5px);
+    height: calc(100% - 1.5px);
+    rx: 999px;
+    fill: none;
+    stroke-linecap: round;
+    stroke-dasharray: 16 84;
+    animation: beam-lap 3.6s linear infinite;
+    animation-delay: var(--lap-offset, 0ms);
+  }
+  .beam-line {
+    stroke-width: 1.5px;
+  }
+  .beam-glow {
+    stroke-width: 4px;
+    filter: blur(3px);
+    opacity: 0.55;
+  }
+  .btn-primary .beam rect {
+    stroke: rgb(255 255 255 / 0.95);
+  }
+  .btn-primary .beam-glow {
+    opacity: 0.7;
+  }
+  .btn-secondary .beam rect {
+    stroke: var(--color-mint);
+  }
+  .btn-light .beam rect {
+    stroke: var(--color-mint-deep);
+  }
+  .btn-ghost .beam rect {
+    stroke: rgb(255 255 255 / 0.5);
+  }
+  .btn-ghost .beam {
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-out-expo);
+  }
+  .btn-ghost:hover .beam {
+    opacity: 1;
+  }
+  :disabled > .beam {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .beam {
+      display: none;
+    }
   }
 
   /* Thin grid lines, used behind sections like the board in the hero. */
@@ -194,6 +285,22 @@
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Registered so the card spotlight can fade rather than snap. */
+@property --spot {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes beam-lap {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }
 

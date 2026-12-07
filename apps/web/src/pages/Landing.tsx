@@ -5,7 +5,7 @@ import { Link } from "wouter";
 import { InstallButton } from "../pwa/InstallButton.js";
 import { BoardBoundary, BoardPlaceholder } from "./hero-chess/BoardPlaceholder.js";
 import { Badge } from "../ui/Badge.js";
-import { ButtonLink } from "../ui/Button.js";
+import { Beam, ButtonLink } from "../ui/Button.js";
 import { Logo, LogoMark } from "../ui/Logo.js";
 
 function usePrefersReducedMotion() {
@@ -94,9 +94,10 @@ function Nav() {
         </span>
         <Link
           href="/app"
-          className="ml-1 inline-flex h-10 items-center rounded-full bg-ink-50 px-5 text-[14px] font-semibold text-ink-950 transition-all duration-500 ease-out-expo group-hover:px-7 hover:bg-white"
+          className="btn-light relative isolate ml-1 inline-flex h-10 items-center rounded-full bg-ink-50 px-5 text-[14px] font-semibold text-ink-950 transition-all duration-500 ease-out-expo group-hover:px-7 hover:bg-white"
         >
           Open app
+          <Beam />
         </Link>
       </nav>
     </header>
@@ -138,29 +139,6 @@ function Hero() {
           <HeroBoard />
         </div>
       </div>
-    </section>
-  );
-}
-
-const PROOF = [
-  { value: "0.3 s", label: "From checkmate to paid, measured on testnet" },
-  { value: "10", label: "Games, from Ayo to Battleship" },
-  { value: "0 CKB", label: "Held by us. The pot sits in a Fiber hold invoice" },
-];
-
-function Proof() {
-  return (
-    <section className="border-y border-white/[0.06]">
-      <dl className="mx-auto grid max-w-6xl divide-white/[0.06] px-5 sm:grid-cols-3 sm:divide-x">
-        {PROOF.map((item) => (
-          <div key={item.value} className="py-8 sm:px-8 sm:first:pl-0">
-            <dt className="font-display text-4xl font-medium tracking-[-0.04em] text-ink-50">
-              {item.value}
-            </dt>
-            <dd className="mt-2 text-sm text-ink-400">{item.label}</dd>
-          </div>
-        ))}
-      </dl>
     </section>
   );
 }
@@ -209,8 +187,8 @@ function HowItWorks() {
       </SectionHeading>
       <ol className="mt-14 grid gap-3 md:grid-cols-3">
         {STEPS.map((step, i) => (
-          <li key={step.title} className="surface p-7">
-            <span className="inline-flex size-8 items-center justify-center rounded-full border border-mint/30 text-sm font-semibold text-mint">
+          <li key={step.title} className="surface surface-lift p-7">
+            <span className="inline-flex size-8 items-center justify-center rounded-full border border-mint/20 text-sm font-semibold text-mint/85">
               {i + 1}
             </span>
             <h3 className="mt-6 text-2xl text-ink-50">{step.title}</h3>
@@ -237,10 +215,7 @@ function Games() {
         </SectionHeading>
         <ul className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {GAME_LIST.map((game) => (
-            <li
-              key={game.id}
-              className="surface flex flex-col p-6 transition hover:border-white/20"
-            >
+            <li key={game.id} className="surface surface-lift flex flex-col p-6">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-semibold tracking-[0.12em] text-ink-500 uppercase">
                   {TIER_LABEL[game.tier]}
@@ -288,7 +263,7 @@ function FairPlay() {
       <SectionHeading eyebrow="Fair by design" title="Built so the money is never in doubt." />
       <div className="mt-14 grid gap-3 sm:grid-cols-2">
         {PRINCIPLES.map((p) => (
-          <div key={p.title} className="surface p-7">
+          <div key={p.title} className="surface surface-lift p-7">
             <h3 className="text-xl text-ink-50">{p.title}</h3>
             <p className="mt-3 leading-relaxed text-ink-300">{p.body}</p>
           </div>
@@ -440,7 +415,6 @@ export function Landing() {
       <Nav />
       <main>
         <Hero />
-        <Proof />
         <HowItWorks />
         <Games />
         <FairPlay />

@@ -110,15 +110,16 @@ function Hero() {
       <div className="grid-lines absolute inset-0 opacity-60" aria-hidden />
       <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-32 pb-20 md:grid-cols-[1.15fr_1fr] md:gap-16 md:pt-40 md:pb-28">
         <div className="animate-rise">
-          <h1 className="text-[2.9rem] sm:text-6xl md:text-[4.6rem]">
+          {/* Always two lines. "Get paid in seconds." is 8.76 times the font size wide, so the
+              size follows the column: the full width on phones, the left column from md up. */}
+          <h1 className="text-[clamp(1.9rem,9.6vw,4rem)] whitespace-nowrap md:text-[clamp(2.2rem,4.8vw,4.2rem)]">
             <span className="text-fade">Beat me.</span>
             <br />
             <span className="text-mint">Get paid in seconds.</span>
           </h1>
-          <p className="mt-6 max-w-lg text-lg leading-relaxed font-[380] text-ink-300">
-            The games we grew up playing, now with a CKB bounty on the line. Challenge anyone to
-            Ayo, draughts, Ludo or chess. Beat the challenger and you&apos;re paid over Fiber the
-            moment the game ends. Lose, and you&apos;ve risked nothing.
+          <p className="mt-6 max-w-[33rem] text-lg leading-relaxed font-[380] text-ink-300">
+            Challengers lock a CKB bounty on Fiber. Beat them at chess, Ayo or draughts and
+            it&apos;s yours the moment the game ends.
           </p>
           <div className="mt-9 flex flex-wrap items-start gap-3">
             <InstallButton />

@@ -203,12 +203,8 @@
     width: calc(100% + 2px);
     height: calc(100% + 2px);
   }
+  /* Its shape (the button's own pill outline) is measured and set in ui/Button.tsx. */
   .beam rect {
-    x: 0.75px;
-    y: 0.75px;
-    width: calc(100% - 1.5px);
-    height: calc(100% - 1.5px);
-    rx: 999px;
     fill: none;
     stroke-linecap: round;
     stroke-dasharray: 16 84;

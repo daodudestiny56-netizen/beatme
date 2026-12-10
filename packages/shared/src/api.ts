@@ -36,6 +36,27 @@ export const MeResponseSchema = z.object({ me: MeSchema });
 
 export const ConfirmAgeRequestSchema = z.object({ confirmed: z.literal(true) });
 
+/** Letters in any script (with tone marks), digits, spaces and ' . _ - ; 2 to 24 characters. */
+export const DisplayNameSchema = z
+  .string()
+  .trim()
+  .min(2, "Use at least 2 characters")
+  .max(24, "Use at most 24 characters")
+  .regex(/^[\p{L}\p{N}][\p{L}\p{M}\p{N} '._-]*$/u, "Use letters, numbers, spaces, ' . _ or -");
+
+export const UpdateProfileRequestSchema = z.object({ displayName: DisplayNameSchema });
+
+/** The signed-in player's record. Void games (no-shows, flagged) are not counted. */
+export const PlayerStatsSchema = z.object({
+  played: z.number().int().nonnegative(),
+  won: z.number().int().nonnegative(),
+  lost: z.number().int().nonnegative(),
+  drawn: z.number().int().nonnegative(),
+  /** Bounties this player won and was paid over Fiber. */
+  earned: ShannonsSchema,
+});
+export type PlayerStats = z.infer<typeof PlayerStatsSchema>;
+
 // ---------------------------------------------------------------------------
 // Wallet
 // ---------------------------------------------------------------------------
@@ -157,6 +178,20 @@ export const API_ROUTES = {
     auth: true,
     request: ConfirmAgeRequestSchema,
     response: MeResponseSchema,
+  },
+  updateProfile: {
+    method: "POST",
+    path: "/me/profile",
+    auth: true,
+    request: UpdateProfileRequestSchema,
+    response: MeResponseSchema,
+  },
+  myStats: {
+    method: "GET",
+    path: "/me/stats",
+    auth: true,
+    request: null,
+    response: z.object({ stats: PlayerStatsSchema }),
   },
   myBounties: {
     method: "GET",

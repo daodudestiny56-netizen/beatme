@@ -96,3 +96,12 @@ export async function confirmAge(db: Db, userId: string): Promise<UserRow> {
     .returning();
   return user!;
 }
+
+export async function renameUser(db: Db, userId: string, displayName: string): Promise<UserRow> {
+  const [user] = await db
+    .update(users)
+    .set({ displayName })
+    .where(eq(users.id, userId))
+    .returning();
+  return user!;
+}

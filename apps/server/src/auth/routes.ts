@@ -2,6 +2,7 @@ import {
   API_ROUTES,
   ConfirmAgeRequestSchema,
   JoyIdLoginRequestSchema,
+  UpdateProfileRequestSchema,
   type ApiResponse,
 } from "@beatme/shared";
 import type { FastifyInstance, FastifyRequest } from "fastify";
@@ -9,7 +10,8 @@ import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Config } from "../config.js";
 import type { Db } from "../db/client.js";
 import { AppError } from "../errors.js";
-import { confirmAge, signInUser, toMe, type UserRow } from "../users/service.js";
+import { confirmAge, renameUser, signInUser, toMe, type UserRow } from "../users/service.js";
+import { playerStats } from "../users/stats.js";
 import { consumeChallenge, createChallenge } from "./challenge.js";
 import { SESSION_COOKIE, createSession, deleteSession, userForToken } from "./sessions.js";
 import { verifySignedMessage, type JoyIdCredentialCheck } from "./verify.js";
@@ -109,5 +111,22 @@ export function authRoutes(app: FastifyInstance, { db, config, checkJoyIdCredent
       ConfirmAgeRequestSchema.parse(request.body);
       return { me: toMe(await confirmAge(db, currentUser(request).id)) };
     },
+  );
+
+  app.post(
+    API_ROUTES.updateProfile.path,
+    authenticated,
+    async (request): Promise<ApiResponse<"updateProfile">> => {
+      const { displayName } = UpdateProfileRequestSchema.parse(request.body);
+      return { me: toMe(await renameUser(db, currentUser(request).id, displayName)) };
+    },
+  );
+
+  app.get(
+    API_ROUTES.myStats.path,
+    authenticated,
+    async (request): Promise<ApiResponse<"myStats">> => ({
+      stats: await playerStats(db, currentUser(request).id),
+    }),
   );
 }

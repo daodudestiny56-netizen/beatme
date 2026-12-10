@@ -498,3 +498,51 @@ describe("recovery after a restart", () => {
     expect((await app.bounties.get(bounty.id)).status).toBe("cancelled");
   });
 });
+
+describe("the player's profile", () => {
+  const stats = async (who: Player) =>
+    (await app.inject({ method: "GET", url: "/me/stats", cookies: who.cookies })).json<
+      ApiResponse<"myStats">
+    >().stats;
+
+  it("counts wins, losses and draws, and what the winner was paid", async () => {
+    const { challenger, opponent, bounty } = await lockedBounty();
+    await app.bounties.startGame(bounty.id);
+    await app.bounties.finishGame(bounty.id, winFor(bounty.challengerSeat === 0 ? 1 : 0));
+
+    expect(await stats(opponent)).toEqual({
+      played: 1,
+      won: 1,
+      lost: 0,
+      drawn: 0,
+      earned: (10n * CKB).toString(),
+    });
+    expect(await stats(challenger)).toEqual({
+      played: 1,
+      won: 0,
+      lost: 1,
+      drawn: 0,
+      earned: "0",
+    });
+  });
+
+  it("leaves void games out of the record", async () => {
+    const { opponent, bounty } = await lockedBounty();
+    await app.bounties.startGame(bounty.id);
+    await app.bounties.finishGame(bounty.id, { kind: "void", reason: "no_show" });
+    expect((await stats(opponent)).played).toBe(0);
+  });
+
+  it("renames the player, accepting tone marks and refusing junk", async () => {
+    const who = await player(10n);
+    const rename = (displayName: string) => post("/me/profile", who, { displayName });
+
+    const ok = await rename("  Adéṣọlá O'Brien ");
+    expect(ok.statusCode).toBe(200);
+    expect(ok.json<ApiResponse<"updateProfile">>().me.displayName).toBe("Adéṣọlá O'Brien");
+
+    for (const bad of ["a", "x".repeat(25), "<script>", " -dash first"]) {
+      expect((await rename(bad)).statusCode).toBe(400);
+    }
+  });
+});

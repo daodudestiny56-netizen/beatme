@@ -9,7 +9,6 @@
  */
 import { getGameModule } from "@beatme/games";
 import {
-  GAMES,
   MAX_GAME_MS,
   REPORTS_PER_DAY,
   otherSeat,
@@ -98,7 +97,7 @@ export class GameServer {
         state: game.state,
         moves: game.moves as unknown[],
         remainingMs: [game.remainingMs[0] ?? 0, game.remainingMs[1] ?? 0],
-        incrementMs: GAMES[game.gameId].clock.incrementMs,
+        incrementMs: bounty.clockIncrementMs,
         players: players as [(typeof players)[0], (typeof players)[0]],
         status: game.status,
         outcome: (game.outcome as GameOutcome | null) ?? null,

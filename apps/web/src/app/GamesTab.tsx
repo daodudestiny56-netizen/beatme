@@ -1,6 +1,7 @@
 import {
   GAMES,
   GAME_LIST,
+  formatClock,
   isTerminalBountyStatus,
   type Bounty,
   type GameInfo,
@@ -28,7 +29,12 @@ function BountyRow({ bounty, meId }: { bounty: Bounty; meId: string | undefined 
           <span className="size-9 rounded-md border border-dashed border-white/15" aria-hidden />
         )}
         <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold text-ink-50">{GAMES[bounty.gameId].name}</p>
+          <p className="truncate font-semibold text-ink-50">
+            {GAMES[bounty.gameId].name}
+            <span className="ml-2 text-xs font-normal text-ink-400 tabular-nums">
+              {formatClock(bounty.clock)}
+            </span>
+          </p>
           <p className="truncate text-sm text-ink-400">
             {bounty.challenger.id === meId
               ? other

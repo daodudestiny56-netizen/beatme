@@ -76,6 +76,9 @@ export const bounties = pgTable(
       .references(() => users.id),
     opponentId: uuid("opponent_id").references(() => users.id),
     challengerSeat: smallint("challenger_seat").notNull(),
+    /** Each player's clock, chosen by the challenger (bounded by CLOCK_LIMITS). */
+    clockInitialMs: integer("clock_initial_ms").notNull().default(300_000),
+    clockIncrementMs: integer("clock_increment_ms").notNull().default(3_000),
     /** sha256 of the referee's preimage, 0x-hex. Set when the lock starts. */
     paymentHash: text("payment_hash").unique(),
     /** The preimage, encrypted at rest (Session 16). */

@@ -1,4 +1,4 @@
-import { GAMES, formatCkb, isFreePlay, type Bounty } from "@beatme/shared";
+import { GAMES, formatCkb, formatClock, isFreePlay, type Bounty } from "@beatme/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
@@ -193,11 +193,7 @@ export function BountyPage({ id }: { id: string }) {
             )}
             <li>• You risk nothing: only the challenger put CKB down.</li>
             <li>
-              •{" "}
-              {game.clock.initialMs / 60_000 >= 1
-                ? `${game.clock.initialMs / 60_000} minutes`
-                : `${game.clock.initialMs / 1000} seconds`}{" "}
-              each on the clock. Leaving for 60 seconds forfeits.
+              • {formatClock(bounty.clock)} each on the clock. Leaving for 60 seconds forfeits.
             </li>
           </ul>
           {accept.isPending ? (

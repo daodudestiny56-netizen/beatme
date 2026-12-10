@@ -93,6 +93,43 @@ describe("creating bounties", () => {
     expect(hours).toBeCloseTo(24, 1);
   });
 
+  it("uses the game's standard clock unless the challenger picks one", async () => {
+    const challenger = await player(200n);
+    expect((await postBounty(challenger, 10n)).clock).toEqual({
+      initialMs: 300_000,
+      incrementMs: 3_000,
+    });
+    const res = await post("/bounties", challenger, {
+      gameId: "chess",
+      amount: (10n * CKB).toString(),
+      mode: "friend",
+      clock: { initialMs: 600_000, incrementMs: 5_000 },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json<ApiResponse<"createBounty">>().bounty.clock).toEqual({
+      initialMs: 600_000,
+      incrementMs: 5_000,
+    });
+  });
+
+  it("refuses a clock outside 30 seconds to 30 minutes, or over 30 seconds a move", async () => {
+    const challenger = await player(200n);
+    for (const clock of [
+      { initialMs: 10_000, incrementMs: 0 },
+      { initialMs: 31 * 60_000, incrementMs: 0 },
+      { initialMs: 300_000, incrementMs: 31_000 },
+      { initialMs: 300_000, incrementMs: -1 },
+    ]) {
+      const res = await post("/bounties", challenger, {
+        gameId: "chess",
+        amount: (10n * CKB).toString(),
+        mode: "friend",
+        clock,
+      });
+      expect(res.statusCode).toBe(400);
+    }
+  });
+
   it("refuses a bounty bigger than the challenger's balance", async () => {
     const challenger = await player(5n);
     const res = await post("/bounties", challenger, {
@@ -221,6 +258,21 @@ describe("accepting and locking", () => {
       status: "waiting",
       remainingMs: [300_000, 300_000],
     });
+  });
+
+  it("starts both clocks at the challenger's chosen time", async () => {
+    const challenger = await player(200n);
+    const opponent = await player(50n);
+    const res = await post("/bounties", challenger, {
+      gameId: "chess",
+      amount: (10n * CKB).toString(),
+      mode: "friend",
+      clock: { initialMs: 60_000, incrementMs: 1_000 },
+    });
+    const bounty = res.json<ApiResponse<"createBounty">>().bounty;
+    expect((await accept(bounty, opponent)).statusCode).toBe(200);
+    const [game] = await database.db.select().from(games).where(eq(games.bountyId, bounty.id));
+    expect(game?.remainingMs).toEqual([60_000, 60_000]);
   });
 
   it("refuses to let the challenger accept their own bounty", async () => {

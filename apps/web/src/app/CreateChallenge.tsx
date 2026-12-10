@@ -1,10 +1,16 @@
 import {
   BOUNTY_MAX,
   BOUNTY_MIN,
+  CLOCK_LIMITS,
   ckbToShannons,
+  clockPresets,
   formatCkb,
+  formatClock,
+  isClockAllowed,
+  sameClock,
   type BountyMode,
   type GameInfo,
+  type TimeControl,
 } from "@beatme/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -27,6 +33,19 @@ export function CreateChallenge({ game, onClose }: { game: GameInfo | null; onCl
   const [amount, setAmount] = useState("10");
   const [free, setFree] = useState(false);
   const [mode, setMode] = useState<BountyMode>("friend");
+  // null means the game's standard clock, so switching games starts from that game's default.
+  const [picked, setPicked] = useState<TimeControl | null>(null);
+  const [custom, setCustom] = useState(false);
+  const [customMinutes, setCustomMinutes] = useState("10");
+  const [customIncrement, setCustomIncrement] = useState("5");
+
+  const clock: TimeControl | null = custom
+    ? {
+        initialMs: Math.round(Number(customMinutes) * 60_000),
+        incrementMs: Math.round(Number(customIncrement) * 1000),
+      }
+    : (picked ?? game?.clock ?? null);
+  const clockOk = clock !== null && isClockAllowed(clock);
 
   const freeOnly = game ? !game.bountyAllowed : false;
   const isFree = free || freeOnly;
@@ -50,7 +69,12 @@ export function CreateChallenge({ game, onClose }: { game: GameInfo | null; onCl
   const create = useMutation({
     mutationFn: () =>
       api("createBounty", {
-        body: { gameId: game!.id, amount: isFree ? "0" : shannons!.toString(), mode },
+        body: {
+          gameId: game!.id,
+          amount: isFree ? "0" : shannons!.toString(),
+          mode,
+          clock: clock!,
+        },
       }),
     onSuccess: ({ bounty }) => {
       void queryClient.invalidateQueries({ queryKey: ["bounties"] });
@@ -118,6 +142,50 @@ export function CreateChallenge({ game, onClose }: { game: GameInfo | null; onCl
           </fieldset>
 
           <fieldset>
+            <legend className="eyebrow text-ink-400">Time each</legend>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {clockPresets(game.id).map((preset) => {
+                const active = !custom && clock !== null && sameClock(clock, preset);
+                return (
+                  <button
+                    key={`${preset.initialMs}+${preset.incrementMs}`}
+                    onClick={() => {
+                      setCustom(false);
+                      setPicked(preset);
+                    }}
+                    className={`h-9 rounded-md border px-3 text-sm font-semibold tabular-nums ${active ? "border-mint bg-mint/10 text-mint" : "border-white/10 text-ink-200 hover:border-white/25"}`}
+                    aria-pressed={active}
+                  >
+                    {formatClock(preset)}
+                  </button>
+                );
+              })}
+              <button
+                onClick={() => setCustom(true)}
+                className={`h-9 rounded-md border px-3 text-sm font-semibold ${custom ? "border-mint bg-mint/10 text-mint" : "border-white/10 text-ink-200 hover:border-white/25"}`}
+                aria-pressed={custom}
+              >
+                Custom
+              </button>
+            </div>
+            {custom && (
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <ClockField label="Minutes" value={customMinutes} onChange={setCustomMinutes} />
+                <ClockField
+                  label="+ seconds a move"
+                  value={customIncrement}
+                  onChange={setCustomIncrement}
+                />
+              </div>
+            )}
+            <p className="mt-3 text-xs text-ink-400">
+              {clockOk
+                ? `Each player gets ${formatClock(clock)}. Run out and you lose.`
+                : `Choose ${CLOCK_LIMITS.minInitialMs / 60_000} to ${CLOCK_LIMITS.maxInitialMs / 60_000} minutes, plus 0 to ${CLOCK_LIMITS.maxIncrementMs / 1000} seconds a move.`}
+            </p>
+          </fieldset>
+
+          <fieldset>
             <legend className="eyebrow text-ink-400">Who can play</legend>
             <div className="mt-3 grid grid-cols-2 gap-2">
               {(
@@ -144,7 +212,7 @@ export function CreateChallenge({ game, onClose }: { game: GameInfo | null; onCl
           <Button
             size="lg"
             className="w-full"
-            disabled={problem !== null || create.isPending}
+            disabled={problem !== null || !clockOk || create.isPending}
             onClick={() => create.mutate()}
           >
             {create.isPending && <Spinner />}
@@ -153,5 +221,27 @@ export function CreateChallenge({ game, onClose }: { game: GameInfo | null; onCl
         </div>
       )}
     </Sheet>
+  );
+}
+
+function ClockField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="block">
+      <span className="text-xs text-ink-400">{label}</span>
+      <input
+        inputMode="decimal"
+        value={value}
+        onChange={(event) => onChange(event.target.value.replace(",", "."))}
+        className="mt-1 h-11 w-full rounded-md border border-white/10 bg-ink-900 px-3 font-display text-lg font-semibold text-ink-50 tabular-nums outline-none focus:border-mint"
+      />
+    </label>
   );
 }

@@ -81,4 +81,4 @@ export const DISCONNECT_GRACE_MS = 60_000;
  * No game runs longer than this. Clock increments mean a game has no natural limit, but a paid
  * bounty's hold invoice must outlive the game, so at this point the game ends as a draw.
  */
-export const MAX_GAME_MS = 60 * 60_000;
+export const MAX_GAME_MS = 2 * 60 * 60_000;

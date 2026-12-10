@@ -180,7 +180,12 @@ export function GamePage({ id }: { id: string }) {
   const rematch = useMutation({
     mutationFn: () =>
       api("createBounty", {
-        body: { gameId: game!.gameId, amount: bounty.data!.amount, mode: "friend" },
+        body: {
+          gameId: game!.gameId,
+          amount: bounty.data!.amount,
+          mode: "friend",
+          clock: bounty.data!.clock,
+        },
       }),
     onSuccess: ({ bounty: created }) => navigate(`/b/${created.id}`),
   });

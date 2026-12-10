@@ -129,7 +129,7 @@ The money paths were designed to fail safe:
 - A Fiber payment that times out is never assumed to have failed. The payer's node is asked first, then the payee's invoice decides. An open invoice is cancelled first, so it can never be paid later.
 - The preimage is encrypted at rest with AES-256-GCM, under its own key.
 - After a crash, unfinished games resume with their original clocks, and a sweeper retries payouts and lock cancellations that didn't finish.
-- Hold invoices live 3 hours and games end at 60 minutes, so a lock can't expire mid-game.
+- Hold invoices live 3 hours and games end at 2 hours, so a lock can't expire mid-game.
 
 Three independent security reviews found issues; every one was fixed and tested ([docs/SECURITY.md](docs/SECURITY.md)). A load test signed up **10,000 accounts with real signatures** and ran **500 live games at once on one laptop core**, with 0 wrong outcomes and 0 of 100 paid wallets wrong ([docs/STRESS-TEST.md](docs/STRESS-TEST.md)).
 

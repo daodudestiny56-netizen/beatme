@@ -127,3 +127,54 @@ export const GAME_LIST: readonly GameInfo[] = [
 export const GAMES: Readonly<Record<GameId, GameInfo>> = Object.fromEntries(
   GAME_LIST.map((game) => [game.id, game]),
 ) as Record<GameId, GameInfo>;
+
+/**
+ * The challenger picks the clock when posting a bounty. Two full 30-minute clocks leave an hour
+ * for increments inside MAX_GAME_MS (2 hours), which the 3-hour hold invoice outlives.
+ */
+export const CLOCK_LIMITS = {
+  minInitialMs: seconds(30),
+  maxInitialMs: minutes(30),
+  maxIncrementMs: seconds(30),
+} as const;
+
+/** Standard time controls offered for every game, from bullet to rapid. */
+const STANDARD_CLOCKS: readonly TimeControl[] = [
+  { initialMs: minutes(1), incrementMs: seconds(1) },
+  { initialMs: minutes(3), incrementMs: seconds(2) },
+  { initialMs: minutes(5), incrementMs: seconds(3) },
+  { initialMs: minutes(10), incrementMs: seconds(5) },
+  { initialMs: minutes(15), incrementMs: seconds(10) },
+  { initialMs: minutes(30), incrementMs: 0 },
+];
+
+export const sameClock = (a: TimeControl, b: TimeControl): boolean =>
+  a.initialMs === b.initialMs && a.incrementMs === b.incrementMs;
+
+/** The time controls to offer for a game: its default plus the standard ones, shortest first. */
+export function clockPresets(gameId: GameId): TimeControl[] {
+  const presets = [GAMES[gameId].clock, ...STANDARD_CLOCKS];
+  return presets
+    .filter((clock, i) => presets.findIndex((other) => sameClock(other, clock)) === i)
+    .sort((a, b) => a.initialMs - b.initialMs || a.incrementMs - b.incrementMs);
+}
+
+export function isClockAllowed(clock: TimeControl): boolean {
+  return (
+    Number.isInteger(clock.initialMs) &&
+    Number.isInteger(clock.incrementMs) &&
+    clock.initialMs >= CLOCK_LIMITS.minInitialMs &&
+    clock.initialMs <= CLOCK_LIMITS.maxInitialMs &&
+    clock.incrementMs >= 0 &&
+    clock.incrementMs <= CLOCK_LIMITS.maxIncrementMs
+  );
+}
+
+/** "5 min + 3 s", "45 s", "30 min". */
+export function formatClock(clock: TimeControl): string {
+  const base =
+    clock.initialMs >= 60_000 && clock.initialMs % 60_000 === 0
+      ? `${clock.initialMs / 60_000} min`
+      : `${Math.round(clock.initialMs / 1000)} s`;
+  return clock.incrementMs > 0 ? `${base} + ${clock.incrementMs / 1000} s` : base;
+}

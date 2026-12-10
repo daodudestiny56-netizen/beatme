@@ -50,7 +50,7 @@ type CreateBountyRequest = z.infer<typeof CreateBountyRequestSchema>;
 
 /**
  * How long the hold invoice lives. It must outlive the whole game: the lock, the no-show window,
- * the longest game (MAX_GAME_MS, 60 minutes) and a restart that resumes it. 3 hours stays under
+ * the longest game (MAX_GAME_MS, 2 hours) and a restart that resumes it. 3 hours stays under
  * the hub's 4-hour per-hop payment expiry.
  */
 const INVOICE_EXPIRY_SECONDS = 3 * 60 * 60;
@@ -94,6 +94,7 @@ export class BountyService {
       challenger: { id: c.id, displayName: c.displayName, address: c.address },
       opponent: o ? { id: o.id, displayName: o.displayName, address: o.address } : null,
       challengerSeat: bounty.challengerSeat as Seat,
+      clock: { initialMs: bounty.clockInitialMs, incrementMs: bounty.clockIncrementMs },
       gameRoomId,
       createdAt: bounty.createdAt.toISOString(),
       updatedAt: bounty.updatedAt.toISOString(),
@@ -200,6 +201,7 @@ export class BountyService {
       throw new AppError("age_not_confirmed", "Please confirm you are 18 or over first.");
     }
     const amount = BigInt(request.amount);
+    const clock = request.clock ?? GAMES[request.gameId].clock;
     const cap = bountyCapFor(user.createdAt);
     if (amount > cap) {
       throw new AppError(
@@ -243,6 +245,8 @@ export class BountyService {
         mode: request.mode,
         challengerId: user.id,
         challengerSeat: randomInt(2),
+        clockInitialMs: clock.initialMs,
+        clockIncrementMs: clock.incrementMs,
         expiresAt: new Date(Date.now() + BOUNTY_POSTED_TTL_MS),
       })
       .returning();
@@ -395,7 +399,7 @@ export class BountyService {
 
   private async createGame(row: BountyRow) {
     const seed = randomBytes(16).toString("hex");
-    const clock = GAMES[row.gameId].clock.initialMs;
+    const clock = row.clockInitialMs;
     await this.deps.db.insert(games).values({
       bountyId: row.id,
       gameId: row.gameId,

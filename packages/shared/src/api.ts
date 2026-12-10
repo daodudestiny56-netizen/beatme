@@ -3,7 +3,7 @@ import { z } from "zod";
 import { BOUNTY_MAX, BOUNTY_MIN, BountyModeSchema, BountySchema } from "./bounty.js";
 import { CkbAddressSchema, TimestampSchema } from "./common.js";
 import { GameSnapshotSchema } from "./game.js";
-import { GAMES, GameIdSchema } from "./games.js";
+import { GAMES, GameIdSchema, TimeControlSchema } from "./games.js";
 import { ShannonsSchema } from "./money.js";
 import { MeSchema } from "./user.js";
 import { WalletSchema, WalletTxnSchema } from "./wallet.js";
@@ -61,6 +61,8 @@ export const CreateBountyRequestSchema = z
     /** "0" for free play. */
     amount: ShannonsSchema,
     mode: BountyModeSchema,
+    /** Each player's clock. Defaults to the game's standard clock. */
+    clock: TimeControlSchema.optional(),
   })
   .superRefine((req, ctx) => {
     const amount = BigInt(req.amount);

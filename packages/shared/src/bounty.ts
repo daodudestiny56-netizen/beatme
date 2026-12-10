@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { IdSchema, SeatSchema, TimestampSchema, type Seat } from "./common.js";
-import { GameIdSchema } from "./games.js";
+import { GameIdSchema, TimeControlSchema } from "./games.js";
 import { SHANNONS_PER_CKB, ShannonsSchema } from "./money.js";
 import type { GameOutcome } from "./outcome.js";
 import { PublicUserSchema } from "./user.js";
@@ -66,6 +66,8 @@ export const BountySchema = z.object({
   challenger: PublicUserSchema,
   opponent: PublicUserSchema.nullable(),
   challengerSeat: SeatSchema,
+  /** Each player's clock, chosen by the challenger. */
+  clock: TimeControlSchema,
   /** Set once the game room exists (from `locked`, or `accepted` for free play). */
   gameRoomId: IdSchema.nullable(),
   createdAt: TimestampSchema,

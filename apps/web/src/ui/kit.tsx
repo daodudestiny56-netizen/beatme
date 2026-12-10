@@ -2,6 +2,8 @@
 import { formatCkb, type BountyStatus } from "@beatme/shared";
 import { useEffect, type ReactNode } from "react";
 
+import { ApiError } from "../api/client.js";
+import { useMessages } from "../i18n/I18n.js";
 import { Badge } from "./Badge.js";
 
 export function Spinner({ className = "size-5" }: { className?: string }) {
@@ -13,9 +15,23 @@ export function Spinner({ className = "size-5" }: { className?: string }) {
   );
 }
 
-/** A CKB amount from shannons: "10 CKB", or "Free play" for zero. */
-export function Amount({ shannons, className = "" }: { shannons: string; className?: string }) {
-  if (shannons === "0") return <span className={className}>Free play</span>;
+/**
+ * A CKB amount from shannons: "10 CKB". A zero bounty reads "Free play"; pass `balance` for
+ * wallet amounts, where zero is just "0 CKB".
+ */
+export function Amount({
+  shannons,
+  className = "",
+  balance = false,
+}: {
+  shannons: string;
+  className?: string;
+  balance?: boolean;
+}) {
+  const m = useMessages();
+  if (shannons === "0" && !balance) {
+    return <span className={className}>{m.common.freePlay}</span>;
+  }
   return (
     <span className={`tabular-nums ${className}`}>
       {formatCkb(shannons)} <span className="text-[0.8em] opacity-70">CKB</span>
@@ -23,24 +39,24 @@ export function Amount({ shannons, className = "" }: { shannons: string; classNa
   );
 }
 
-const STATUS: Record<BountyStatus, { label: string; tone: "mint" | "white" | "neutral" }> = {
-  posted: { label: "Waiting", tone: "white" },
-  accepted: { label: "Accepted", tone: "white" },
-  locking: { label: "Locking", tone: "white" },
-  locked: { label: "Locked", tone: "mint" },
-  in_game: { label: "Playing", tone: "mint" },
-  paid: { label: "Paid out", tone: "mint" },
-  released: { label: "Released", tone: "neutral" },
-  finished: { label: "Finished", tone: "neutral" },
-  lock_failed: { label: "Lock failed", tone: "neutral" },
-  cancelled: { label: "Cancelled", tone: "neutral" },
+const TONE: Record<BountyStatus, "mint" | "white" | "neutral"> = {
+  posted: "white",
+  accepted: "white",
+  locking: "white",
+  locked: "mint",
+  in_game: "mint",
+  paid: "mint",
+  released: "neutral",
+  finished: "neutral",
+  lock_failed: "neutral",
+  cancelled: "neutral",
 };
 
 export function StatusPill({ status }: { status: BountyStatus }) {
-  const { label, tone } = STATUS[status];
+  const m = useMessages();
   return (
-    <Badge tone={tone} dot>
-      {label}
+    <Badge tone={TONE[status]} dot>
+      {m.common.status[status]}
     </Badge>
   );
 }
@@ -76,6 +92,7 @@ export function Sheet({
   title: string;
   children: ReactNode;
 }) {
+  const m = useMessages();
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
@@ -92,7 +109,7 @@ export function Sheet({
     >
       <button
         className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-        aria-label="Close"
+        aria-label={m.common.close}
         onClick={onClose}
       />
       <div className="animate-rise relative max-h-[90dvh] w-full overflow-y-auto rounded-t-xl border border-white/10 bg-ink-850 p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:max-w-md sm:rounded-xl">
@@ -101,7 +118,7 @@ export function Sheet({
           <button
             onClick={onClose}
             className="rounded-md p-2 text-ink-400 hover:bg-white/5 hover:text-ink-50"
-            aria-label="Close"
+            aria-label={m.common.close}
           >
             <svg
               viewBox="0 0 24 24"
@@ -122,8 +139,17 @@ export function Sheet({
 }
 
 export function ErrorNote({ error }: { error: unknown }) {
+  const m = useMessages();
   if (!error) return null;
-  const message = error instanceof Error ? error.message : "Something went wrong.";
+  // Known codes read in the player's language; codes whose server message carries live numbers
+  // (balances, limits) have no translation and keep the server's text.
+  const translated =
+    error instanceof ApiError
+      ? error.code === "network"
+        ? m.common.offline
+        : m.common.errors[error.code]
+      : "";
+  const message = translated || (error instanceof Error ? error.message : m.common.somethingWrong);
   return (
     <p
       className="rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger"

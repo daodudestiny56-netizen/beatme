@@ -1,0 +1,32 @@
+/** English text for the Profile tab: the player's name, record and settings. */
+export const profile = {
+  memberSince: (date: string) => `Playing since ${date}`,
+  copyAddress: "Copy address",
+  copied: "Copied",
+  edit: "Edit name",
+  nameLabel: "Display name",
+  nameHint: "2 to 24 letters or numbers. Other players see this name.",
+  save: "Save",
+  cancel: "Cancel",
+  saved: "Name saved",
+  record: {
+    title: "Your record",
+    played: "Played",
+    won: "Won",
+    lost: "Lost",
+    drawn: "Drawn",
+    winRate: "Win rate",
+    earned: "Earned on Fiber",
+    none: "Play your first game and your record shows up here.",
+  },
+  settings: {
+    title: "Settings",
+    language: "Language",
+    languageHint: "BeatMe in the language you think in. Game rules stay the same.",
+    account: "Account",
+    network: "Network",
+    networkValue: "CKB testnet",
+    signOut: "Sign out",
+    signOutHint: "A test wallet's key stays in this browser, so you can sign back in.",
+  },
+};

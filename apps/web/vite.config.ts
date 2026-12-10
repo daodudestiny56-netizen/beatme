@@ -69,8 +69,12 @@ export default defineConfig({
         // Precache the whole app shell: code, styles, fonts and icons.
         globPatterns: ["**/*.{js,css,html,svg,png,webp,woff2,webm,mp4}"],
         // Only Latin fonts are precached. Browsers fetch other scripts' fonts (Greek, Cyrillic,
-        // Vietnamese) only when a page uses them; those are cached on first use instead.
-        globIgnores: ["**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese,latin-ext}-*.woff2"],
+        // Vietnamese) only when a page uses them; those are cached on first use instead. Inter is
+        // used only in Yoruba, Igbo and Hausa, so it is cached on first use too.
+        globIgnores: [
+          "**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese,latin-ext}-*.woff2",
+          "**/inter-*.woff2",
+        ],
         runtimeCaching: [
           {
             urlPattern: ({ request }) => request.destination === "font",

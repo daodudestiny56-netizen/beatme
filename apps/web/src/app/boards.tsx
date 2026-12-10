@@ -29,6 +29,7 @@ import { seedRng } from "@beatme/engine";
 import type { Seat } from "@beatme/shared";
 import { useMemo, useState, type ReactNode } from "react";
 
+import { useMessages } from "../i18n/I18n.js";
 import { Button } from "../ui/Button.js";
 
 export interface BoardProps {
@@ -49,6 +50,7 @@ const other = (seat: Seat): Seat => (seat === 0 ? 1 : 0);
 
 export function DraughtsBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
   const v = view as Omit<CheckersState, "seen">;
+  const m = useMessages();
   const [selected, setSelected] = useState<number | null>(null);
   const legal = useMemo(
     () => (seat !== null && myTurn && active ? checkers.legalMoves({ ...v, seen: {} }, seat) : []),
@@ -76,7 +78,7 @@ export function DraughtsBoard({ view, seat, myTurn, active, onMove }: BoardProps
               } else setSelected(legal.some((m) => m.path[0] === square) ? square : null);
             }}
             className={`relative flex aspect-square items-center justify-center ${dark ? "bg-[#0f5c44]" : "bg-[#e6efe9]"} ${selected === square ? "ring-4 ring-mint ring-inset" : ""}`}
-            aria-label={`square ${square}${destinations.has(square) ? ", move here" : ""}`}
+            aria-label={m.play.boards.draughts.square(square, destinations.has(square))}
           >
             {last && <span className="absolute inset-0 bg-mint/25" />}
             {piece && (
@@ -115,6 +117,7 @@ function Seeds({ count }: { count: number }) {
 
 export function AyoBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
   const v = view as AyoState;
+  const t = useMessages().play.boards.ayo;
   const me: Seat = seat ?? 0;
   const legal = new Set(seat !== null && myTurn && active ? ayo.legalMoves(v, seat) : []);
   const pit = (absolute: number, mine: boolean, index: number) => (
@@ -123,7 +126,7 @@ export function AyoBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
       disabled={!mine || !legal.has(index)}
       onClick={() => onMove(index)}
       className={`relative flex aspect-square flex-col items-center justify-center gap-1 rounded-full bg-[#06241b] shadow-[inset_0_6px_14px_rgb(0_0_0/0.55)] transition ${mine && legal.has(index) ? "ring-2 ring-mint hover:bg-[#0a3226]" : ""} ${v.lastMove?.capturedPits.includes(absolute) ? "ring-2 ring-white" : ""}`}
-      aria-label={`pit with ${v.pits[absolute]} seeds`}
+      aria-label={t.pit(v.pits[absolute] ?? 0)}
     >
       <Seeds count={v.pits[absolute] ?? 0} />
       <span className="absolute -bottom-0.5 text-[11px] font-semibold text-ink-100">
@@ -135,7 +138,7 @@ export function AyoBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
   return (
     <div className="rounded-2xl bg-[#0e3b2d] p-3 shadow-[inset_0_2px_0_rgb(255_255_255/0.15),0_20px_40px_-20px_rgb(0_0_0/0.8)]">
       <div className="mb-2 flex justify-between px-1 text-xs font-semibold text-ink-100">
-        <span>Opponent captured: {v.captured[them]}</span>
+        <span>{t.opponentCaptured(v.captured[them])}</span>
       </div>
       <div className="grid grid-cols-6 gap-2">
         {Array.from({ length: 6 }, (_, j) => pit(them * 6 + (5 - j), false, 5 - j))}
@@ -145,8 +148,8 @@ export function AyoBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
         {Array.from({ length: 6 }, (_, i) => pit(me * 6 + i, seat !== null, i))}
       </div>
       <div className="mt-2 flex justify-between px-1 text-xs font-semibold text-ink-100">
-        <span>You captured: {v.captured[me]}</span>
-        {v.lastMove?.grandSlam && <span>Grand slam: no capture</span>}
+        <span>{t.youCaptured(v.captured[me])}</span>
+        {v.lastMove?.grandSlam && <span>{t.grandSlam}</span>}
       </div>
     </div>
   );
@@ -158,6 +161,7 @@ export function AyoBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
 
 export function ConnectFourBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
   const v = view as ConnectFourState;
+  const m = useMessages();
   const legal = new Set(seat !== null && myTurn && active ? connectFour.legalMoves(v, seat) : []);
   const win = new Set(v.winLine ?? []);
   return (
@@ -168,7 +172,7 @@ export function ConnectFourBoard({ view, seat, myTurn, active, onMove }: BoardPr
           disabled={!legal.has(col)}
           onClick={() => onMove(col)}
           className="group flex flex-col gap-1.5 rounded-lg disabled:cursor-default"
-          aria-label={`column ${col + 1}`}
+          aria-label={m.play.boards.connectFour.column(col + 1)}
         >
           {Array.from({ length: 6 }, (_, row) => {
             const cell = v.board[row * 7 + col];
@@ -341,6 +345,7 @@ const RPS_ICON = { rock: "✊", paper: "✋", scissors: "✌️" } as const;
 
 export function RpsBoard({ view, seat, active, onMove }: BoardProps) {
   const v = view as RpsView;
+  const t = useMessages().play.boards.rps;
   const me = seat ?? 0;
   return (
     <div className="space-y-6">
@@ -350,8 +355,8 @@ export function RpsBoard({ view, seat, active, onMove }: BoardProps) {
         <span className="text-ink-50">{v.score[other(me)]}</span>
       </div>
       <p className="text-center text-sm text-ink-400">
-        {v.yourChoice ? `You chose ${v.yourChoice}. ` : "Choose your move. "}
-        {v.chosen[other(me)] ? "Your opponent has chosen." : "Waiting for your opponent."}
+        {v.yourChoice ? t.youChose(t.choices[v.yourChoice]) : t.chooseMove}{" "}
+        {v.chosen[other(me)] ? t.opponentChosen : t.waitingForOpponent}
       </p>
       <div className="grid grid-cols-3 gap-3">
         {(["rock", "paper", "scissors"] as const).map((choice) => (
@@ -362,7 +367,9 @@ export function RpsBoard({ view, seat, active, onMove }: BoardProps) {
             className={`flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl border text-5xl transition enabled:hover:border-mint ${v.yourChoice === choice ? "border-mint bg-mint/10" : "border-white/10 bg-ink-850"} disabled:opacity-60`}
           >
             {RPS_ICON[choice]}
-            <span className="text-xs font-semibold text-ink-300 capitalize">{choice}</span>
+            <span className="text-xs font-semibold text-ink-300 capitalize">
+              {t.choices[choice]}
+            </span>
           </button>
         ))}
       </div>
@@ -370,15 +377,15 @@ export function RpsBoard({ view, seat, active, onMove }: BoardProps) {
         <ol className="space-y-1 text-sm text-ink-400">
           {v.rounds.map((round, i) => (
             <li key={i} className="flex justify-between">
-              <span>Round {i + 1}</span>
+              <span>{t.round(i + 1)}</span>
               <span>
-                {RPS_ICON[round.choices[me]]} vs {RPS_ICON[round.choices[other(me)]]} ·{" "}
+                {t.versus(RPS_ICON[round.choices[me]], RPS_ICON[round.choices[other(me)]])} ·{" "}
                 {round.winner === null ? (
-                  "tie"
+                  t.tie
                 ) : round.winner === me ? (
-                  <span className="text-mint">you won</span>
+                  <span className="text-mint">{t.youWon}</span>
                 ) : (
-                  <span className="text-ink-50">they won</span>
+                  <span className="text-ink-50">{t.theyWon}</span>
                 )}
               </span>
             </li>
@@ -409,6 +416,7 @@ function Grid({ children }: { children: ReactNode }) {
 
 export function BattleshipBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
   const v = view as BattleshipView;
+  const t = useMessages().play.boards.battleship;
   const me = seat ?? 0;
   const [plan, setPlan] = useState(() => randomPlacement(seedRng(String(Math.random())))[0]);
 
@@ -416,11 +424,7 @@ export function BattleshipBoard({ view, seat, myTurn, active, onMove }: BoardPro
     const mine = new Set(placementCells(plan).flat());
     return (
       <div className="space-y-4">
-        <p className="text-sm text-ink-300">
-          {v.placed[me]
-            ? "Fleet placed. Waiting for your opponent…"
-            : "Place your fleet. Shuffle until you like it, then confirm."}
-        </p>
+        <p className="text-sm text-ink-300">{v.placed[me] ? t.fleetPlaced : t.placeFleet}</p>
         <Grid>
           {Array.from({ length: 100 }, (_, cell) => (
             <span
@@ -435,9 +439,9 @@ export function BattleshipBoard({ view, seat, myTurn, active, onMove }: BoardPro
               variant="secondary"
               onClick={() => setPlan(randomPlacement(seedRng(String(Math.random())))[0])}
             >
-              Shuffle
+              {t.shuffle}
             </Button>
-            <Button onClick={() => onMove({ type: "place", ships: plan })}>Confirm fleet</Button>
+            <Button onClick={() => onMove({ type: "place", ships: plan })}>{t.confirmFleet}</Button>
           </div>
         )}
       </div>
@@ -453,7 +457,7 @@ export function BattleshipBoard({ view, seat, myTurn, active, onMove }: BoardPro
     <div className="space-y-5">
       <div>
         <p className="eyebrow mb-2 text-ink-400">
-          Enemy waters {canFire && <span className="text-mint">· fire!</span>}
+          {t.enemyWaters} {canFire && <span className="text-mint">{t.fire}</span>}
         </p>
         <Grid>
           {Array.from({ length: 100 }, (_, cell) => {
@@ -472,7 +476,7 @@ export function BattleshipBoard({ view, seat, myTurn, active, onMove }: BoardPro
         </Grid>
       </div>
       <div>
-        <p className="eyebrow mb-2 text-ink-400">Your fleet</p>
+        <p className="eyebrow mb-2 text-ink-400">{t.yourFleet}</p>
         <Grid>
           {Array.from({ length: 100 }, (_, cell) => {
             const shot = theirShots.get(cell);
@@ -499,6 +503,7 @@ const DICE = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
 
 export function LudoBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
   const v = view as Omit<LudoState, "rng">;
+  const t = useMessages().play.boards.ludo;
   const me = seat ?? 0;
   const legal = new Set(
     seat !== null && myTurn && active ? ludo.legalMoves({ ...v, rng: [0, 0, 0, 0] }, seat) : [],
@@ -522,7 +527,7 @@ export function LudoBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
               />
             </span>
             <span className="w-14 text-right text-xs text-ink-300">
-              {progress === -1 ? "Yard" : progress === 56 ? "Home" : `${progress}/56`}
+              {progress === -1 ? t.yard : progress === 56 ? t.home : `${progress}/56`}
             </span>
           </button>
         );
@@ -534,19 +539,15 @@ export function LudoBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
       <div className="flex items-center justify-center gap-4">
         <span className="text-7xl leading-none text-ink-50">{DICE[v.dice]}</span>
         <p className="text-sm text-ink-300">
-          {v.next === me
-            ? legal.size
-              ? "Your roll: pick a token"
-              : "No move with this roll"
-            : "Opponent's roll"}
+          {v.next === me ? (legal.size ? t.pickToken : t.noMove) : t.opponentsRoll}
         </p>
       </div>
       <div>
-        <p className="eyebrow mb-2 text-mint">Your tokens</p>
+        <p className="eyebrow mb-2 text-mint">{t.yourTokens}</p>
         {row(me)}
       </div>
       <div>
-        <p className="eyebrow mb-2 text-ink-50">Opponent</p>
+        <p className="eyebrow mb-2 text-ink-50">{t.opponent}</p>
         {row(other(me))}
       </div>
     </div>

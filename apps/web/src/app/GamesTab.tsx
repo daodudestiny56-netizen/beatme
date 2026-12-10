@@ -1,20 +1,16 @@
-import {
-  GAMES,
-  GAME_LIST,
-  formatClock,
-  isTerminalBountyStatus,
-  type Bounty,
-  type GameInfo,
-} from "@beatme/shared";
+import { GAME_LIST, isTerminalBountyStatus, type Bounty, type GameInfo } from "@beatme/shared";
 import { useState } from "react";
 import { Link } from "wouter";
 
 import { useMe, useMyBounties, useOpenBounties } from "../api/queries.js";
+import { clockLabel } from "../i18n/format.js";
+import { useMessages } from "../i18n/I18n.js";
 import { Badge } from "../ui/Badge.js";
 import { Amount, Avatar, EmptyState, Spinner, StatusPill } from "../ui/kit.js";
 import { CreateChallenge } from "./CreateChallenge.js";
 
 function BountyRow({ bounty, meId }: { bounty: Bounty; meId: string | undefined }) {
+  const m = useMessages();
   const other = bounty.challenger.id === meId ? bounty.opponent : bounty.challenger;
   const href =
     bounty.gameRoomId && !isTerminalBountyStatus(bounty.status)
@@ -30,17 +26,17 @@ function BountyRow({ bounty, meId }: { bounty: Bounty; meId: string | undefined 
         )}
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold text-ink-50">
-            {GAMES[bounty.gameId].name}
+            {m.common.games[bounty.gameId].name}
             <span className="ml-2 text-xs font-normal text-ink-400 tabular-nums">
-              {formatClock(bounty.clock)}
+              {clockLabel(m, bounty.clock)}
             </span>
           </p>
           <p className="truncate text-sm text-ink-400">
             {bounty.challenger.id === meId
               ? other
-                ? `vs ${other.displayName}`
-                : "Waiting for an opponent"
-              : `from ${bounty.challenger.displayName}`}
+                ? m.games.row.versus(other.displayName)
+                : m.games.row.waiting
+              : m.games.row.from(bounty.challenger.displayName)}
           </p>
         </div>
         <div className="flex flex-col items-end gap-1">
@@ -62,6 +58,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export function GamesTab() {
+  const m = useMessages();
   const me = useMe();
   const open = useOpenBounties();
   const mine = useMyBounties();
@@ -74,11 +71,11 @@ export function GamesTab() {
 
   return (
     <>
-      <h1 className="text-3xl font-semibold text-ink-50">Play</h1>
-      <p className="mt-1 text-ink-400">Pick a game, set a bounty, send the link.</p>
+      <h1 className="text-3xl font-semibold text-ink-50">{m.games.tab.title}</h1>
+      <p className="mt-1 text-ink-400">{m.games.tab.intro}</p>
 
       {active.length > 0 && (
-        <Section title="Your games">
+        <Section title={m.games.tab.yourGames}>
           <ul className="space-y-2">
             {active.map((b) => (
               <BountyRow key={b.id} bounty={b} meId={meId} />
@@ -87,7 +84,7 @@ export function GamesTab() {
         </Section>
       )}
 
-      <Section title="Challenge someone">
+      <Section title={m.games.tab.challengeSomeone}>
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {GAME_LIST.map((game) => (
             <li key={game.id}>
@@ -95,13 +92,15 @@ export function GamesTab() {
                 onClick={() => setPicked(game)}
                 className="surface surface-lift flex h-full w-full flex-col items-start rounded-lg p-4 text-left"
               >
-                <span className="font-semibold text-ink-50">{game.name}</span>
-                <span className="mt-1 text-xs leading-snug text-ink-400">{game.tagline}</span>
+                <span className="font-semibold text-ink-50">{m.common.games[game.id].name}</span>
+                <span className="mt-1 text-xs leading-snug text-ink-400">
+                  {m.common.games[game.id].tagline}
+                </span>
                 <span className="mt-3">
                   {game.bountyAllowed ? (
-                    <Badge tone="mint">Bounty</Badge>
+                    <Badge tone="mint">{m.games.tab.bountyBadge}</Badge>
                   ) : (
-                    <Badge>Free play</Badge>
+                    <Badge>{m.common.freePlay}</Badge>
                   )}
                 </span>
               </button>
@@ -110,13 +109,11 @@ export function GamesTab() {
         </ul>
       </Section>
 
-      <Section title="Open bounties">
+      <Section title={m.games.tab.openBounties}>
         {open.isPending ? (
           <Spinner className="size-5 text-ink-400" />
         ) : others.length === 0 ? (
-          <EmptyState title="No open bounties right now">
-            Post one with “Anyone” and it shows up here.
-          </EmptyState>
+          <EmptyState title={m.games.tab.noOpenTitle}>{m.games.tab.noOpenBody}</EmptyState>
         ) : (
           <ul className="space-y-2">
             {others.map((b) => (
@@ -127,7 +124,7 @@ export function GamesTab() {
       </Section>
 
       {recent.length > 0 && (
-        <Section title="Recent">
+        <Section title={m.games.tab.recent}>
           <ul className="space-y-2">
             {recent.map((b) => (
               <BountyRow key={b.id} bounty={b} meId={meId} />

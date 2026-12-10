@@ -78,3 +78,11 @@ export function useBounty(id: string) {
     },
   });
 }
+
+export function useMyStats() {
+  return useQuery({
+    queryKey: ["stats"],
+    queryFn: async () => (await api("myStats")).stats,
+    staleTime: 10_000,
+  });
+}

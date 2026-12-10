@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { useMessages } from "../i18n/I18n.js";
 import { Button, ButtonLink } from "../ui/Button.js";
 import { useInstall } from "./install.js";
 
@@ -20,13 +21,15 @@ function ShareIcon() {
 
 /** One button that does the right thing on every device. */
 export function InstallButton({ size = "lg" }: { size?: "md" | "lg" }) {
+  const m = useMessages();
+  const t = m.landing.installButton;
   const { mode, install } = useInstall();
   const [showSteps, setShowSteps] = useState(false);
 
   if (mode === "installed") {
     return (
       <ButtonLink href="/app" size={size}>
-        Open BeatMe
+        {t.openBeatMe}
       </ButtonLink>
     );
   }
@@ -34,7 +37,7 @@ export function InstallButton({ size = "lg" }: { size?: "md" | "lg" }) {
   if (mode === "prompt") {
     return (
       <Button size={size} onClick={() => void install()}>
-        Install the app
+        {t.install}
       </Button>
     );
   }
@@ -42,27 +45,27 @@ export function InstallButton({ size = "lg" }: { size?: "md" | "lg" }) {
   return (
     <div className="flex flex-col items-start gap-3">
       <Button size={size} onClick={() => setShowSteps((open) => !open)} aria-expanded={showSteps}>
-        Install the app
+        {t.install}
       </Button>
       {showSteps && (
         <div className="surface max-w-sm p-4 text-sm text-ink-200" role="note">
           {mode === "ios" ? (
             <ol className="list-decimal space-y-1.5 pl-4">
               <li>
-                Tap <ShareIcon /> <strong className="text-ink-50">Share</strong> in Safari&apos;s
-                toolbar.
+                {t.ios.step1Before} <ShareIcon />{" "}
+                <strong className="text-ink-50">{t.ios.share}</strong> {t.ios.step1After}
               </li>
               <li>
-                Choose <strong className="text-ink-50">Add to Home Screen</strong>.
+                {t.ios.step2Before} <strong className="text-ink-50">{t.ios.addToHome}</strong>
+                {t.ios.step2After}
               </li>
-              <li>Open BeatMe from your home screen: it runs full screen, like an app.</li>
+              <li>{t.ios.step3}</li>
             </ol>
           ) : (
             <p>
-              Open your browser&apos;s menu and choose{" "}
-              <strong className="text-ink-50">Install app</strong> or{" "}
-              <strong className="text-ink-50">Add to Home screen</strong>. Chrome, Edge and Samsung
-              Internet support it.
+              {t.other.before} <strong className="text-ink-50">{t.other.installApp}</strong>{" "}
+              {t.other.or} <strong className="text-ink-50">{t.other.addToHome}</strong>
+              {t.other.after}
             </p>
           )}
         </div>

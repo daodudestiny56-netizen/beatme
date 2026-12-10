@@ -1,5 +1,7 @@
 import { Component, type ReactNode } from "react";
 
+import { useMessages } from "../../i18n/I18n.js";
+
 const BACK_RANK = ["R", "N", "B", "Q", "K", "B", "N", "R"];
 
 /** The starting position, a8..h1, as piece image names ("bR", "wP") or null. */
@@ -17,10 +19,11 @@ const START: (string | null)[] = [
  * context was lost.
  */
 export function BoardPlaceholder({ pieces = true }: { pieces?: boolean }) {
+  const m = useMessages();
   return (
     <div
       className="absolute inset-0 flex items-center justify-center [perspective:1100px]"
-      aria-label="A chessboard in the starting position"
+      aria-label={m.landing.board.placeholder}
       role="img"
     >
       <div className="grid aspect-square w-[78%] grid-cols-8 overflow-hidden rounded-[4px] shadow-[0_40px_60px_-20px_rgb(0_0_0/0.85),0_0_0_6px_#5c3a22] [transform:rotateX(38deg)]">

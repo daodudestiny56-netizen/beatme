@@ -81,6 +81,8 @@ Every step a player takes works end to end on CKB testnet, with real Fiber payme
 | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | Sign in with JoyID (passkey), 18+ confirmation                                            | Live. Automated tests use the built-in testnet wallet instead of a phone passkey. |
 | Ten server-checked games with clocks, draw offers, resign, rematch, forfeit on disconnect | Live                                                                              |
+| Challenger picks the time control: presets from 1 min + 1 s to 30 min, or custom          | Live                                                                              |
+| Five languages: English, Yorùbá, Hausa, Igbo, Naijá (Pidgin); profile with record         | Live (translations awaiting native-speaker review)                                |
 | Bounty escrow: hold invoice, settle on a win, cancel on a loss, draw or void              | **Live on Fiber testnet**                                                         |
 | Fiber receipt with in-browser preimage check                                              | Live                                                                              |
 | Wallet: balance, faucet over Fiber, personal deposit address with QR, on-chain withdrawal | **Live on CKB testnet**                                                           |
@@ -149,6 +151,8 @@ Three independent security reviews found issues; every one was fixed and tested 
 
 - **No seed phrase:** sign in with a fingerprint or face through JoyID.
 - **Installable from the browser,** with no app store. The first screen loads under 100 KB of code; the 3D board and the wallet SDK load only when needed.
+- **In your own language:** English, Yorùbá, Hausa, Igbo or Naijá (Pidgin), chosen from the landing page or the Profile tab, and picked up from the phone's language on first visit.
+- **Your time, your game:** the challenger picks the clock, from 1-minute bullet to 30-minute games.
 - **Games people already know:** Ayo, draughts, chess and Ludo next to Connect Four and Battleship, each with its [rules](docs/rules/).
 - **Plain language:** "Locked", "Paid", "Released", never "HTLC" or "preimage" unless you open the receipt.
 - **Built for phones** on mobile data: a dark, high-contrast UI, tap or drag to move, and a chess board laid out like the one players know from chess.com.
@@ -255,7 +259,7 @@ flowchart LR
 
 | Package                                        | What it is                                                                      |
 | ---------------------------------------------- | ------------------------------------------------------------------------------- |
-| [`apps/web`](apps/web)                         | The React PWA: landing page, Games and Wallet tabs, the ten boards              |
+| [`apps/web`](apps/web)                         | The React PWA: landing page, Games, Wallet and Profile tabs, ten boards, i18n   |
 | [`apps/server`](apps/server)                   | Fastify API, sign-in, wallet, bounty service and referee, WebSocket game server |
 | [`packages/games`](packages/games)             | The ten game modules: rules, legal moves, hidden-information views              |
 | [`packages/engine`](packages/engine)           | The interface every game implements, and the single move pipeline               |

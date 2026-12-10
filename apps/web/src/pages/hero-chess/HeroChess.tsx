@@ -1,22 +1,33 @@
 import { useEffect, useRef, useState } from "react";
 
+import { useMessages } from "../../i18n/I18n.js";
+import type { Messages } from "../../i18n/en/index.js";
 import { BoardPlaceholder } from "./BoardPlaceholder.js";
 import { ChessScene, type SceneStatus } from "./ChessScene.js";
 
-const SIDE = { w: "White", b: "Black" } as const;
-
-function describe(status: SceneStatus): { title: string; hint: string } {
-  if (status.result) return { title: status.result, hint: "A new game starts in a moment" };
+function describe(m: Messages, status: SceneStatus): { title: string; hint: string } {
+  const t = m.landing.board;
+  const side = (s: "w" | "b") => (s === "w" ? t.white : t.black);
+  if (status.result) {
+    // The scene reports the result in English; only its kind is read here. On checkmate the
+    // side to move is the side that lost.
+    const title = status.result.startsWith("Checkmate")
+      ? t.checkmate(side(status.turn === "w" ? "b" : "w"))
+      : status.result === "Stalemate"
+        ? t.stalemate
+        : t.draw;
+    return { title, hint: t.newGameSoon };
+  }
   if (status.mode === "auto") {
     return {
-      title: status.check ? "Check!" : "A live game",
-      hint: "Tap a piece to take over",
+      title: status.check ? t.check : t.liveGame,
+      hint: t.tapToTakeOver,
     };
   }
   const yours = status.turn === status.side;
   return {
-    title: `You're playing ${SIDE[status.side ?? "w"]}`,
-    hint: status.check && yours ? "You're in check" : yours ? "Your move" : "Thinking…",
+    title: t.youArePlaying(side(status.side ?? "w")),
+    hint: status.check && yours ? t.youAreInCheck : yours ? t.yourMove : t.thinking,
   };
 }
 
@@ -31,6 +42,7 @@ function webglAvailable() {
 
 /** The hero's interactive 3D chessboard (loaded on demand: three.js is about 170 KB gzipped). */
 export default function HeroChess({ reducedMotion }: { reducedMotion: boolean }) {
+  const m = useMessages();
   const host = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<SceneStatus | null>(null);
   const [supported] = useState(webglAvailable);
@@ -75,7 +87,7 @@ export default function HeroChess({ reducedMotion }: { reducedMotion: boolean })
       </div>
     );
   }
-  const text = status ? describe(status) : null;
+  const text = status ? describe(m, status) : null;
   return (
     <div>
       <div className="relative aspect-square">

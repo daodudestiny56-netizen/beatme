@@ -3,12 +3,14 @@ import { useState } from "react";
 import { Link } from "wouter";
 
 import { signInWithJoyId, signInWithTestWallet } from "../auth/signIn.js";
+import { useMessages } from "../i18n/I18n.js";
 import { Badge } from "../ui/Badge.js";
 import { Button } from "../ui/Button.js";
 import { ErrorNote, Spinner } from "../ui/kit.js";
 import { LogoMark } from "../ui/Logo.js";
 
 export function SignIn() {
+  const m = useMessages();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState<"joyid" | "test" | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -22,7 +24,7 @@ export function SignIn() {
     } catch (err) {
       setError(
         err instanceof Error && /reject|cancel|closed/i.test(err.message)
-          ? new Error("Sign-in was cancelled.")
+          ? new Error(m.shell.signIn.cancelled)
           : err,
       );
     } finally {
@@ -38,11 +40,8 @@ export function SignIn() {
       />
       <div className="animate-rise relative">
         <LogoMark size={56} />
-        <h1 className="mt-8 text-4xl font-bold text-ink-50">Play for CKB.</h1>
-        <p className="mt-3 text-lg leading-relaxed text-ink-300">
-          Sign in with your wallet. Signing only proves it&apos;s yours: it costs nothing and sends
-          nothing.
-        </p>
+        <h1 className="mt-8 text-4xl font-bold text-ink-50">{m.shell.signIn.title}</h1>
+        <p className="mt-3 text-lg leading-relaxed text-ink-300">{m.shell.signIn.intro}</p>
 
         <div className="mt-10 flex flex-col gap-3">
           <Button
@@ -51,7 +50,7 @@ export function SignIn() {
             disabled={busy !== null}
           >
             {busy === "joyid" ? <Spinner /> : null}
-            Continue with JoyID
+            {m.shell.signIn.joyId}
           </Button>
           <Button
             variant="secondary"
@@ -60,27 +59,26 @@ export function SignIn() {
             disabled={busy !== null}
           >
             {busy === "test" ? <Spinner /> : null}
-            Use a test wallet
+            {m.shell.signIn.testWallet}
           </Button>
           <ErrorNote error={error} />
         </div>
 
         <div className="mt-8 space-y-2 text-sm text-ink-400">
           <p>
-            <span className="text-ink-200">JoyID</span> is a passkey wallet: no seed phrase, set up
-            in seconds.
+            <span className="text-ink-200">JoyID</span> {m.shell.signIn.joyIdHint}
           </p>
           <p>
-            <span className="text-ink-200">Test wallet</span> creates a key that lives only in this
-            browser. Use it to try BeatMe, or to play a second account in another browser.
+            <span className="text-ink-200">{m.shell.signIn.testWalletName}</span>{" "}
+            {m.shell.signIn.testWalletHint}
           </p>
         </div>
-        <div className="mt-8 flex items-center justify-between">
+        <div className="mt-8 flex items-center justify-between gap-3">
           <Badge tone="white" dot>
-            Testnet
+            {m.shell.signIn.testnet}
           </Badge>
           <Link href="~/" className="text-sm text-ink-400 hover:text-ink-50">
-            What is BeatMe?
+            {m.shell.signIn.whatIs}
           </Link>
         </div>
       </div>

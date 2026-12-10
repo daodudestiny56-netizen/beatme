@@ -5,6 +5,8 @@
  */
 @import "tailwindcss";
 @import "@fontsource-variable/bricolage-grotesque/wght.css";
+/* Declared only: the browser downloads Inter when a page in Yoruba, Igbo or Hausa uses it. */
+@import "@fontsource-variable/inter/wght.css";
 
 /* Aspekta (SIL OFL 1.1, public/fonts/Aspekta-OFL.txt): one variable file for every weight. */
 @font-face {
@@ -55,6 +57,17 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
   --shadow-glow: 0 0 0 1px rgb(24 239 177 / 0.35), 0 8px 40px -8px rgb(24 239 177 / 0.45);
+}
+
+/*
+ * Aspekta has no ọ ị ụ ẹ ṣ (Yoruba, Igbo) or ɓ ɗ ƙ (Hausa), and patching them in from another
+ * font leaves loose dots and mixed letters. Those languages use Inter, which has them all and
+ * sits close to Aspekta. Bricolage, the display font, already covers them.
+ */
+:root:lang(yo),
+:root:lang(ig),
+:root:lang(ha) {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 @layer base {

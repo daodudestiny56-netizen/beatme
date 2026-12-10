@@ -11,30 +11,33 @@ import { useState } from "react";
 import { api } from "../api/client.js";
 import { useMe, useWallet } from "../api/queries.js";
 import { signOut } from "../auth/signIn.js";
+import { useMessages } from "../i18n/I18n.js";
 import { Badge } from "../ui/Badge.js";
 import { Button } from "../ui/Button.js";
 import { Amount, EmptyState, ErrorNote, Sheet, Spinner } from "../ui/kit.js";
 import { DepositSheet } from "./DepositSheet.js";
 
-const KIND: Record<WalletTxnKind, { label: string; sign: "+" | "-" | "" }> = {
-  faucet: { label: "Test CKB claimed", sign: "+" },
-  deposit: { label: "Deposit", sign: "+" },
-  withdraw: { label: "Withdrawn", sign: "-" },
-  bounty_locked: { label: "Bounty locked", sign: "" },
-  bounty_released: { label: "Bounty released", sign: "" },
-  bounty_paid_out: { label: "Bounty paid to opponent", sign: "-" },
-  bounty_won: { label: "Bounty won", sign: "+" },
+const SIGN: Record<WalletTxnKind, "+" | "-" | ""> = {
+  faucet: "+",
+  deposit: "+",
+  withdraw: "-",
+  bounty_locked: "",
+  bounty_released: "",
+  bounty_paid_out: "-",
+  bounty_won: "+",
 };
 
 function TxnRow({ txn }: { txn: WalletTxn }) {
-  const { label, sign } = KIND[txn.kind];
+  const m = useMessages();
+  const label = m.wallet.history.kinds[txn.kind];
+  const sign = SIGN[txn.kind];
   return (
     <li className="flex items-center justify-between gap-3 py-3">
       <div>
         <p className="font-medium text-ink-100">{label}</p>
         <p className="text-xs text-ink-500">
           {new Date(txn.createdAt).toLocaleString()}{" "}
-          {txn.status !== "succeeded" && `· ${txn.status}`}
+          {txn.status !== "succeeded" && `· ${m.wallet.history.statuses[txn.status]}`}
           {txn.reference && (
             <>
               {" · "}
@@ -44,7 +47,7 @@ function TxnRow({ txn }: { txn: WalletTxn }) {
                 target="_blank"
                 rel="noreferrer"
               >
-                explorer
+                {m.wallet.history.explorer}
               </a>
             </>
           )}
@@ -53,8 +56,7 @@ function TxnRow({ txn }: { txn: WalletTxn }) {
       <span
         className={`font-display font-medium tabular-nums ${sign === "+" ? "text-mint" : sign === "-" ? "text-ink-300" : "text-ink-400"}`}
       >
-        {sign}
-        {formatCkb(txn.amount)} CKB
+        {m.wallet.history.amount(sign, formatCkb(txn.amount))}
       </span>
     </li>
   );
@@ -69,6 +71,7 @@ function WithdrawSheet({
   onClose: () => void;
   available: string;
 }) {
+  const m = useMessages();
   const queryClient = useQueryClient();
   const [amount, setAmount] = useState("");
   let shannons: bigint | null = null;
@@ -81,9 +84,9 @@ function WithdrawSheet({
     shannons === null
       ? null
       : shannons < MIN_WITHDRAW
-        ? `The smallest withdrawal is ${formatCkb(MIN_WITHDRAW)} CKB.`
+        ? m.wallet.withdraw.tooSmall(formatCkb(MIN_WITHDRAW))
         : shannons > BigInt(available)
-          ? `You have ${formatCkb(available)} CKB available.`
+          ? m.wallet.withdraw.tooLarge(formatCkb(available))
           : null;
   const withdraw = useMutation({
     mutationFn: () => api("withdraw", { body: { amount: shannons!.toString() } }),
@@ -94,23 +97,23 @@ function WithdrawSheet({
     },
   });
   return (
-    <Sheet open={open} onClose={onClose} title="Withdraw to your wallet">
-      <p className="text-sm text-ink-300">
-        CKB goes to the address you signed in with, on-chain. Minimum {formatCkb(MIN_WITHDRAW)} CKB.
-      </p>
+    <Sheet open={open} onClose={onClose} title={m.wallet.withdraw.title}>
+      <p className="text-sm text-ink-300">{m.wallet.withdraw.intro(formatCkb(MIN_WITHDRAW))}</p>
       <div className="relative mt-5">
         <input
           inputMode="decimal"
           value={amount}
-          placeholder="0"
+          placeholder={m.wallet.withdraw.amountPlaceholder}
           onChange={(e) => setAmount(e.target.value.replace(",", "."))}
           className="h-12 w-full rounded-md border border-white/10 bg-ink-900 px-4 pr-14 font-display text-xl text-ink-50 tabular-nums outline-none focus:border-mint"
-          aria-label="Amount in CKB"
+          aria-label={m.wallet.withdraw.amountLabel}
         />
-        <span className="absolute top-1/2 right-4 -translate-y-1/2 text-sm text-ink-400">CKB</span>
+        <span className="absolute top-1/2 right-4 -translate-y-1/2 text-sm text-ink-400">
+          {m.wallet.withdraw.unit}
+        </span>
       </div>
       <button className="mt-2 text-sm text-mint" onClick={() => setAmount(formatCkb(available))}>
-        Use all {formatCkb(available)} CKB
+        {m.wallet.withdraw.useAll(formatCkb(available))}
       </button>
       {problem && <p className="mt-3 text-sm text-ink-100">{problem}</p>}
       <div className="mt-3">
@@ -123,13 +126,14 @@ function WithdrawSheet({
         onClick={() => withdraw.mutate()}
       >
         {withdraw.isPending && <Spinner />}
-        Withdraw
+        {m.wallet.withdraw.submit}
       </Button>
     </Sheet>
   );
 }
 
 export function WalletTab() {
+  const m = useMessages();
   const queryClient = useQueryClient();
   const me = useMe();
   const wallet = useWallet();
@@ -157,12 +161,12 @@ export function WalletTab() {
         />
         <div className="relative">
           <div className="flex items-center justify-between">
-            <p className="eyebrow text-ink-400">Available</p>
-            <Badge tone="white">Hosted · Testnet</Badge>
+            <p className="eyebrow text-ink-400">{m.wallet.balance.available}</p>
+            <Badge tone="white">{m.wallet.balance.hostedBadge}</Badge>
           </div>
           {data ? (
             <p className="mt-3 font-display text-5xl font-medium tracking-[-0.04em] text-ink-50">
-              <Amount shannons={data.wallet.available} />
+              <Amount shannons={data.wallet.available} balance />
             </p>
           ) : wallet.isPending ? (
             <Spinner className="mt-4 size-6 text-ink-400" />
@@ -173,23 +177,25 @@ export function WalletTab() {
           )}
           {data && data.wallet.locked !== "0" && (
             <p className="mt-2 text-sm text-ink-300">
-              + <Amount shannons={data.wallet.locked} /> locked in bounties
+              {m.wallet.balance.lockedBefore}
+              <Amount shannons={data.wallet.locked} />
+              {m.wallet.balance.lockedAfter}
             </p>
           )}
           <div className="mt-6 flex flex-wrap gap-2">
             <Button onClick={() => faucet.mutate()} disabled={faucet.isPending}>
               {faucet.isPending && <Spinner />}
-              Claim test CKB
+              {m.wallet.balance.claimTestCkb}
             </Button>
             <Button variant="secondary" onClick={() => setDepositing(true)}>
-              Deposit
+              {m.wallet.balance.deposit}
             </Button>
             <Button variant="secondary" onClick={() => setWithdrawing(true)} disabled={!data}>
-              Withdraw
+              {m.wallet.balance.withdraw}
             </Button>
           </div>
           {faucet.isSuccess && (
-            <p className="mt-3 text-sm text-mint">100 test CKB added over Fiber.</p>
+            <p className="mt-3 text-sm text-mint">{m.wallet.balance.faucetSuccess}</p>
           )}
           <div className="mt-3">
             <ErrorNote error={faucet.error} />
@@ -198,10 +204,12 @@ export function WalletTab() {
       </section>
 
       <section className="mt-8">
-        <h2 className="eyebrow text-ink-400">History</h2>
+        <h2 className="eyebrow text-ink-400">{m.wallet.history.title}</h2>
         {data?.recent.length === 0 ? (
           <div className="mt-3">
-            <EmptyState title="Nothing yet">Claim test CKB to get started.</EmptyState>
+            <EmptyState title={m.wallet.history.emptyTitle}>
+              {m.wallet.history.emptyBody}
+            </EmptyState>
           </div>
         ) : (
           <ul className="mt-2 divide-y divide-white/[0.06]">
@@ -214,15 +222,14 @@ export function WalletTab() {
 
       <section className="mt-10 border-t border-white/[0.06] pt-6 text-sm text-ink-400">
         <p>
-          Signed in as <span className="font-medium text-ink-200">{me.data?.displayName}</span>
+          {m.wallet.account.signedInBefore}
+          <span className="font-medium text-ink-200">{me.data?.displayName}</span>
+          {m.wallet.account.signedInAfter}
         </p>
         <p className="mt-1 font-mono text-xs break-all text-ink-500">{me.data?.address}</p>
-        <p className="mt-3 text-xs">
-          Your game wallet is hosted by BeatMe on CKB testnet, so it is custodial. Withdraw to your
-          own wallet any time.
-        </p>
+        <p className="mt-3 text-xs">{m.wallet.account.custodialNote}</p>
         <Button variant="ghost" className="mt-4 -ml-3" onClick={() => logout.mutate()}>
-          Sign out
+          {m.wallet.account.signOut}
         </Button>
       </section>
 

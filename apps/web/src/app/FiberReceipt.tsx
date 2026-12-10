@@ -9,32 +9,34 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { api } from "../api/client.js";
+import type { Messages } from "../i18n/en/index.js";
+import { useMessages } from "../i18n/I18n.js";
 import { Button } from "../ui/Button.js";
 
 type Event = BountyReceipt["events"][number];
 
-function describe(event: Event): string | null {
+function describe(m: Messages, event: Event): string | null {
+  const steps = m.games.receipt.steps;
   const status = event.fiberStatus;
   switch (event.kind) {
     case "invoice":
-      return "Hold invoice created on the opponent's node";
+      return steps.invoice;
     case "send":
-      return "Challenger's node paid the invoice";
+      return steps.send;
     case "poll":
-      if (status === "Received") return "Funds held in the channel: bounty locked";
-      if (status === "payer Success") return "Challenger's payment completed";
-      if (status === "payer Failed") return "Funds back in the challenger's channel";
+      if (status === "Received") return steps.received;
+      if (status === "payer Success") return steps.payerSuccess;
+      if (status === "payer Failed") return steps.payerFailed;
       return null;
     case "settle":
-      return status === "Paid" ? "Referee revealed the preimage: paid to the opponent" : null;
+      return status === "Paid" ? steps.settled : null;
     case "cancel":
-      return status === "Cancelled" || status === "Expired"
-        ? "Hold invoice cancelled: nothing was paid"
-        : null;
+      return status === "Cancelled" || status === "Expired" ? steps.cancelled : null;
   }
 }
 
 function Hash({ label, value }: { label: string; value: string }) {
+  const m = useMessages();
   const [copied, setCopied] = useState(false);
   return (
     <div>
@@ -44,10 +46,10 @@ function Hash({ label, value }: { label: string; value: string }) {
         onClick={() => {
           void navigator.clipboard.writeText(value).then(() => setCopied(true));
         }}
-        title="Copy"
+        title={m.games.receipt.copy}
       >
         {value}
-        {copied && <span className="ml-2 font-sans text-mint">copied</span>}
+        {copied && <span className="ml-2 font-sans text-mint">{m.games.receipt.copied}</span>}
       </button>
     </div>
   );
@@ -65,6 +67,8 @@ async function sha256Hex(hex: string) {
 }
 
 export function FiberReceipt({ bountyId }: { bountyId: string }) {
+  const m = useMessages();
+  const t = m.games.receipt;
   const receipt = useQuery({
     queryKey: ["receipt", bountyId],
     queryFn: async () => (await api("bountyReceipt", { params: { id: bountyId } })).receipt,
@@ -79,19 +83,16 @@ export function FiberReceipt({ bountyId }: { bountyId: string }) {
 
   const start = data.events[0] ? Date.parse(data.events[0].at) : 0;
   const steps = data.events
-    .map((event) => ({ event, text: describe(event) }))
+    .map((event) => ({ event, text: describe(m, event) }))
     .filter((step): step is { event: Event; text: string } => step.text !== null);
 
   return (
     <section className="surface p-5" id="receipt">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl text-ink-50">Fiber receipt</h2>
-        <span className="text-xs text-ink-500">Held by nobody</span>
+        <h2 className="text-xl text-ink-50">{t.title}</h2>
+        <span className="text-xs text-ink-500">{t.heldBy}</span>
       </div>
-      <p className="mt-2 text-sm leading-relaxed text-ink-400">
-        The bounty was locked in a Fiber hold invoice, never sent to BeatMe. It can only be paid
-        with the secret preimage, and the network checks that its SHA-256 hash is the payment hash.
-      </p>
+      <p className="mt-2 text-sm leading-relaxed text-ink-400">{t.intro}</p>
 
       <ol className="mt-5 space-y-3 border-l border-white/10 pl-4">
         {steps.map(({ event, text }) => (
@@ -99,17 +100,17 @@ export function FiberReceipt({ bountyId }: { bountyId: string }) {
             <span className="absolute top-1.5 -left-[21px] size-2 rounded-full bg-mint" />
             <p className="text-sm text-ink-100">{text}</p>
             <p className="font-mono text-[11px] text-ink-500">
-              +{((Date.parse(event.at) - start) / 1000).toFixed(2)} s
+              {t.elapsed(((Date.parse(event.at) - start) / 1000).toFixed(2))}
             </p>
           </li>
         ))}
       </ol>
 
       <div className="mt-5 space-y-3">
-        <Hash label="Payment hash" value={data.paymentHash} />
+        <Hash label={t.paymentHash} value={data.paymentHash} />
         {data.preimage ? (
           <>
-            <Hash label="Preimage (revealed after the game)" value={data.preimage} />
+            <Hash label={t.preimage} value={data.preimage} />
             <div className="flex flex-wrap items-center gap-3">
               <Button
                 variant="secondary"
@@ -119,20 +120,14 @@ export function FiberReceipt({ bountyId }: { bountyId: string }) {
                   );
                 }}
               >
-                Verify in this browser
+                {t.verify}
               </Button>
-              {verified === true && (
-                <p className="text-sm text-mint">✓ sha256(preimage) matches the payment hash</p>
-              )}
-              {verified === false && (
-                <p className="text-sm text-danger">✗ The preimage does not match</p>
-              )}
+              {verified === true && <p className="text-sm text-mint">{t.matches}</p>}
+              {verified === false && <p className="text-sm text-danger">{t.noMatch}</p>}
             </div>
           </>
         ) : (
-          <p className="text-xs text-ink-500">
-            The preimage stays secret until the game ends: it is the key to the locked funds.
-          </p>
+          <p className="text-xs text-ink-500">{t.secret}</p>
         )}
       </div>
     </section>

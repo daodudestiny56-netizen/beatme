@@ -10,6 +10,7 @@ import { chess, type ChessMove, type ChessView } from "@beatme/games";
 import { Chess } from "chess.js";
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 
+import { useMessages } from "../i18n/I18n.js";
 import type { BoardProps } from "./boards.js";
 
 const FILES = "abcdefgh";
@@ -45,6 +46,7 @@ interface Drag {
 
 export function ChessBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
   const v = view as ChessView;
+  const t = useMessages().play.boards.chess;
   const board = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -180,7 +182,7 @@ export function ChessBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
               className="relative"
               style={{ background: dark ? DARK : LIGHT }}
               data-square={square}
-              aria-label={`${square}${piece ? ` ${piece}` : ""}${target ? ", move here" : ""}`}
+              aria-label={t.square(square, piece, target)}
             >
               {highlighted && <span className="absolute inset-0 bg-[rgb(255_255_51/0.5)]" />}
               {square === checkedKing && (
@@ -238,7 +240,7 @@ export function ChessBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
         <>
           <button
             className="absolute inset-0 z-30 cursor-default bg-black/40"
-            aria-label="Cancel promotion"
+            aria-label={t.cancelPromotion}
             onClick={() => setPromotion(null)}
           />
           <div
@@ -253,7 +255,7 @@ export function ChessBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
               <button
                 key={p}
                 className="aspect-square transition hover:bg-[#e5e5e5]"
-                aria-label={`Promote to ${{ q: "queen", n: "knight", r: "rook", b: "bishop" }[p]}`}
+                aria-label={t.promoteTo[p]}
                 onClick={() => {
                   onMove({ ...promotion, promotion: p } satisfies ChessMove);
                   setPromotion(null);

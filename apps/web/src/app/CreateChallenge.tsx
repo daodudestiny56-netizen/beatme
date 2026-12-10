@@ -5,7 +5,6 @@ import {
   ckbToShannons,
   clockPresets,
   formatCkb,
-  formatClock,
   isClockAllowed,
   sameClock,
   type BountyMode,
@@ -18,6 +17,8 @@ import { useLocation } from "wouter";
 
 import { api } from "../api/client.js";
 import { useMe, useWallet } from "../api/queries.js";
+import { clockLabel } from "../i18n/format.js";
+import { useMessages } from "../i18n/I18n.js";
 import { Button } from "../ui/Button.js";
 import { ErrorNote, Sheet, Spinner } from "../ui/kit.js";
 
@@ -25,6 +26,8 @@ const PRESETS = ["5", "10", "25", "50"];
 
 /** Pick a bounty and who can play, then post the challenge. */
 export function CreateChallenge({ game, onClose }: { game: GameInfo | null; onClose: () => void }) {
+  const m = useMessages();
+  const t = m.games.create;
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
   const wallet = useWallet();
@@ -54,15 +57,14 @@ export function CreateChallenge({ game, onClose }: { game: GameInfo | null; onCl
   if (!isFree) {
     try {
       shannons = ckbToShannons(amount);
-      if (shannons < BOUNTY_MIN || shannons > BOUNTY_MAX)
-        problem = "Choose between 1 and 1,000 CKB.";
+      if (shannons < BOUNTY_MIN || shannons > BOUNTY_MAX) problem = t.problems.range;
       else if (shannons > cap) {
-        problem = `New accounts can post up to ${formatCkb(cap)} CKB. Your limit grows as your account gets older.`;
+        problem = t.problems.cap(formatCkb(cap));
       } else if (wallet.data && shannons > BigInt(wallet.data.wallet.available)) {
-        problem = `You have ${formatCkb(wallet.data.wallet.available)} CKB. Claim test CKB in your wallet.`;
+        problem = t.problems.balance(formatCkb(wallet.data.wallet.available));
       }
     } catch {
-      problem = "Enter an amount like 10 or 2.5.";
+      problem = t.problems.format;
     }
   }
 
@@ -84,16 +86,20 @@ export function CreateChallenge({ game, onClose }: { game: GameInfo | null; onCl
   });
 
   return (
-    <Sheet open={game !== null} onClose={onClose} title={game ? `Challenge: ${game.name}` : ""}>
+    <Sheet
+      open={game !== null}
+      onClose={onClose}
+      title={game ? t.title(m.common.games[game.id].name) : ""}
+    >
       {game && (
         <div className="space-y-6">
-          <p className="text-sm text-ink-300">{game.tagline}</p>
+          <p className="text-sm text-ink-300">{m.common.games[game.id].tagline}</p>
 
           <fieldset>
-            <legend className="eyebrow text-ink-400">Bounty</legend>
+            <legend className="eyebrow text-ink-400">{t.bounty}</legend>
             {freeOnly ? (
               <p className="mt-3 text-sm text-ink-300">
-                {game.name} is a game of luck, so it is free play only.
+                {t.luckOnly(m.common.games[game.id].name)}
               </p>
             ) : (
               <>
@@ -105,7 +111,7 @@ export function CreateChallenge({ game, onClose }: { game: GameInfo | null; onCl
                       disabled={isFree}
                       onChange={(event) => setAmount(event.target.value.replace(",", "."))}
                       className="h-12 w-full rounded-md border border-white/10 bg-ink-900 px-4 pr-14 font-display text-xl font-semibold text-ink-50 tabular-nums outline-none focus:border-mint disabled:opacity-40"
-                      aria-label="Bounty in CKB"
+                      aria-label={t.amountLabel}
                     />
                     <span className="absolute top-1/2 right-4 -translate-y-1/2 text-sm text-ink-400">
                       CKB
@@ -129,20 +135,19 @@ export function CreateChallenge({ game, onClose }: { game: GameInfo | null; onCl
                     onClick={() => setFree((f) => !f)}
                     className={`h-9 rounded-md border px-3 text-sm font-semibold ${free ? "border-mint bg-mint/10 text-mint" : "border-white/10 text-ink-200 hover:border-white/25"}`}
                   >
-                    Free play
+                    {m.common.freePlay}
                   </button>
                 </div>
                 <p className="mt-3 text-xs text-ink-400">
-                  Only you put CKB in. If your opponent wins, it&apos;s theirs; otherwise it comes
-                  back to you.
-                  {cap < BOUNTY_MAX && ` Your limit for now: ${formatCkb(cap)} CKB.`}
+                  {t.onlyYou}
+                  {cap < BOUNTY_MAX && ` ${t.limitNow(formatCkb(cap))}`}
                 </p>
               </>
             )}
           </fieldset>
 
           <fieldset>
-            <legend className="eyebrow text-ink-400">Time each</legend>
+            <legend className="eyebrow text-ink-400">{t.timeEach}</legend>
             <div className="mt-3 flex flex-wrap gap-2">
               {clockPresets(game.id).map((preset) => {
                 const active = !custom && clock !== null && sameClock(clock, preset);
@@ -156,7 +161,7 @@ export function CreateChallenge({ game, onClose }: { game: GameInfo | null; onCl
                     className={`h-9 rounded-md border px-3 text-sm font-semibold tabular-nums ${active ? "border-mint bg-mint/10 text-mint" : "border-white/10 text-ink-200 hover:border-white/25"}`}
                     aria-pressed={active}
                   >
-                    {formatClock(preset)}
+                    {clockLabel(m, preset)}
                   </button>
                 );
               })}
@@ -165,14 +170,14 @@ export function CreateChallenge({ game, onClose }: { game: GameInfo | null; onCl
                 className={`h-9 rounded-md border px-3 text-sm font-semibold ${custom ? "border-mint bg-mint/10 text-mint" : "border-white/10 text-ink-200 hover:border-white/25"}`}
                 aria-pressed={custom}
               >
-                Custom
+                {t.custom}
               </button>
             </div>
             {custom && (
               <div className="mt-3 grid grid-cols-2 gap-2">
-                <ClockField label="Minutes" value={customMinutes} onChange={setCustomMinutes} />
+                <ClockField label={t.minutes} value={customMinutes} onChange={setCustomMinutes} />
                 <ClockField
-                  label="+ seconds a move"
+                  label={t.increment}
                   value={customIncrement}
                   onChange={setCustomIncrement}
                 />
@@ -180,18 +185,22 @@ export function CreateChallenge({ game, onClose }: { game: GameInfo | null; onCl
             )}
             <p className="mt-3 text-xs text-ink-400">
               {clockOk
-                ? `Each player gets ${formatClock(clock)}. Run out and you lose.`
-                : `Choose ${CLOCK_LIMITS.minInitialMs / 60_000} to ${CLOCK_LIMITS.maxInitialMs / 60_000} minutes, plus 0 to ${CLOCK_LIMITS.maxIncrementMs / 1000} seconds a move.`}
+                ? t.clockSummary(clockLabel(m, clock))
+                : t.clockLimits(
+                    CLOCK_LIMITS.minInitialMs / 60_000,
+                    CLOCK_LIMITS.maxInitialMs / 60_000,
+                    CLOCK_LIMITS.maxIncrementMs / 1000,
+                  )}
             </p>
           </fieldset>
 
           <fieldset>
-            <legend className="eyebrow text-ink-400">Who can play</legend>
+            <legend className="eyebrow text-ink-400">{t.whoCanPlay}</legend>
             <div className="mt-3 grid grid-cols-2 gap-2">
               {(
                 [
-                  ["friend", "A friend", "Share a private link"],
-                  ["open", "Anyone", "List it on the open board"],
+                  ["friend", t.modeFriend, t.modeFriendHint],
+                  ["open", t.modeOpen, t.modeOpenHint],
                 ] as const
               ).map(([value, label, hint]) => (
                 <button
@@ -216,7 +225,7 @@ export function CreateChallenge({ game, onClose }: { game: GameInfo | null; onCl
             onClick={() => create.mutate()}
           >
             {create.isPending && <Spinner />}
-            {isFree ? "Create free game" : `Post ${formatCkb(shannons ?? 0n)} CKB bounty`}
+            {isFree ? t.createFree : t.post(formatCkb(shannons ?? 0n))}
           </Button>
         </div>
       )}

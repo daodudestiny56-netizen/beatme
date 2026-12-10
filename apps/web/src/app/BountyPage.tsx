@@ -1,10 +1,12 @@
-import { GAMES, formatCkb, formatClock, isFreePlay, type Bounty } from "@beatme/shared";
+import { formatCkb, isFreePlay, type Bounty } from "@beatme/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 
 import { api } from "../api/client.js";
 import { useBounty, useMe } from "../api/queries.js";
+import { clockLabel } from "../i18n/format.js";
+import { useMessages } from "../i18n/I18n.js";
 import { Button } from "../ui/Button.js";
 import { Amount, Avatar, ErrorNote, Spinner, StatusPill } from "../ui/kit.js";
 import { FiberReceipt } from "./FiberReceipt.js";
@@ -12,15 +14,16 @@ import { FiberReceipt } from "./FiberReceipt.js";
 const shareUrl = (bounty: Bounty) => `${location.origin}/app/b/${bounty.id}`;
 
 function ShareBox({ bounty }: { bounty: Bounty }) {
+  const m = useMessages();
   const [copied, setCopied] = useState(false);
   const url = shareUrl(bounty);
-  const game = GAMES[bounty.gameId].name;
+  const game = m.common.games[bounty.gameId].name;
   const text = isFreePlay(bounty)
-    ? `Play me at ${game} on BeatMe`
-    : `Beat me at ${game} and win ${formatCkb(bounty.amount)} CKB on BeatMe`;
+    ? m.games.share.textFree(game)
+    : m.games.share.textBounty(game, formatCkb(bounty.amount));
   return (
     <div className="surface p-5">
-      <p className="text-sm text-ink-300">Send this link. The first person to accept plays you.</p>
+      <p className="text-sm text-ink-300">{m.games.share.hint}</p>
       <p className="mt-3 truncate rounded-md border border-white/10 bg-ink-900 px-3 py-2.5 font-mono text-xs text-ink-200">
         {url}
       </p>
@@ -30,7 +33,7 @@ function ShareBox({ bounty }: { bounty: Bounty }) {
             void navigator.clipboard.writeText(url).then(() => setCopied(true));
           }}
         >
-          {copied ? "Copied" : "Copy link"}
+          {copied ? m.games.share.copied : m.games.share.copy}
         </Button>
         <a
           className="inline-flex h-11 items-center rounded-full border border-white/[0.13] bg-ink-850 px-5 text-sm font-semibold text-ink-50 hover:border-white/30"
@@ -47,7 +50,7 @@ function ShareBox({ bounty }: { bounty: Bounty }) {
               void navigator.share({ title: "BeatMe", text, url }).catch(() => undefined)
             }
           >
-            More…
+            {m.games.share.more}
           </Button>
         )}
       </div>
@@ -55,21 +58,17 @@ function ShareBox({ bounty }: { bounty: Bounty }) {
   );
 }
 
-const LOCK_STEPS = [
-  "Accepting the challenge",
-  "Creating the hold invoice",
-  "Locking the bounty on Fiber",
-];
-
 function LockingSteps() {
+  const m = useMessages();
+  const steps = m.games.bounty.lockSteps;
   const [step, setStep] = useState(0);
   useEffect(() => {
-    const timer = setInterval(() => setStep((s) => Math.min(s + 1, LOCK_STEPS.length - 1)), 600);
+    const timer = setInterval(() => setStep((s) => Math.min(s + 1, steps.length - 1)), 600);
     return () => clearInterval(timer);
-  }, []);
+  }, [steps.length]);
   return (
     <ol className="space-y-2">
-      {LOCK_STEPS.map((label, i) => (
+      {steps.map((label, i) => (
         <li
           key={label}
           className={`flex items-center gap-3 text-sm ${i <= step ? "text-ink-100" : "text-ink-500"}`}
@@ -91,6 +90,8 @@ function LockingSteps() {
 }
 
 export function BountyPage({ id }: { id: string }) {
+  const m = useMessages();
+  const t = m.games.bounty;
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
   const me = useMe();
@@ -129,13 +130,13 @@ export function BountyPage({ id }: { id: string }) {
   if (query.isPending) return <Spinner className="size-6 text-ink-400" />;
   if (!bounty) return <ErrorNote error={query.error} />;
 
-  const game = GAMES[bounty.gameId];
+  const game = m.common.games[bounty.gameId];
   const free = isFreePlay(bounty);
 
   return (
     <div className="space-y-6">
       <Link href="/" className="text-sm text-ink-400 hover:text-ink-50">
-        ← Games
+        {t.back}
       </Link>
 
       <section className="surface relative overflow-hidden p-6 text-center">
@@ -155,11 +156,12 @@ export function BountyPage({ id }: { id: string }) {
             <Avatar name={bounty.challenger.displayName} id={bounty.challenger.id} size={32} />
             <p className="text-ink-300">
               {isChallenger ? (
-                "Your challenge"
+                t.yours
               ) : (
                 <>
-                  Challenge from{" "}
+                  {t.fromBefore}
                   <span className="text-ink-100">{bounty.challenger.displayName}</span>
+                  {t.fromAfter}
                 </>
               )}
             </p>
@@ -172,10 +174,10 @@ export function BountyPage({ id }: { id: string }) {
           <ShareBox bounty={bounty} />
           <div className="flex items-center justify-between text-sm text-ink-400">
             <span className="flex items-center gap-2">
-              <Spinner className="size-4" /> Waiting for an opponent…
+              <Spinner className="size-4" /> {t.waiting}
             </span>
             <Button variant="ghost" onClick={() => cancel.mutate()} disabled={cancel.isPending}>
-              Cancel challenge
+              {t.cancel}
             </Button>
           </div>
           <ErrorNote error={cancel.error} />
@@ -187,14 +189,13 @@ export function BountyPage({ id }: { id: string }) {
           <ul className="space-y-2 text-sm text-ink-300">
             {!free && (
               <li>
-                • Win and the <span className="text-ink-50">{formatCkb(bounty.amount)} CKB</span>{" "}
-                bounty is paid to you over Fiber in seconds.
+                • {t.winBefore}
+                <span className="text-ink-50">{formatCkb(bounty.amount)} CKB</span>
+                {t.winAfter}
               </li>
             )}
-            <li>• You risk nothing: only the challenger put CKB down.</li>
-            <li>
-              • {formatClock(bounty.clock)} each on the clock. Leaving for 60 seconds forfeits.
-            </li>
+            <li>• {t.noRisk}</li>
+            <li>• {t.clockRule(clockLabel(m, bounty.clock))}</li>
           </ul>
           {accept.isPending ? (
             <div className="surface p-5">
@@ -202,7 +203,7 @@ export function BountyPage({ id }: { id: string }) {
             </div>
           ) : (
             <Button size="lg" className="w-full" onClick={() => accept.mutate()}>
-              {free ? "Accept and play" : `Accept and play for ${formatCkb(bounty.amount)} CKB`}
+              {free ? t.acceptFree : t.accept(formatCkb(bounty.amount))}
             </Button>
           )}
           <ErrorNote error={accept.error} />
@@ -211,9 +212,7 @@ export function BountyPage({ id }: { id: string }) {
 
       {bounty.gameRoomId && isPlayer && (
         <Button size="lg" className="w-full" onClick={() => navigate(`/g/${bounty.gameRoomId}`)}>
-          {["paid", "released", "finished"].includes(bounty.status)
-            ? "View the game"
-            : "Go to the game"}
+          {["paid", "released", "finished"].includes(bounty.status) ? t.viewGame : t.goToGame}
         </Button>
       )}
 
@@ -221,9 +220,7 @@ export function BountyPage({ id }: { id: string }) {
 
       {["cancelled", "lock_failed"].includes(bounty.status) && (
         <p className="text-center text-sm text-ink-400">
-          {bounty.status === "cancelled"
-            ? "This challenge was cancelled or expired. No CKB moved."
-            : "The bounty couldn't be locked, so nothing was taken. Try a new challenge."}
+          {bounty.status === "cancelled" ? t.cancelled : t.lockFailed}
         </p>
       )}
     </div>

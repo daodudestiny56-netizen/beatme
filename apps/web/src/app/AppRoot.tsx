@@ -3,12 +3,14 @@ import { Suspense, lazy, useEffect, type ReactNode } from "react";
 import { Route, Switch, useLocation } from "wouter";
 
 import { queryClient, useMe } from "../api/queries.js";
+import { useMessages } from "../i18n/I18n.js";
 import { pageTitle } from "../title.js";
 import { ErrorNote, Spinner } from "../ui/kit.js";
 import { AgeGate } from "./AgeGate.js";
 import { AppLayout } from "./AppLayout.js";
 import { BountyPage } from "./BountyPage.js";
 import { GamesTab } from "./GamesTab.js";
+import { ProfileTab } from "./ProfileTab.js";
 import { SignIn } from "./SignIn.js";
 import { WalletTab } from "./WalletTab.js";
 
@@ -24,6 +26,7 @@ function Title({ name, children }: { name: string; children: ReactNode }) {
 
 /** Signed in? 18+ confirmed? Then the app. Deep links (/app/b/...) survive sign-in. */
 function Gate() {
+  const m = useMessages();
   const me = useMe();
   const [location] = useLocation();
   if (me.isPending) {
@@ -47,25 +50,30 @@ function Gate() {
     <AppLayout key={location.startsWith("/g/") ? "game" : "tabs"}>
       <Switch>
         <Route path="/">
-          <Title name="Games">
+          <Title name={m.shell.titles.games}>
             <GamesTab />
           </Title>
         </Route>
         <Route path="/wallet">
-          <Title name="Wallet">
+          <Title name={m.shell.titles.wallet}>
             <WalletTab />
+          </Title>
+        </Route>
+        <Route path="/profile">
+          <Title name={m.shell.titles.profile}>
+            <ProfileTab />
           </Title>
         </Route>
         <Route path="/b/:id">
           {(params) => (
-            <Title name="Challenge">
+            <Title name={m.shell.titles.challenge}>
               <BountyPage id={params.id} />
             </Title>
           )}
         </Route>
         <Route path="/g/:id">
           {(params) => (
-            <Title name="Game">
+            <Title name={m.shell.titles.game}>
               <Suspense fallback={<Spinner className="size-6 text-ink-400" />}>
                 <GamePage id={params.id} />
               </Suspense>
@@ -73,7 +81,7 @@ function Gate() {
           )}
         </Route>
         <Route>
-          <p className="text-ink-400">That page doesn&apos;t exist.</p>
+          <p className="text-ink-400">{m.shell.pageMissing}</p>
         </Route>
       </Switch>
     </AppLayout>

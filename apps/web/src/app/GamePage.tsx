@@ -1,5 +1,4 @@
 import {
-  GAMES,
   formatCkb,
   type BountyStatus,
   type GameOutcome,
@@ -13,9 +12,12 @@ import { Link, useLocation } from "wouter";
 import { api } from "../api/client.js";
 import { useBounty } from "../api/queries.js";
 import { gameSocket, type SocketStatus } from "../api/socket.js";
+import type { Messages } from "../i18n/en/index.js";
+import { useMessages } from "../i18n/I18n.js";
 import { Button } from "../ui/Button.js";
 import { Amount, Avatar, ErrorNote, Spinner } from "../ui/kit.js";
 import { BOARDS } from "./board-registry.js";
+import { outcomeDetail } from "./outcome-detail.js";
 
 function useNow(active: boolean) {
   const [now, setNow] = useState(() => Date.now());
@@ -32,31 +34,33 @@ const fmtClock = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
 
-function outcomeText(outcome: GameOutcome, mySeat: Seat | null): { title: string; detail: string } {
-  if (outcome.kind === "void") {
-    const why = {
-      flagged: "flagged for review",
-      reported: "reported",
-      server_error: "stopped by a server error",
-      no_show: "not started: a player didn't join",
-    }[outcome.reason];
-    return { title: "Game void", detail: `The game was ${why}.` };
-  }
+function outcomeText(
+  m: Messages,
+  outcome: GameOutcome,
+  mySeat: Seat | null,
+): { title: string; detail: string } {
+  const t = m.play.outcome;
+  if (outcome.kind === "void") return { title: t.gameVoid, detail: t.void[outcome.reason] };
   if (outcome.kind === "draw")
     return {
-      title: "Draw",
-      detail: outcome.detail ?? (outcome.reason === "agreement" ? "Agreed by both players." : ""),
+      title: t.draw,
+      detail:
+        outcome.detail !== undefined
+          ? outcomeDetail(m, outcome.detail)
+          : outcome.reason === "agreement"
+            ? t.agreedDraw
+            : "",
     };
   const why = {
-    rules: outcome.detail ?? "won",
-    resign: "resignation",
-    timeout: "time ran out",
-    abandon: "a player left the game",
+    rules: outcome.detail !== undefined ? outcomeDetail(m, outcome.detail) : t.won,
+    resign: t.resign,
+    timeout: t.timeout,
+    abandon: t.abandon,
   }[outcome.reason];
-  if (mySeat === null) return { title: `Seat ${outcome.winner + 1} wins`, detail: why };
+  if (mySeat === null) return { title: t.seatWins(outcome.winner + 1), detail: why };
   return outcome.winner === mySeat
-    ? { title: "You won", detail: why }
-    : { title: "You lost", detail: why };
+    ? { title: t.youWon, detail: why }
+    : { title: t.youLost, detail: why };
 }
 
 function PaymentNote({
@@ -70,32 +74,33 @@ function PaymentNote({
   iWon: boolean;
   amChallenger: boolean;
 }) {
-  if (amount === "0") return <p className="text-sm text-ink-400">Free play: no CKB moved.</p>;
+  const t = useMessages().play.payment;
+  if (amount === "0") return <p className="text-sm text-ink-400">{t.freePlay}</p>;
   if (status === "paid") {
     return iWon && !amChallenger ? (
-      <p className="text-mint">{formatCkb(amount)} CKB paid to your wallet over Fiber.</p>
+      <p className="text-mint">{t.paidToYou(formatCkb(amount))}</p>
     ) : (
-      <p className="text-ink-300">{formatCkb(amount)} CKB paid to your opponent.</p>
+      <p className="text-ink-300">{t.paidToOpponent(formatCkb(amount))}</p>
     );
   }
   if (status === "released") {
     return (
       <p className="text-ink-300">
-        {amChallenger
-          ? `Your ${formatCkb(amount)} CKB lock was released. It never left your wallet.`
-          : "The bounty was released back to the challenger."}
+        {amChallenger ? t.lockReleased(formatCkb(amount)) : t.releasedToChallenger}
       </p>
     );
   }
   return (
     <p className="flex items-center justify-center gap-2 text-ink-300">
-      <Spinner className="size-4" /> Settling on Fiber…
+      <Spinner className="size-4" /> {t.settling}
     </p>
   );
 }
 
 export function GamePage({ id }: { id: string }) {
   const [, navigate] = useLocation();
+  const m = useMessages();
+  const drawDeclined = m.play.drawDeclined;
   const queryClient = useQueryClient();
   // The latest snapshot from the socket, with the local time it arrived (for smooth clocks).
   const [live, setLive] = useState<{ game: GameSnapshot; at: number } | null>(null);
@@ -132,7 +137,7 @@ export function GamePage({ id }: { id: string }) {
           break;
         case "draw_declined":
           setDrawOffer(null);
-          setNotice("Draw declined.");
+          setNotice(drawDeclined);
           break;
         case "opponent_connection":
           setAway(message.connected ? null : message.forfeitAt);
@@ -165,7 +170,7 @@ export function GamePage({ id }: { id: string }) {
       offStatus();
       gameSocket.leave(id);
     };
-  }, [id, queryClient]);
+  }, [id, queryClient, drawDeclined]);
 
   useEffect(() => {
     if (!notice) return;
@@ -198,7 +203,7 @@ export function GamePage({ id }: { id: string }) {
     );
   }
 
-  const info = GAMES[game.gameId];
+  const info = m.common.games[game.gameId];
   const me = game.yourSeat;
   const Board = BOARDS[game.gameId];
   const elapsed = now - receivedAt;
@@ -233,12 +238,14 @@ export function GamePage({ id }: { id: string }) {
         <Avatar name={player.user.displayName} id={player.user.id} size={32} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-ink-50">
-            {seat === me ? "You" : player.user.displayName}
+            {seat === me ? m.play.player.you : player.user.displayName}
             {!player.connected && (
-              <span className="ml-2 text-xs font-normal text-ink-100">away</span>
+              <span className="ml-2 text-xs font-normal text-ink-100">{m.play.player.away}</span>
             )}
           </p>
-          <p className="text-xs text-ink-500">{seat === 0 ? "Moves first" : "Second"}</p>
+          <p className="text-xs text-ink-500">
+            {seat === 0 ? m.play.player.movesFirst : m.play.player.second}
+          </p>
         </div>
         <span
           className={`rounded-md px-2.5 py-1 font-mono text-lg tabular-nums ${running ? (ms < 20_000 ? "bg-danger/20 text-danger" : "bg-mint text-ink-950") : "bg-ink-800 text-ink-300"}`}
@@ -249,14 +256,14 @@ export function GamePage({ id }: { id: string }) {
     );
   };
 
-  const result = game.outcome ? outcomeText(game.outcome, me) : null;
+  const result = game.outcome ? outcomeText(m, game.outcome, me) : null;
   const iWon = game.outcome?.kind === "win" && game.outcome.winner === me;
 
   return (
     <div className="mx-auto max-w-lg space-y-3">
       <div className="flex items-center justify-between">
         <Link href="/" className="text-sm text-ink-400 hover:text-ink-50">
-          ← Games
+          {m.play.backToGamesLink}
         </Link>
         <p className="text-sm text-ink-300">
           {info.name} · <Amount shannons={amount} className="text-ink-50" />
@@ -265,13 +272,12 @@ export function GamePage({ id }: { id: string }) {
 
       {status !== "open" && !finished && (
         <p className="rounded-md bg-white/[0.06] px-3 py-2 text-center text-sm text-ink-100">
-          Reconnecting…
+          {m.play.reconnecting}
         </p>
       )}
       {away !== null && !finished && (
         <p className="rounded-md bg-white/[0.06] px-3 py-2 text-center text-sm text-ink-100">
-          Your opponent left. They forfeit in {Math.max(0, Math.ceil((away - now) / 1000))} s unless
-          they come back.
+          {m.play.opponentLeft(Math.max(0, Math.ceil((away - now) / 1000)))}
         </p>
       )}
 
@@ -281,7 +287,7 @@ export function GamePage({ id }: { id: string }) {
         {game.status === "waiting" && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-xl bg-ink-950/85 text-center">
             <Spinner className="size-6 text-mint" />
-            <p className="text-ink-200">Waiting for both players to join…</p>
+            <p className="text-ink-200">{m.play.waitingForPlayers}</p>
           </div>
         )}
         <Board
@@ -304,7 +310,7 @@ export function GamePage({ id }: { id: string }) {
       {me !== null && game.status === "active" && (
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <p className="text-sm text-ink-400">
-            {myTurn ? <span className="text-mint">Your move</span> : "Opponent's move"}
+            {myTurn ? <span className="text-mint">{m.play.yourMove}</span> : m.play.opponentsMove}
           </p>
           <div className="flex gap-2">
             {drawOffer !== null && drawOffer !== me ? (
@@ -314,7 +320,7 @@ export function GamePage({ id }: { id: string }) {
                     gameSocket.send({ type: "respond_draw", gameId: id, accept: true })
                   }
                 >
-                  Accept draw
+                  {m.play.acceptDraw}
                 </Button>
                 <Button
                   variant="secondary"
@@ -322,7 +328,7 @@ export function GamePage({ id }: { id: string }) {
                     gameSocket.send({ type: "respond_draw", gameId: id, accept: false })
                   }
                 >
-                  Decline
+                  {m.play.declineDraw}
                 </Button>
               </>
             ) : (
@@ -331,7 +337,7 @@ export function GamePage({ id }: { id: string }) {
                 disabled={drawOffer === me}
                 onClick={() => gameSocket.send({ type: "offer_draw", gameId: id })}
               >
-                {drawOffer === me ? "Draw offered" : "Offer draw"}
+                {drawOffer === me ? m.play.drawOffered : m.play.offerDraw}
               </Button>
             )}
             {confirmResign ? (
@@ -339,32 +345,30 @@ export function GamePage({ id }: { id: string }) {
                 variant="secondary"
                 onClick={() => gameSocket.send({ type: "resign", gameId: id })}
               >
-                Confirm resign
+                {m.play.confirmResign}
               </Button>
             ) : (
               <Button variant="ghost" onClick={() => setConfirmResign(true)}>
-                Resign
+                {m.play.resign}
               </Button>
             )}
           </div>
           {amount !== "0" && (
             <div className="w-full text-right">
               {reported ? (
-                <p className="text-xs text-ink-400">
-                  Reported. We&apos;ll review this game; it carries on until it ends.
-                </p>
+                <p className="text-xs text-ink-400">{m.play.report.reported}</p>
               ) : confirmReport ? (
                 <p className="text-sm text-ink-300">
-                  Report this player for review? The game carries on.{" "}
+                  {m.play.report.confirmPrompt}{" "}
                   <button
                     className="font-semibold text-danger underline-offset-4 hover:underline"
                     onClick={() => gameSocket.send({ type: "report", gameId: id })}
                   >
-                    Report cheating
+                    {m.play.report.confirm}
                   </button>{" "}
                   ·{" "}
                   <button className="text-ink-400" onClick={() => setConfirmReport(false)}>
-                    Keep playing
+                    {m.play.report.keepPlaying}
                   </button>
                 </p>
               ) : (
@@ -372,7 +376,7 @@ export function GamePage({ id }: { id: string }) {
                   className="text-xs text-ink-500 underline-offset-4 hover:text-ink-300 hover:underline"
                   onClick={() => setConfirmReport(true)}
                 >
-                  Report this player
+                  {m.play.report.reportPlayer}
                 </button>
               )}
             </div>
@@ -400,7 +404,7 @@ export function GamePage({ id }: { id: string }) {
                   href={`/b/${game.bountyId}`}
                   className="mt-2 inline-block text-sm text-ink-400 underline-offset-4 hover:text-ink-50 hover:underline"
                 >
-                  See the Fiber receipt and verify it →
+                  {m.play.result.seeReceipt}
                 </Link>
               )}
             </div>
@@ -411,11 +415,11 @@ export function GamePage({ id }: { id: string }) {
                   onClick={() => rematch.mutate()}
                   disabled={rematch.isPending || !bounty.data}
                 >
-                  Rematch
+                  {m.play.result.rematch}
                 </Button>
               )}
               <Button variant="secondary" size="lg" onClick={() => navigate("/")}>
-                Back to games
+                {m.play.result.backToGames}
               </Button>
             </div>
             <div className="mt-3">

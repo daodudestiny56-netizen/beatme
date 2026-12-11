@@ -78,6 +78,8 @@ export const ig: Messages = {
         faq: "Ajụjụ",
       },
       openApp: "Mepee app",
+      menu: "Menu",
+      closeMenu: "Mechie menu",
     },
 
     hero: {

@@ -1,5 +1,5 @@
 /** Language choice: a compact globe menu (landing nav) or a full list (profile settings). */
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 import { useI18n } from "./I18n.js";
 import { LANGS, LANG_NAMES, type Lang } from "./locales.js";
@@ -40,7 +40,24 @@ export function LanguageMenu({ className = "" }: { className?: string }) {
   const { lang, m, setLang } = useI18n();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLUListElement>(null);
+  const [shift, setShift] = useState(0);
   const menuId = useId();
+
+  // The menu opens under the globe, aligned to its right edge. On a phone the globe sits mid-pill,
+  // so the menu could run off the left edge: nudge it back inside the screen with a 12px margin.
+  useLayoutEffect(() => {
+    if (!open || !panel.current) return;
+    const { left, right } = panel.current.getBoundingClientRect();
+    const margin = 12;
+    const base = left - shift;
+    const width = right - left;
+    const min = margin - base;
+    const max = window.innerWidth - margin - (base + width);
+    setShift(Math.min(Math.max(0, min), max));
+    // Measure once per opening; `shift` is read only to undo the previous nudge.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -77,8 +94,10 @@ export function LanguageMenu({ className = "" }: { className?: string }) {
       </button>
       {open && (
         <ul
+          ref={panel}
           id={menuId}
           role="menu"
+          style={shift ? { translate: `${shift}px 0` } : undefined}
           className="animate-rise absolute top-[calc(100%+10px)] right-0 z-50 w-52 overflow-hidden rounded-xl border border-white/[0.1] bg-ink-900/95 p-1.5 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.9)] backdrop-blur-xl"
         >
           {LANGS.map((code) => (

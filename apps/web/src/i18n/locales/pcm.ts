@@ -74,6 +74,8 @@ export const pcm: Messages = {
         faq: "Questions",
       },
       openApp: "Open app",
+      menu: "Menu",
+      closeMenu: "Close menu",
     },
 
     hero: {

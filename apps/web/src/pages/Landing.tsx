@@ -1,15 +1,14 @@
 import { GAME_LIST } from "@beatme/shared/catalog";
 import { Suspense, lazy, useEffect, useState, type CSSProperties } from "react";
-import { Link } from "wouter";
 
 import { useMessages } from "../i18n/I18n.js";
-import { LanguageMenu } from "../i18n/LanguagePicker.js";
 import { clockLabel } from "../i18n/format.js";
 import { InstallButton } from "../pwa/InstallButton.js";
+import { LandingNav } from "./LandingNav.js";
 import { BoardBoundary, BoardPlaceholder } from "./hero-chess/BoardPlaceholder.js";
 import { Badge } from "../ui/Badge.js";
-import { Beam, ButtonLink } from "../ui/Button.js";
-import { Logo, LogoMark } from "../ui/Logo.js";
+import { ButtonLink } from "../ui/Button.js";
+import { Logo } from "../ui/Logo.js";
 
 /**
  * English's hero line, "Get paid in seconds.", is 20 characters and sets the full size. Longer
@@ -55,62 +54,6 @@ function HeroBoard() {
 }
 
 /** Section links, by section id. Labels come from `m.landing.nav.links`. */
-const NAV = ["how", "games", "fair", "faq"] as const;
-
-/**
- * A floating pill: the mark in a white circle, the section links and a white call to action.
- * It stretches wider on hover, and turns a little more solid once the page scrolls.
- */
-function Nav() {
-  const m = useMessages();
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 24);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
-
-  return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-center px-4 pt-[calc(env(safe-area-inset-top)+16px)]">
-      <nav
-        aria-label={m.landing.nav.label}
-        className={`group pointer-events-auto flex items-center gap-1 rounded-full border p-1.5 backdrop-blur-xl transition-all duration-500 ease-out-expo hover:gap-3 hover:px-3 ${scrolled ? "border-white/[0.12] bg-ink-900/90 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.9)]" : "border-white/[0.08] bg-ink-900/70"}`}
-      >
-        <Link
-          href="/"
-          aria-label={m.landing.nav.home}
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink-50 transition-transform duration-500 ease-out-expo group-hover:-rotate-12"
-        >
-          <LogoMark size={24} />
-        </Link>
-        <div className="hidden items-center sm:flex">
-          {NAV.map((id) => (
-            <a
-              key={id}
-              href={`#${id}`}
-              className="inline-flex h-10 items-center rounded-full px-3.5 text-[14px] font-medium text-ink-200 transition-all duration-500 ease-out-expo group-hover:px-5 hover:text-ink-50"
-            >
-              {m.landing.nav.links[id]}
-            </a>
-          ))}
-        </div>
-        {/* The word gives way below 380px so the language menu and Open app still fit. */}
-        <span className="px-2 font-display text-[15px] font-medium text-ink-50 max-[379px]:hidden sm:hidden">
-          BeatMe
-        </span>
-        <LanguageMenu />
-        <Link
-          href="/app"
-          className="btn-light relative isolate ml-1 inline-flex h-10 items-center rounded-full bg-ink-50 px-5 text-[14px] font-semibold text-ink-950 transition-all duration-500 ease-out-expo group-hover:px-7 hover:bg-white"
-        >
-          {m.landing.nav.openApp}
-          <Beam />
-        </Link>
-      </nav>
-    </header>
-  );
-}
 
 function Hero() {
   const m = useMessages();
@@ -369,7 +312,7 @@ function Footer() {
 export function Landing() {
   return (
     <>
-      <Nav />
+      <LandingNav />
       <main>
         <Hero />
         <HowItWorks />

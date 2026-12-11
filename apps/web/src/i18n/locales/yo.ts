@@ -78,6 +78,8 @@ export const yo: Messages = {
         faq: "Ìbéèrè",
       },
       openApp: "Ṣí áàpù",
+      menu: "Mẹ́nù",
+      closeMenu: "Pa mẹ́nù dé",
     },
 
     hero: {

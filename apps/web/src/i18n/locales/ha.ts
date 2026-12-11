@@ -74,6 +74,8 @@ export const ha: Messages = {
         faq: "Tambayoyi",
       },
       openApp: "Buɗe manhaja",
+      menu: "Menu",
+      closeMenu: "Rufe menu",
     },
 
     hero: {

@@ -13,6 +13,9 @@ export const landing = {
       faq: "FAQ",
     },
     openApp: "Open app",
+    /** aria-labels of the menu button that shows the section links on phones. */
+    menu: "Menu",
+    closeMenu: "Close menu",
   },
 
   hero: {

@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    // Runs in browsers, Workers and Node 24: all have Web Crypto and TextEncoder.
+    "lib": ["ES2023", "DOM"]
+  },
+  "include": ["src"]
+}

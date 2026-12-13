@@ -1,0 +1,28 @@
+{
+  "name": "@beatme/p2p",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Phone mode: the signed Nostr events BeatMe players exchange, and replaying a game from them.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@beatme/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@beatme/engine": "workspace:*",
+    "@beatme/games": "workspace:*",
+    "@beatme/shared": "workspace:*",
+    "nostr-tools": "2.26.1",
+    "zod": "4.6.7"
+  }
+}

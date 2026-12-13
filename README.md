@@ -275,6 +275,18 @@ flowchart LR
 |      |      |         |
 |      |      |         |
 
+## Try phone mode online
+
+Open [BeatMe Phone Mode](https://beatme-phone-mode.vercel.app/play) on an HTTPS-capable mobile
+browser. The player's Fiber node runs in the browser; public Nostr relays handle nearby-player
+discovery and game events, and a stateless Vercel Edge Function referees bounty claims. Keep the
+tab open while the node or an active game is in use.
+
+This free-tier deployment is phone mode only. The hosted `/app` wallet and game server still need
+persistent infrastructure. It uses CKB testnet and public third-party services, so free-tier
+quotas and service availability apply. See [the phone-mode deployment guide](docs/DEPLOY-PHONE-MODE.md)
+for the setup and redeployment steps.
+
 ## Run it locally
 
 You need Node.js 24 and pnpm 11. No Docker.

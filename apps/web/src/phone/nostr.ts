@@ -104,17 +104,21 @@ export const nostrStore = {
   },
 };
 
-const pool = new SimplePool();
+const pool = new SimplePool({ enablePing: true, enableReconnect: true });
 const seen = new Map<string, { presence: Presence; seenAt: number; cells: string[] }>();
 /** What this phone announces, besides its name. */
 let announce: Omit<Presence, "type" | "name"> | null = null;
+let mainSubscriptions: { close: (reason?: string) => void }[] = [];
+let startedAt = 0;
 
 function rebuildPlayers() {
   const now = Date.now();
   const near = snapshot.cell ? new Set(nearbyCells(snapshot.cell)) : null;
   const players: SeenPlayer[] = [];
   for (const [pubkey, entry] of seen) {
-    if (now - entry.seenAt > PRESENCE_TTL_MS) {
+    // Keep the last-known list during a relay or network outage. Expiry resumes once
+    // connectivity returns, so reconnecting does not immediately make every player disappear.
+    if (snapshot.connected && now - entry.seenAt > PRESENCE_TTL_MS) {
       seen.delete(pubkey);
       continue;
     }
@@ -151,12 +155,19 @@ function onGameEvent(event: Event) {
 }
 
 const pending = new Map<string, Event[]>();
+const challengeFetches = new Set<string>();
 async function fetchChallenge(gameId: string) {
-  const [challenge] = await pool.querySync(RELAYS, { ids: [gameId] }, { maxWait: 5_000 });
-  if (!challenge || !parseChallenge(challenge)) return;
-  const events = pending.get(gameId) ?? [];
-  pending.delete(gameId);
-  set({ games: { ...snapshot.games, [gameId]: { challenge, events } } });
+  if (challengeFetches.has(gameId)) return;
+  challengeFetches.add(gameId);
+  try {
+    const [challenge] = await pool.querySync(RELAYS, { ids: [gameId] }, { maxWait: 5_000 });
+    if (!challenge || !parseChallenge(challenge)) return;
+    const events = pending.get(gameId) ?? [];
+    pending.delete(gameId);
+    set({ games: { ...snapshot.games, [gameId]: { challenge, events } } });
+  } finally {
+    challengeFetches.delete(gameId);
+  }
 }
 
 /** Signs and publishes; resolves once at least one relay has it. */
@@ -169,40 +180,73 @@ export async function publish(template: EventTemplate): Promise<Event> {
 
 let started = false;
 /** Connects to the relays: presence of everyone online, and every game this phone is in. */
+function relayConnected(): boolean {
+  return [...pool.listConnectionStatus().values()].some((connected) => connected);
+}
+
+function openMainSubscriptions(): void {
+  for (const sub of mainSubscriptions) sub.close("resync");
+  mainSubscriptions = [];
+
+  const since = startedAt ? startedAt - HISTORY_SECONDS : Math.floor(Date.now() / 1000) - 60;
+  mainSubscriptions.push(
+    pool.subscribe(
+      RELAYS,
+      { kinds: [PRESENCE_KIND], "#t": [APP_TAG[1]], since: since - 60 },
+      {
+        onevent(event) {
+          if (event.pubkey === myPubkey) return;
+          const presence = parsePresence(event);
+          if (!presence) return;
+          const cells = event.tags.filter((t) => t[0] === "g").map((t) => t[1]!);
+          seen.set(event.pubkey, { presence, seenAt: Date.now(), cells });
+          rebuildPlayers();
+        },
+        oneose: () => set({ connected: relayConnected() }),
+        onclose: () => set({ connected: relayConnected() }),
+      },
+    ),
+  );
+  // Everything addressed to this phone, and everything it sent (its challenges and moves).
+  mainSubscriptions.push(
+    pool.subscribe(
+      RELAYS,
+      { kinds: [GAME_KIND], "#p": [myPubkey], since },
+      { onevent: onGameEvent, onclose: () => set({ connected: relayConnected() }) },
+    ),
+  );
+  mainSubscriptions.push(
+    pool.subscribe(
+      RELAYS,
+      { kinds: [GAME_KIND], authors: [myPubkey], since },
+      { onevent: onGameEvent, onclose: () => set({ connected: relayConnected() }) },
+    ),
+  );
+  set({ connected: relayConnected() });
+}
+
+function resync(): void {
+  openMainSubscriptions();
+  void announcePresence();
+  for (const gameId of pending.keys()) void fetchChallenge(gameId);
+}
+
 export function startNostr(): void {
   if (started) return;
   started = true;
-  const since = Math.floor(Date.now() / 1000);
-  pool.subscribe(
-    RELAYS,
-    { kinds: [PRESENCE_KIND], "#t": [APP_TAG[1]], since: since - 60 },
-    {
-      onevent(event) {
-        if (event.pubkey === myPubkey) return;
-        const presence = parsePresence(event);
-        if (!presence) return;
-        const cells = event.tags.filter((t) => t[0] === "g").map((t) => t[1]!);
-        seen.set(event.pubkey, { presence, seenAt: Date.now(), cells });
-        rebuildPlayers();
-      },
-      oneose: () => set({ connected: true }),
-    },
-  );
-  // Everything addressed to this phone, and everything it sent (its challenges and moves).
-  pool.subscribe(
-    RELAYS,
-    { kinds: [GAME_KIND], "#p": [myPubkey], since: since - HISTORY_SECONDS },
-    { onevent: onGameEvent },
-  );
-  pool.subscribe(
-    RELAYS,
-    { kinds: [GAME_KIND], authors: [myPubkey], since: since - HISTORY_SECONDS },
-    { onevent: onGameEvent },
-  );
+  startedAt = Math.floor(Date.now() / 1000);
+  openMainSubscriptions();
   setInterval(() => {
+    const connected = relayConnected();
+    set({ connected });
     rebuildPlayers();
     void announcePresence();
   }, PRESENCE_EVERY_MS);
+  addEventListener("online", resync);
+  addEventListener("offline", () => set({ connected: false }));
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") resync();
+  });
 }
 
 /** Watches one game's events, including ones not addressed to this phone (a spectator). */

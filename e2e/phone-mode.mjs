@@ -3,6 +3,7 @@
  * Nostr identities and Fiber nodes) find each other over public Nostr relays and play.
  *
  *   node e2e/phone-mode.mjs free   a free chess game: presence, challenge, accept, signed moves
+ *   node e2e/phone-mode.mjs addresses   start both test nodes and print their funding addresses
  *   node e2e/phone-mode.mjs paid   the same with a 10 CKB bounty locked phone to phone on Fiber
  *                                  testnet: waits for both nodes to be funded (it prints their
  *                                  addresses for the faucet), opens their channels to thrall, then
@@ -65,8 +66,10 @@ async function setName(p, name) {
 async function readyNode(p, needChannel) {
   await p.page.getByRole("link", { name: "My node" }).last().click();
   const start = p.page.getByRole("button", { name: "Start my node" });
+  const running = p.page.getByText(/^Running/).first();
+  await Promise.race([start.waitFor({ timeout: 60_000 }), running.waitFor({ timeout: 60_000 })]);
   if (await start.isVisible().catch(() => false)) await start.click();
-  await p.page.getByText("Running", { exact: true }).waitFor({ timeout: 180_000 });
+  await running.waitFor({ timeout: 180_000 });
   log(`${p.name}: node running`);
   if (!needChannel) return;
   const address = await p.page
@@ -171,7 +174,17 @@ await setName(kunle, "Kunle");
 await setName(ama, "Ama");
 log("both phones on /play with names");
 
-if (MODE === "free") {
+if (MODE === "addresses") {
+  // Start both nodes, print where to send faucet CKB, and stop.
+  for (const p of [kunle, ama]) {
+    await readyNode(p, false);
+    const address = await p.page
+      .locator("p.select-all")
+      .textContent({ timeout: 60_000 })
+      .catch(() => null);
+    console.log(`${p.name}: ${address?.trim() ?? "already funded"}`);
+  }
+} else if (MODE === "free") {
   await challenge(kunle, ama, "Free");
   await accept(ama, "Accept");
   const { kunleWon } = await playMate(kunle, ama, "black");
@@ -191,8 +204,7 @@ if (MODE === "free") {
   await kunle.page.screenshot({ path: "e2e/out/phone-free-kunle.png" });
   await ama.page.screenshot({ path: "e2e/out/phone-free-ama.png" });
 } else {
-  await readyNode(kunle, true);
-  await readyNode(ama, true);
+  await Promise.all([readyNode(kunle, true), readyNode(ama, true)]);
   for (const winner of ["black", "white"]) {
     await challenge(kunle, ama, "10 CKB");
     await accept(ama, "Accept, play for 10 CKB");

@@ -1,0 +1,2 @@
+# Single-page app: every path serves index.html (the app routes it).
+/*    /index.html   200

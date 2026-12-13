@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useMessages } from "../i18n/I18n.js";
 import { Button, ButtonLink } from "../ui/Button.js";
 import { useInstall } from "./install.js";
+import { APP_PATH } from "../app-path.js";
 
 function ShareIcon() {
   return (
@@ -28,7 +29,7 @@ export function InstallButton({ size = "lg" }: { size?: "md" | "lg" }) {
 
   if (mode === "installed") {
     return (
-      <ButtonLink href="/app" size={size}>
+      <ButtonLink href={APP_PATH} size={size}>
         {t.openBeatMe}
       </ButtonLink>
     );

@@ -47,7 +47,7 @@ export default defineConfig({
         description:
           "Challenge anyone to chess, Ayo and 8 more games with a CKB bounty locked on Fiber. Win and get paid in seconds.",
         lang: "en",
-        start_url: "/app",
+        start_url: process.env.VITE_APP_MODE === "hosted" ? "/app" : "/play",
         scope: "/",
         display: "standalone",
         display_override: ["standalone", "minimal-ui"],
@@ -66,7 +66,11 @@ export default defineConfig({
           },
         ],
         shortcuts: [
-          { name: "Games", url: "/app", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+          {
+            name: "Games",
+            url: process.env.VITE_APP_MODE === "hosted" ? "/app" : "/play",
+            icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }],
+          },
         ],
       },
       workbox: {

@@ -6,6 +6,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "wouter";
 
+import { APP_PATH } from "../app-path.js";
 import { useMessages } from "../i18n/I18n.js";
 import { LanguageMenu } from "../i18n/LanguagePicker.js";
 import { Beam } from "../ui/Button.js";
@@ -115,7 +116,7 @@ export function LandingNav() {
         </button>
 
         <Link
-          href="/app"
+          href={APP_PATH}
           className="btn-light relative isolate ml-0.5 inline-flex h-10 shrink-0 items-center rounded-full bg-ink-50 px-4 text-[14px] font-semibold whitespace-nowrap text-ink-950 transition-all duration-500 ease-out-expo hover:bg-white sm:ml-1 sm:px-5 lg:group-hover:px-7"
         >
           {m.landing.nav.openApp}

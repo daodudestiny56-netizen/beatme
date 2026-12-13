@@ -3,6 +3,7 @@ import { Suspense, lazy, useEffect, useState, type CSSProperties } from "react";
 
 import { useMessages } from "../i18n/I18n.js";
 import { clockLabel } from "../i18n/format.js";
+import { APP_PATH } from "../app-path.js";
 import { InstallButton } from "../pwa/InstallButton.js";
 import { LandingNav } from "./LandingNav.js";
 import { BoardBoundary, BoardPlaceholder } from "./hero-chess/BoardPlaceholder.js";
@@ -78,7 +79,7 @@ function Hero() {
           </p>
           <div className="mt-9 flex flex-wrap items-start gap-3">
             <InstallButton />
-            <ButtonLink href="/app" variant="secondary" size="lg">
+            <ButtonLink href={APP_PATH} variant="secondary" size="lg">
               {m.landing.hero.playInBrowser}
             </ButtonLink>
           </div>
@@ -248,7 +249,7 @@ const FOOTER = [
   {
     id: "product",
     links: [
-      ["openApp", "/app"],
+      ["openApp", APP_PATH],
       ["how", "#how"],
       ["games", "#games"],
       ["fair", "#fair"],

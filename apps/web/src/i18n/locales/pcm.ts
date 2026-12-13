@@ -1,5 +1,7 @@
 /** Nigerian Pidgin (Naijá). Keys and function signatures mirror ../en (TypeScript checks it). */
 import type { Messages } from "../en/index.js";
+// Phone mode is new: English until its translation lands.
+import { phone } from "../en/phone.js";
 
 export const pcm: Messages = {
   common: {
@@ -665,4 +667,5 @@ export const pcm: Messages = {
       signOutHint: "Test wallet key go remain for this browser, so you fit sign in back.",
     },
   },
+  phone,
 };

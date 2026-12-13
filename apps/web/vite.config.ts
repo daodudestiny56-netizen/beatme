@@ -15,6 +15,10 @@ const securityHeaders = {
   "X-Frame-Options": "DENY",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
+  // Phone mode runs a Fiber node in the page (fiber-js), which shares memory between workers:
+  // browsers allow SharedArrayBuffer only on cross-origin isolated pages.
+  "Cross-Origin-Opener-Policy": "same-origin",
+  "Cross-Origin-Embedder-Policy": "require-corp",
 };
 
 const API = process.env.BEATME_API ?? "http://127.0.0.1:4000";
@@ -74,8 +78,15 @@ export default defineConfig({
         globIgnores: [
           "**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese,latin-ext}-*.woff2",
           "**/inter-*.woff2",
+          // Phone mode's Fiber node: only players who open phone mode download it.
+          "**/fiber-node-*.js",
         ],
         runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith("/assets/fiber-node-"),
+            handler: "CacheFirst",
+            options: { cacheName: "fiber-node", expiration: { maxEntries: 2 } },
+          },
           {
             urlPattern: ({ request }) => request.destination === "font",
             handler: "CacheFirst",
@@ -93,7 +104,22 @@ export default defineConfig({
   ],
   // Use workspace packages' TypeScript source directly (see the root vitest.config.ts).
   resolve: { conditions: ["@beatme/source", ...defaultClientConditions] },
-  build: { target: "es2022" },
+  build: {
+    target: "es2022",
+    rollupOptions: {
+      output: {
+        // A stable name for phone mode's 16 MB Fiber node, so the service worker can leave it out
+        // of the precache and cache it on first use instead.
+        chunkFileNames: (chunk) =>
+          chunk.moduleIds.some((id) => id.includes("@nervosnetwork/fiber-js"))
+            ? "assets/fiber-node-[hash].js"
+            : "assets/[name]-[hash].js",
+      },
+    },
+  },
+  // fiber-js ships its WebAssembly inside workers; let Vite serve it as is.
+  optimizeDeps: { exclude: ["@nervosnetwork/fiber-js"] },
+  worker: { format: "es" },
   server: { proxy, headers: securityHeaders },
   preview: { proxy, headers: securityHeaders },
 });

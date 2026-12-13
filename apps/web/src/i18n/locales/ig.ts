@@ -1,5 +1,7 @@
 /** Igbo. Keys and function signatures mirror ../en (TypeScript checks it). */
 import type { Messages } from "../en/index.js";
+// Phone mode is new: English until its translation lands.
+import { phone } from "../en/phone.js";
 
 export const ig: Messages = {
   common: {
@@ -669,4 +671,5 @@ export const ig: Messages = {
       signOutHint: "Igodo akpa ego nnwale na-anọ na brauza a, ya mere ị nwere ike ịbanye ọzọ.",
     },
   },
+  phone,
 };

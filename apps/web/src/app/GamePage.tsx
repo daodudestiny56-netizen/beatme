@@ -1,10 +1,4 @@
-import {
-  formatCkb,
-  type BountyStatus,
-  type GameOutcome,
-  type GameSnapshot,
-  type Seat,
-} from "@beatme/shared";
+import { formatCkb, type BountyStatus, type GameSnapshot, type Seat } from "@beatme/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
@@ -12,12 +6,11 @@ import { Link, useLocation } from "wouter";
 import { api } from "../api/client.js";
 import { useBounty } from "../api/queries.js";
 import { gameSocket, type SocketStatus } from "../api/socket.js";
-import type { Messages } from "../i18n/en/index.js";
 import { useMessages } from "../i18n/I18n.js";
 import { Button } from "../ui/Button.js";
 import { Amount, Avatar, ErrorNote, Spinner } from "../ui/kit.js";
 import { BOARDS } from "./board-registry.js";
-import { outcomeDetail } from "./outcome-detail.js";
+import { fmtClock, outcomeText } from "./game-text.js";
 
 function useNow(active: boolean) {
   const [now, setNow] = useState(() => Date.now());
@@ -27,40 +20,6 @@ function useNow(active: boolean) {
     return () => clearInterval(timer);
   }, [active]);
   return now;
-}
-
-const fmtClock = (ms: number) => {
-  const s = Math.max(0, Math.ceil(ms / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-};
-
-function outcomeText(
-  m: Messages,
-  outcome: GameOutcome,
-  mySeat: Seat | null,
-): { title: string; detail: string } {
-  const t = m.play.outcome;
-  if (outcome.kind === "void") return { title: t.gameVoid, detail: t.void[outcome.reason] };
-  if (outcome.kind === "draw")
-    return {
-      title: t.draw,
-      detail:
-        outcome.detail !== undefined
-          ? outcomeDetail(m, outcome.detail)
-          : outcome.reason === "agreement"
-            ? t.agreedDraw
-            : "",
-    };
-  const why = {
-    rules: outcome.detail !== undefined ? outcomeDetail(m, outcome.detail) : t.won,
-    resign: t.resign,
-    timeout: t.timeout,
-    abandon: t.abandon,
-  }[outcome.reason];
-  if (mySeat === null) return { title: t.seatWins(outcome.winner + 1), detail: why };
-  return outcome.winner === mySeat
-    ? { title: t.youWon, detail: why }
-    : { title: t.youLost, detail: why };
 }
 
 function PaymentNote({

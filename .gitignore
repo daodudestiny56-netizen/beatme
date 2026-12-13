@@ -45,3 +45,6 @@ spikes/**/dist-phone/
 
 # README animation generators
 scripts/readme-media/node_modules/
+
+# Phone-mode e2e browser profiles (node keys and channels)
+e2e/.phone/

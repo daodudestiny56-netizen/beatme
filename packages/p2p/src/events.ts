@@ -41,9 +41,12 @@ export const PresenceSchema = z.object({
   name: z.string().trim().min(1).max(24),
   /** Games this player is up for. */
   games: z.array(GameIdSchema).max(10),
-  /** The player's Fiber node, so a challenger can check it is reachable. */
-  node: z.string().regex(/^[0-9a-f]{66}$/),
-  /** Their node can take a bounty up to this much (shannons). */
+  /** The player's Fiber node, once it runs. Free games need none. */
+  node: z
+    .string()
+    .regex(/^[0-9a-f]{66}$/)
+    .nullable(),
+  /** Their node can take a bounty up to this much (shannons); "0" means free games only. */
   canReceive: ShannonsSchema,
 });
 export type Presence = z.infer<typeof PresenceSchema>;

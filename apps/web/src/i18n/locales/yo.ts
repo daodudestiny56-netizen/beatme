@@ -1,5 +1,7 @@
 /** Yoruba. Keys and function signatures mirror ../en (TypeScript checks it). */
 import type { Messages } from "../en/index.js";
+// Phone mode is new: English until its translation lands.
+import { phone } from "../en/phone.js";
 
 export const yo: Messages = {
   common: {
@@ -664,4 +666,5 @@ export const yo: Messages = {
       signOutHint: "Kọ́kọ́rọ́ test wallet máa wà nínú browser yìí, nítorí náà o lè tún wọlé.",
     },
   },
+  phone,
 };

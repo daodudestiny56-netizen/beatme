@@ -1,5 +1,7 @@
 /** Hausa. Keys and function signatures mirror ../en (TypeScript checks it). */
 import type { Messages } from "../en/index.js";
+// Phone mode is new: English until its translation lands.
+import { phone } from "../en/phone.js";
 
 export const ha: Messages = {
   common: {
@@ -666,4 +668,5 @@ export const ha: Messages = {
         "Maɓallin walat na gwaji yana zama a wannan burauzar, don haka za ka iya sake shiga.",
     },
   },
+  phone,
 };

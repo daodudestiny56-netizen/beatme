@@ -4,6 +4,22 @@ export const phone = {
   tabs: { nearby: "Near you", games: "Games", node: "My node" },
   titles: { nearby: "Near you", games: "Games", node: "My node", game: "Game" },
 
+  onboarding: {
+    title: "Set up your phone node",
+    intro:
+      "Phone mode runs a Fiber node on this device. Set it up once to send and receive testnet CKB bounties.",
+    start: "Start your node from My node. BeatMe will create an address for this device.",
+    faucet:
+      "Copy that address and claim at least 400 test CKB from the faucet. Testnet CKB has no real-world value.",
+    channel:
+      "Return to My node, open a channel, and wait until it says Ready to play for bounties. Opening a channel can take about two minutes.",
+    keepOpen:
+      "Keep BeatMe open while you play. Closing the tab stops the node, and mobile browsers may pause it in the background. Recovery after an unexpected stop is not reliable yet.",
+    openFaucet: "Open the CKB testnet faucet",
+    setup: "Go to My node",
+    later: "Maybe later",
+  },
+
   node: {
     title: "Your own Fiber node",
     intro:
@@ -41,7 +57,7 @@ export const phone = {
     canReceive: "You can receive",
     pubkey: "Node ID",
     keepOpen:
-      "Keep this tab open while you play: your node runs in it. Closing the tab mid-game can delay a payout.",
+      "Keep this tab open while you play. Closing it stops your node; background tabs may be paused, and recovery after an unexpected shutdown is not reliable yet.",
     connected: "Connected to the Fiber network",
     notConnected: "Connecting to the Fiber network…",
   },

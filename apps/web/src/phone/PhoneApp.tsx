@@ -3,27 +3,84 @@
  * Nostr, and phone-to-phone games with bounties locked in Fiber hold invoices.
  */
 import { PHONE_GAMES } from "@beatme/p2p";
-import { Suspense, lazy, useEffect, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useState, type ReactNode } from "react";
 import { Link, Route, Switch, useLocation } from "wouter";
 
 import { useMessages } from "../i18n/I18n.js";
 import { pageTitle } from "../title.js";
-import { Spinner } from "../ui/kit.js";
+import { Button } from "../ui/Button.js";
+import { Sheet, Spinner } from "../ui/kit.js";
 import { LogoMark } from "../ui/Logo.js";
-import { INBOUND_MIN } from "./config.js";
+import { FAUCET_URL, INBOUND_MIN } from "./config.js";
 import { isIncoming, startRunner } from "./games.js";
 import { ckb, useNode, usePhoneGames } from "./hooks.js";
 import { NearbyTab } from "./NearbyTab.js";
 import { NodeTab } from "./NodeTab.js";
 import { PhoneGamesTab } from "./PhoneGamesTab.js";
-import { nodeStore, startNode } from "./node.js";
+import { hasSavedNode, nodeStore, startNode } from "./node.js";
 import { setAnnounce, startNostr } from "./nostr.js";
 
 const PhoneGamePage = lazy(() =>
   import("./PhoneGamePage.js").then((m) => ({ default: m.PhoneGamePage })),
 );
 
-const NODE_KEYS = "beatme.phone.node";
+const SETUP_GUIDE_KEY = "beatme.phone.setup-guide-seen";
+
+function shouldShowSetupGuide(): boolean {
+  if (hasSavedNode()) return false;
+  try {
+    return localStorage.getItem(SETUP_GUIDE_KEY) !== "1";
+  } catch {
+    return true;
+  }
+}
+
+function FirstVisitGuide({
+  open,
+  onClose,
+  onSetup,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onSetup: () => void;
+}) {
+  const t = useMessages().phone.onboarding;
+  return (
+    <Sheet open={open} onClose={onClose} title={t.title}>
+      <div className="space-y-5">
+        <p className="text-sm leading-relaxed text-ink-300">{t.intro}</p>
+        <ol className="list-decimal space-y-3 pl-5 text-sm leading-relaxed text-ink-300">
+          <li>{t.start}</li>
+          <li>{t.faucet}</li>
+          <li>{t.channel}</li>
+        </ol>
+        <p className="rounded-lg border border-amber-300/20 bg-amber-300/[0.06] p-3 text-sm leading-relaxed text-amber-100">
+          {t.keepOpen}
+        </p>
+        <a
+          href={FAUCET_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="block text-center text-sm font-semibold text-mint underline underline-offset-4"
+        >
+          {t.openFaucet}
+        </a>
+        <div className="space-y-2">
+          <Button size="lg" className="w-full" onClick={onSetup}>
+            {t.setup}
+          </Button>
+          <button
+            type="button"
+            className="w-full py-2 text-sm text-ink-400 hover:text-ink-100"
+            onClick={onClose}
+          >
+            {t.later}
+          </button>
+        </div>
+      </div>
+    </Sheet>
+  );
+}
 
 function Title({ name, children }: { name: string; children: ReactNode }) {
   useEffect(() => {
@@ -148,30 +205,35 @@ function PhoneLayout({ children }: { children: ReactNode }) {
 /** Keeps the phone's presence current: its node and how much it can receive. */
 function useAnnounce() {
   const node = useNode();
+  const remote = node.channel?.remote;
   useEffect(() => {
     const canReceive =
-      node.step === "ready" && node.channel ? node.channel.remote - INBOUND_MIN / 2n : 0n;
+      node.step === "ready" && remote !== undefined ? remote - INBOUND_MIN / 2n : 0n;
     setAnnounce({
       games: [...PHONE_GAMES],
       node: node.pubkey,
       canReceive: (canReceive > 0n ? canReceive : 0n).toString(),
     });
-  }, [node.pubkey, node.step, node.channel?.remote]);
+  }, [node.pubkey, node.step, remote]);
 }
 
 export function PhoneApp() {
   const m = useMessages();
+  const [, navigate] = useLocation();
+  const [setupGuideOpen, setSetupGuideOpen] = useState(shouldShowSetupGuide);
+  const closeSetupGuide = () => {
+    setSetupGuideOpen(false);
+    try {
+      localStorage.setItem(SETUP_GUIDE_KEY, "1");
+    } catch {
+      // The guide stays dismissed for this visit.
+    }
+  };
   useEffect(() => {
     startNostr();
     startRunner();
     // A phone that set up its node before starts it again straight away.
-    let hasNode = false;
-    try {
-      hasNode = localStorage.getItem(NODE_KEYS) !== null;
-    } catch {
-      // no storage: the player starts it by hand
-    }
-    if (hasNode && nodeStore.get().phase === "off") void startNode();
+    if (hasSavedNode() && nodeStore.get().phase === "off") void startNode();
   }, []);
   useAnnounce();
 
@@ -206,6 +268,14 @@ export function PhoneApp() {
           <p className="text-ink-400">{m.shell.pageMissing}</p>
         </Route>
       </Switch>
+      <FirstVisitGuide
+        open={setupGuideOpen}
+        onClose={closeSetupGuide}
+        onSetup={() => {
+          closeSetupGuide();
+          navigate("/node");
+        }}
+      />
     </PhoneLayout>
   );
 }

@@ -1,5 +1,9 @@
 # Spike: a Fiber node in the player's browser
 
+> **Current status:** This browser-node work has since been integrated into the live
+> [phone mode](https://beatme-phone-mode.vercel.app/play) for CKB testnet play. The channel-state
+> recovery limitation below still applies; keep the browser open and do not use real funds.
+
 **Question:** can BeatMe run without hosted wallet nodes, with each player's phone running their
 own Fiber node in the browser? Run on 6 Dec 2026 against CKB testnet with
 [`@nervosnetwork/fiber-js`](https://www.npmjs.com/package/@nervosnetwork/fiber-js) 0.10.1 (the
@@ -55,11 +59,16 @@ On phones, where the operating system kills background tabs without warning, thi
    bounty. If a losing opponent closes the app without cancelling, the challenger's funds stay
    held until the payment's timeout (hours on testnet defaults) instead of returning in seconds.
 
-## Recommendation
+## Recommendation at the time of this spike
 
-**The technology works; it is not ready to carry real players' money yet.** Every step of BeatMe's escrow ran browser to browser on testnet with no BeatMe node involved. But inbound liquidity, state loss when a tab dies, a crash on shutdown, a 7.4 MB download and two minutes plus an on-chain transaction to open a channel are each a reason a player would get stuck.
+**The technology worked on testnet, but was not ready to carry real players' money.** Every step
+of BeatMe's escrow ran browser to browser with no BeatMe node involved. But inbound liquidity,
+state loss when a tab dies, a crash on shutdown, a 7.4 MB download and two minutes plus an on-chain
+transaction to open a channel were each a reason a player could get stuck. Phone mode now
+demonstrates this flow in the live testnet app; it remains testnet-only until node recovery is
+reliable.
 
-So for the hackathon: keep the hosted version as the product, and present this spike as working proof of where BeatMe goes next, with the code and numbers above. Revisit once fiber-js handles state backup and shutdown reliably, and with a liquidity provider node giving new players inbound capacity.
+The next step is reliable state backup and shutdown recovery, plus liquidity for new players.
 
 ## Phone test
 

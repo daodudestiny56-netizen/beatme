@@ -55,4 +55,8 @@ The `/` landing page remains available; the PWA starts at `/play`.
 - Vercel and Cloudflare free-plan quotas and policies can change.
 - Public Nostr relays, public CKB RPC and Fiber testnet nodes are third-party dependencies.
 - Players must keep their browser tab open while their personal Fiber node is in use.
+- Closing the tab stops its JavaScript node; mobile browsers may also suspend a background tab.
+  A PWA service worker cannot guarantee that the node keeps running.
+- Fiber channel-state recovery after an unexpected browser shutdown is not reliable yet. This
+  deployment is for testnet only; do not use it to hold real funds.
 - This setup does not deploy the hosted API, WebSocket server, database, or custodial wallets.

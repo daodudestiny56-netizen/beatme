@@ -100,6 +100,14 @@ function storedKeys(): { ckbKey: string; fiberKey: string } | null {
   }
 }
 
+export function hasSavedNode(): boolean {
+  try {
+    return localStorage.getItem(KEYS) !== null;
+  } catch {
+    return false;
+  }
+}
+
 /** Runs a Fiber RPC method on the node. */
 export async function invoke<T = unknown>(method: string, params?: object): Promise<T> {
   if (!fiber) throw new Error("Your node isn't running");

@@ -5,6 +5,12 @@
 <h1 align="center">BeatMe</h1>
 
 <p align="center">
+  <strong>Live CKB testnet demo: <a href="https://beatme-phone-mode.vercel.app/play">Open BeatMe Phone Mode</a></strong><br />
+  <a href="docs/DEPLOY-PHONE-MODE.md">Deploy phone mode</a> ·
+  <a href="deploy/README.md">Deploy the full app</a>
+</p>
+
+<p align="center">
   <strong>Beat me. Get paid in seconds.</strong><br />
   Challenge anyone to the games we grew up playing, with a CKB bounty locked on <a href="https://github.com/nervosnetwork/fiber">Fiber Network</a>.<br />
   Beat the challenger and the bounty is yours the moment the game ends. Nobody holds the pot, not even us.
@@ -26,6 +32,24 @@
 </p>
 
 ---
+
+## Live demo and deployment paths
+
+The live link above opens **phone mode** (`/play`) on CKB testnet. Each player runs a Fiber node
+in their own mobile browser, finds nearby or online players through public Nostr relays, and can
+play seven turn-based games with Fiber hold-invoice bounties. A stateless Vercel Edge Function
+referees bounty claims. This is a working use of CKB's Fiber payment network, not just a wallet
+connection or token display.
+
+The separate **server-backed app** (`/app`) has JoyID sign-in, all ten games, the hosted wallet
+and bounty services, and on-chain deposits and withdrawals. It is implemented and documented,
+but is **not included in the free Vercel phone-mode deployment**. It needs a persistent server,
+PostgreSQL and Fiber nodes.
+
+| Deployment path        | What runs                                                                                                                         | Cost and limitations                                                                                                       |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Phone mode             | Static PWA and stateless referee on Vercel; player Fiber nodes run in each browser; Nostr relays handle discovery and game events | Free-tier deployment while within provider quotas; CKB testnet only; browser tab must stay open                            |
+| Full server-backed app | Web app, Fastify API/WebSocket server, PostgreSQL, Fiber hub and hosted wallet nodes on one Ubuntu server                         | The included VPS deployment guide recommends 4 GB RAM and estimates about $10–25/month; not a reliable serverless workload |
 
 ## The idea
 
@@ -75,20 +99,23 @@ sequenceDiagram
 
 ### 1. Functional completeness
 
-Every step a player takes works end to end on CKB testnet, with real Fiber payments: sign in, fund the wallet, post a bounty, accept it, lock it, play, get paid, verify the receipt, withdraw on-chain.
+Two end-to-end CKB testnet flows are implemented. The server-backed `/app` supports JoyID sign-in,
+wallet funding, bounties, all ten games, Fiber settlement, receipts and on-chain withdrawals.
+Phone mode (`/play`) runs a Fiber node in each player's browser and supports peer-to-peer
+discovery, seven games and Fiber hold-invoice bounties without BeatMe-hosted wallet nodes.
 
-|                                                                                           | Status                                                                            |
-| ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Sign in with JoyID (passkey), 18+ confirmation                                            | Live. Automated tests use the built-in testnet wallet instead of a phone passkey. |
-| Ten server-checked games with clocks, draw offers, resign, rematch, forfeit on disconnect | Live                                                                              |
-| Challenger picks the time control: presets from 1 min + 1 s to 30 min, or custom          | Live                                                                              |
-| Five languages: English, Yorùbá, Hausa, Igbo, Naijá (Pidgin); profile with record         | Live (translations awaiting native-speaker review)                                |
-| Bounty escrow: hold invoice, settle on a win, cancel on a loss, draw or void              | **Live on Fiber testnet**                                                         |
-| Fiber receipt with in-browser preimage check                                              | Live                                                                              |
-| Wallet: balance, faucet over Fiber, personal deposit address with QR, on-chain withdrawal | **Live on CKB testnet**                                                           |
-| Fair play: account-age bounty caps, engine-timing check, reports                          | Live (the timing check is a heuristic)                                            |
-| Players' wallets                                                                          | Fiber nodes hosted by us: custodial, and the app says so                          |
-| Test CKB                                                                                  | Faucet tokens with no value                                                       |
+|                                                                                           | Status                                                                                         |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Sign in with JoyID (passkey), 18+ confirmation                                            | Available in the server-backed `/app`; phone mode uses its local browser node without sign-in. |
+| Ten server-checked games with clocks, draw offers, resign, rematch, forfeit on disconnect | All ten in `/app`; seven public-state, turn-based games in phone mode.                         |
+| Challenger picks the time control: presets from 1 min + 1 s to 30 min, or custom          | Custom controls in `/app`; presets in phone mode                                               |
+| Five languages: English, Yorùbá, Hausa, Igbo, Naijá (Pidgin); profile with record         | Available in `/app` (translations awaiting native-speaker review)                              |
+| Bounty escrow: hold invoice, settle on a win, cancel on a loss, draw or void              | **Live on Fiber testnet** in both app modes                                                    |
+| Fiber receipt with in-browser preimage check                                              | Live in `/app`; phone mode publishes settlement proof with game events                         |
+| Wallet: balance, faucet over Fiber, personal deposit address with QR, on-chain withdrawal | **Live on CKB testnet** in `/app`                                                              |
+| Fair play: account-age bounty caps, engine-timing check, reports                          | `/app` (timing check is a heuristic); phone mode validates signed move replays                  |
+| Players' wallets                                                                          | `/app`: hosted custodial Fiber nodes; `/play`: each phone runs its own testnet node            |
+| Test CKB                                                                                  | Faucet tokens with no value                                                                    |
 
 Proof that it works, rather than a claim: browser scripts drive two real players through the UI against real Fiber nodes and check both balances to the shannon ([`e2e/full-flow.mjs`](e2e/full-flow.mjs), [`e2e/wallet.mjs`](e2e/wallet.mjs), [`e2e/deposit.mjs`](e2e/deposit.mjs), [`e2e/all-boards.mjs`](e2e/all-boards.mjs)), and 577 automated tests cover the rules, the money paths and the game server.
 
@@ -159,17 +186,24 @@ Three independent security reviews found issues; every one was fixed and tested 
 
 ### 6. Market viability
 
-**Who it's for:** young Nigerians and West Africans who already play these games for small stakes, in person and on their phones.
+**Market signals, not proof of demand:** DataReportal estimates 109 million internet users and
+47.8 million social-media user identities in Nigeria in late 2025. Chainalysis ranks Nigeria third
+in its 2026 grassroots crypto-adoption index. These signals support mobile distribution and crypto
+familiarity, but they do not establish the number of adults who play these games, will stake money,
+or want to run a Fiber node. See the [market research and validation plan](docs/MARKET-STRATEGY.md).
 
-- Nigerian betting app users are 96% on mobile, and 58% of African bettors spend under $10 a month ([GeoPoll 2026](https://www.geopoll.com/blog/betting-africa-2026/)). That is the stake size BeatMe is built for, and it's too small for on-chain fees.
-- Withdrawal delays are the second biggest reason Nigerian players switch platforms ([P.M. News, 2026](https://pmnewsnigeria.com/2026/02/15/how-bettors-choose-and-switch-platforms-in-2026/)). BeatMe pays in about a second.
-- Nigeria ranks third in the world for crypto adoption in 2026 ([Chainalysis, via Technext](https://technext24.com/crypto/africa-101b-crypto-market-stablecoins-2026/)), so the audience already uses crypto.
+**Positioning:** familiar peer-to-peer skill challenges, with Fiber settlement instead of a
+house-banked product. That positioning does not decide the legal classification of games with
+stakes or prizes; get jurisdiction-specific advice before a mainnet launch.
 
-**Why BeatMe and not a betting site:** it's peer-to-peer skill play, not betting against a house. Only the challenger stakes, and the platform never takes a side.
+**Business model hypothesis:** a transparent fee on settled paid bounties (currently planned at
+2–3%, with free play remaining free), sponsored tournaments and branded community challenges.
+Validate willingness to pay before treating this as a forecast.
 
-**Business model:** a small fee on paid bounties (planned 2–3%, nothing on free play), sponsored tournaments, and branded challenges for creators and gaming communities.
-
-**Getting players:** every challenge is a shareable link, so each player brings the next one. Then campus chess and draughts clubs, WhatsApp gaming groups, and weekend tournaments with sponsored bounties.
+**Go-to-market hypothesis:** recruit small cohorts through campus and neighborhood game clubs,
+local creators and WhatsApp challenge links. Lead with free play, then test whether social
+challenges and weekly leagues bring people back; don't scale paid acquisition until retention is
+measured.
 
 ### 7. Documentation quality
 
@@ -182,6 +216,9 @@ Three independent security reviews found issues; every one was fixed and tested 
 | [docs/DESIGN.md](docs/DESIGN.md)                         | The design system                                               |
 | [docs/rules/](docs/rules/)                               | The rules of all ten games                                      |
 | [docs/SPIKE-BROWSER-NODE.md](docs/SPIKE-BROWSER-NODE.md) | Running a Fiber node in the browser, tested on a real phone     |
+| [docs/DEPLOY-PHONE-MODE.md](docs/DEPLOY-PHONE-MODE.md)   | Free-tier Vercel phone-mode deployment                          |
+| [deploy/README.md](deploy/README.md)                     | Full server-backed deployment on an Ubuntu VPS                  |
+| [docs/MARKET-STRATEGY.md](docs/MARKET-STRATEGY.md)       | Market evidence, validation plan and go-to-market strategy      |
 | [infra/fiber/README.md](infra/fiber/README.md)           | Running and funding the Fiber testnet nodes                     |
 
 ### 8. Practical usefulness
@@ -196,15 +233,27 @@ An argument over ₦500 becomes a receipt anyone can check.
 
 ### 9. Potential for further development
 
-The weak point is custody: today each player's Fiber wallet is a node we host. We've already tested the fix. In [`spikes/fiber-browser`](spikes/fiber-browser), a Fiber node runs **inside the browser**: it connects to public testnet nodes, opens a channel and runs BeatMe's whole escrow from browser to browser. It started on a real Android phone in 11 seconds ([spike results](docs/SPIKE-BROWSER-NODE.md)).
+The live phone mode already runs each player's Fiber node in their browser and supports peer-to-peer testnet bounties. The separate server-backed `/app` still uses wallet nodes we host. Phone mode is limited to seven games that can be replayed from public, signed moves: Battleship needs hidden information, Rock-Paper-Scissors needs simultaneous choices, and Ludo needs trustworthy dice rolls, so those remain in the hosted app.
 
-| Next                                                   | Why                                           |
-| ------------------------------------------------------ | --------------------------------------------- |
-| Players' own Fiber nodes in the browser                | Self-custody: we never hold a player's funds  |
-| Stablecoin bounties (RUSD over Fiber)                  | Bounties that keep their value in naira terms |
-| Tournaments with prize pools held in hold invoices     | One escrow, many players, sponsor-funded      |
-| More local games and a spectator mode                  | Growth through communities that already play  |
-| Mainnet, with the licensing a real-money product needs | Testnet only until then                       |
+The browser node is **not a background service**. Closing the tab stops its JavaScript process, and mobile browsers may pause a background tab. Fiber channel state recovery after an unexpected shutdown is not reliable enough for real funds; phone mode is testnet-only. A service worker/PWA cannot guarantee that a Fiber node stays alive after the browser is closed. Reliable background operation would require a native mobile app with OS-managed background execution and a tested channel-state recovery path, or a hosted node.
+
+### Product roadmap
+
+Mainnet and fiat access are gated on safety, partner availability and regulatory review. These are
+future goals, not features currently available in the live testnet demo.
+
+| Phase | Roadmap | Why it matters | Gate |
+| --- | --- | --- | --- |
+| 1. Safe mainnet foundation | Reliable Fiber-node backups and channel recovery; independent security review; incident and support procedures; clear self-custody versus hosted-wallet choices | Protects players and funds before real value is involved | No mainnet bounties until shutdown recovery and security risks are addressed |
+| 2. Daily reason to return | Free daily chess tactics/Ayo challenges, opt-in streaks, skill ratings and cosmetic badges; fast, low-data play | Builds repeat use without requiring a wager or putting money behind a streak | Measure day-1/day-7/day-30 retention and repeat games; keep rewards non-financial |
+| 3. Local communities | Campus and neighborhood clubs, shareable challenge links, weekly leagues, spectators and sponsor-funded tournament prize pools settled over Fiber | Turns friend-to-friend play into recurring events and brings in new players | Pilot with real clubs; track invite-to-game conversion and returning teams |
+| 4. Naira-to-CKB and CKB-to-Naira access | Let players buy CKB with Naira and cash out CKB through a regulated third-party on/off-ramp partner, with transparent quotes, fees and settlement status | Removes a major onboarding step for the target market and gives new users a path into CKB | Partner, liquidity, KYC/AML, consumer-protection and Nigerian legal review required; BeatMe is not a bank or exchange |
+| 5. Regional expansion | Native-speaker-reviewed Yoruba, Hausa, Igbo and Naijá; more local games; fair hidden-information and verifiable-randomness protocols for Battleship, RPS and Ludo | Makes the product feel local while preserving fair play across more game types | Validate each game protocol and localization with players before launch |
+| 6. Mainnet launch and growth | Limited, monitored launch; opt-in notifications and community calendars; publish product and payment metrics | Scales only after the product is safe and players return | Report active players, retention, completed matches, new CKB funded, Fiber payment volume, fees, disputes and cash-outs separately |
+
+Fiber payment volume is not the same as on-chain transaction volume or net CKB bought on the
+market: channel liquidity can be reused, and price impact is not guaranteed. The product will report
+those measures separately rather than presenting gross payment volume as new market inflow.
 
 ## Check a real payout yourself
 
@@ -279,13 +328,15 @@ flowchart LR
 
 Open [BeatMe Phone Mode](https://beatme-phone-mode.vercel.app/play) on an HTTPS-capable mobile
 browser. The player's Fiber node runs in the browser; public Nostr relays handle nearby-player
-discovery and game events, and a stateless Vercel Edge Function referees bounty claims. Keep the
-tab open while the node or an active game is in use.
+discovery and game events, and a stateless Vercel Edge Function referees bounty claims. On first
+use, the app explains how to start the node, claim at least 400 test CKB from the Nervos faucet,
+and open a channel. Keep the tab open while the node or an active game is in use; the node cannot
+reliably continue after the tab is closed or suspended.
 
 This free-tier deployment is phone mode only. The hosted `/app` wallet and game server still need
 persistent infrastructure. It uses CKB testnet and public third-party services, so free-tier
 quotas and service availability apply. See [the phone-mode deployment guide](docs/DEPLOY-PHONE-MODE.md)
-for the setup and redeployment steps.
+for setup and redeployment, or the [full server deployment guide](deploy/README.md) for `/app`.
 
 ## Run it locally
 

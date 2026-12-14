@@ -22,8 +22,8 @@ spending on acquisition.
 | BeatMe's current product and deployment docs ([phone-mode guide](DEPLOY-PHONE-MODE.md), [Fiber browser-node spike](SPIKE-BROWSER-NODE.md)) describe a live testnet implementation. | The CKB/Fiber use case can be shown, not just proposed: a challenge, held bounty, game result and settlement proof. | Testnet CKB has no market value. Testnet activity is not proof of mainnet payment volume or new CKB demand. |
 
 These are market signals only. The cited reports do not measure the specific target segment:
-adults who play familiar local games, want to play remotely with friends, and will fund or operate
-a Fiber-capable wallet. Treat that segment as a hypothesis to test, not a market-size claim.
+adults who play familiar local games, want to challenge other players, and will fund or operate a
+Fiber-capable wallet. Treat that segment as a hypothesis to test, not a market-size claim.
 
 ## Product-market assessment
 
@@ -41,14 +41,18 @@ a Fiber-capable wallet. Treat that segment as a hypothesis to test, not a market
 
 ### What could prevent adoption
 
-- **A steep first-use path:** phone mode currently requires the user to start a browser node, claim
-  test CKB, open a channel and keep the tab available. Requiring both players to complete node and
-  channel setup is a major funnel risk.
+- **A steep first-use path for paid play:** free phone-mode games can be played without a ready
+  channel, but paid bounties require both players to set up a browser node, claim test CKB, open a
+  channel and keep the tab available.
+- **Location and discovery expectations:** phone mode marks a coarse cell and its neighboring
+  cells (roughly 5–10 km) as nearby. It also shows other players seen online through Nostr and
+  currently exposes a Challenge action for them; the code does not enforce a strict 5 km maximum.
 - **Mobile reliability:** a browser node is not a background service. Browser suspension or
   unexpected shutdown can interrupt play, and channel recovery is not ready for real funds.
-- **A split product experience:** the ten-game, JoyID-enabled hosted app and the seven-game,
-  self-run phone mode have different wallet and onboarding models. Marketing must make the chosen
-  path clear.
+- **A split product experience:** the ten-game server-backed app path and the seven-game,
+  self-run phone mode have different wallet and onboarding models. JoyID sign-in and persistent
+  server matchmaking are future roadmap features; marketing must distinguish them from the live
+  phone-mode demo.
 - **Trust and classification:** putting a stake or prize around a game can create legal and
   consumer-protection obligations even when the game is skill-based and the platform is not
   house-banked. A Naira ramp adds financial-service, payment and identity-verification questions.
@@ -57,8 +61,8 @@ a Fiber-capable wallet. Treat that segment as a hypothesis to test, not a market
 
 ## Recommended positioning
 
-Lead with **“challenge your friend; the result settles the bounty”**, not “earn crypto” or
-“play-to-earn.” Explain that:
+Lead with **“challenge your friend; the result determines whether the testnet bounty is settled or
+returned”**, not “earn crypto” or “play-to-earn.” Explain that:
 
 1. the games are free to play;
 2. bounties are optional and currently use CKB testnet;

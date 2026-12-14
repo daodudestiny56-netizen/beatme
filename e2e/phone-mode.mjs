@@ -43,6 +43,8 @@ async function phone(name) {
         : { latitude: 6.531, longitude: 3.39 },
   });
   const page = context.pages()[0] ?? (await context.newPage());
+  // Fail loudly instead of waiting forever on a click that can't happen.
+  page.setDefaultTimeout(90_000);
   page.on("pageerror", (e) => console.log(`[${name} pageerror]`, e.message.slice(0, 200)));
   page.on("console", (m) => {
     if (m.type() === "error" && !/favicon|404/.test(m.text()))
@@ -170,6 +172,26 @@ async function playMate(kunle, ama, winner) {
 
 const kunle = await phone("kunle");
 const ama = await phone("ama");
+process.on("unhandledRejection", async (error) => {
+  console.log("FAILED:", String(error?.message ?? error).split(String.fromCharCode(10))[0]);
+  for (const p of [kunle, ama]) {
+    try {
+      await p.page.screenshot({
+        path: `e2e/out/phone-fail-${p.name}.png`,
+        fullPage: true,
+      });
+    } catch (screenshotError) {
+      console.log(`[${p.name}] screenshot failed:`, String(screenshotError));
+    }
+    try {
+      const text = await p.page.locator("main").innerText();
+      console.log(`--- ${p.name} sees:`, text.replace(/\s+/g, " ").slice(0, 500));
+    } catch (textError) {
+      console.log(`[${p.name}] could not read page text:`, String(textError));
+    }
+  }
+  process.exit(1);
+});
 await setName(kunle, "Kunle");
 await setName(ama, "Ama");
 log("both phones on /play with names");

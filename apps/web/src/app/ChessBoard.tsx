@@ -71,6 +71,8 @@ export function ChessBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
   const squares = parseFen(v.fen);
   const flip = seat === 1;
   const from = drag?.from ?? selected;
+  const lastFrom = v.lastMove?.from;
+  const lastTo = v.lastMove?.to;
   const targets = new Map(
     legal.filter((m) => m.from === from).map((m) => [m.to, m.promotion !== undefined] as const),
   );
@@ -80,11 +82,11 @@ export function ChessBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
 
   // Slide the last move's piece in from where it came from.
   useEffect(() => {
-    const last = v.lastMove;
-    const element = board.current?.querySelector<HTMLElement>(`[data-piece="${last?.to}"]`);
-    if (!last || !element) return;
-    const a = indexOf(last.from);
-    const b = indexOf(last.to);
+    if (!lastFrom || !lastTo) return;
+    const element = board.current?.querySelector<HTMLElement>(`[data-piece="${lastTo}"]`);
+    if (!element) return;
+    const a = indexOf(lastFrom);
+    const b = indexOf(lastTo);
     const sign = flip ? -1 : 1;
     const dx = ((a % 8) - (b % 8)) * 100 * sign;
     const dy = (Math.floor(a / 8) - Math.floor(b / 8)) * 100 * sign;
@@ -92,7 +94,7 @@ export function ChessBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
       duration: 140,
       easing: "ease-out",
     });
-  }, [v.lastMove, flip]);
+  }, [lastFrom, lastTo, flip]);
 
   const play = (to: string) => {
     if (!from) return;

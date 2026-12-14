@@ -6,6 +6,7 @@
 
 <p align="center">
   <strong>Live CKB testnet demo: <a href="https://beatme-phone-mode.vercel.app/play">Open BeatMe Phone Mode</a></strong><br />
+  <a href="https://drive.google.com/file/d/1ctTDj73i0odsWHDtMR8Y4S5tT0tuH7BU/view?usp=sharing">Watch the demo video</a><br />
   <a href="docs/DEPLOY-PHONE-MODE.md">Deploy phone mode</a> ·
   <a href="deploy/README.md">Deploy the full app</a>
 </p>
@@ -36,6 +37,7 @@
 - [Live demo and deployment paths](#live-demo-and-deployment-paths)
 - [Try phone mode](#try-phone-mode)
 - [What is live and what is planned](#what-is-live-and-what-is-planned)
+- [What this demo proves](#what-this-demo-proves)
 - [How a bounty works](#how-a-bounty-works)
 - [Verify a testnet payout](#verify-a-testnet-payout)
 - [What the repository contains](#what-the-repository-contains)
@@ -89,6 +91,22 @@ roadmap features for this deployment, not features of the live phone-mode demo.
 | JoyID and persistent-server matchmaking | Future roadmap features, not live phone-mode features. |
 | Mainnet and Naira access | Future goals gated on node/channel recovery, security, partner availability, and legal review. No Naira payments are currently processed. |
 | Background node operation | Not supported reliably: closing the tab stops its JavaScript process, and channel-state recovery is not ready for real funds. |
+
+## What this demo proves
+
+- **Browser-run Fiber nodes:** phone mode runs each player's Fiber node in their browser. The
+  browser-node experiment documents real node-to-node invoice creation, hold, and settlement on
+  testnet ([experiment and limitations](docs/SPIKE-BROWSER-NODE.md)).
+- **Testnet bounty settlement:** a separate recorded run shows a 10 CKB testnet chess bounty being
+  held and settled. The [payout example](#verify-a-testnet-payout) includes its statuses and a
+  reproducible payment-hash check. This demonstrates one run, not guaranteed availability or
+  settlement time for every match.
+- **Load-test scope:** the server load test exercised simulated Fiber; its results measure the
+  tested server/game workload, not Fiber throughput or production capacity
+  ([method and results](docs/STRESS-TEST.md)).
+- **Not included in this proof:** JoyID, persistent-server remote matchmaking, reliable background
+  node operation, mainnet payments, and Naira conversion are future work—not capabilities shown by
+  the live phone-mode demo.
 
 ## The problem and product hypothesis
 

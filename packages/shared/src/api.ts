@@ -9,6 +9,8 @@ import {
   ConfirmShopPurchaseRequestSchema,
   CreateShopPurchaseRequestSchema,
   CreateShopPurchaseResponseSchema,
+  PhoneFaucetClaimRequestSchema,
+  PhoneFaucetClaimResponseSchema,
   ShopCatalogResponseSchema,
   ShopLibraryRequestSchema,
   ShopLibraryResponseSchema,
@@ -222,6 +224,13 @@ export const API_ROUTES = {
     auth: true,
     request: null,
     response: WalletTxnResponseSchema,
+  },
+  phoneFaucetClaim: {
+    method: "POST",
+    path: "/phone-faucet/claim",
+    auth: false,
+    request: PhoneFaucetClaimRequestSchema,
+    response: PhoneFaucetClaimResponseSchema,
   },
   withdraw: {
     method: "POST",

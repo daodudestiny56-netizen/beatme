@@ -24,6 +24,7 @@ Defined in `API_ROUTES` (`api.ts`). 🔒 means a session is required.
 | GET    | `/me/bounties`                | 🔒    | none                                                                 | `{ bounties }`                                                                                                                        |
 | GET    | `/wallet`                     | 🔒    | none                                                                 | `{ wallet, recent }` (20 newest transactions)                                                                                         |
 | POST   | `/wallet/faucet`              | 🔒    | none                                                                 | `{ txn }`                                                                                                                             |
+| POST   | `/phone-faucet/claim`         | Nostr | `{ address, event }`                                                 | `{ claim }`: one-time 400 CKB testnet transfer to the signed browser-node address                                                     |
 | POST   | `/wallet/withdraw`            | 🔒    | `{ amount }`                                                         | `{ txn }`                                                                                                                             |
 | GET    | `/wallet/deposit`             | 🔒    | none                                                                 | `{ deposit: { address, pending, watchingUntil } }`: the player's own CKB deposit address; opening it watches the address for 24 hours |
 | POST   | `/bounties`                   | 🔒    | `{ gameId, amount, mode }`                                           | `{ bounty }`                                                                                                                          |
@@ -64,6 +65,22 @@ pays from their running browser Fiber node. This requires internet access and an
 merchant node; it does not support offline purchases and testnet CKB has no real-world value.
 When a separate-origin client uses these legacy endpoints, it must set the shop API URL in its
 web build and add the exact client origin to `WEB_ORIGIN`.
+
+### Phone-mode testnet grants
+
+`POST /phone-faucet/claim` sends a fixed 400 test CKB on-chain to the caller's `ckt1` browser-node
+address. The request includes a fresh signed Nostr event binding the address to the user's local
+identity. Grants are one per Nostr pubkey and one per address, with a per-IP limit of three
+requests per hour and a global daily cap configured by `PHONE_FAUCET_MAX_CLAIMS_PER_DAY` (default
+10). A pending transfer is never automatically resent because an RPC timeout may happen after a
+transaction was broadcast.
+
+The route requires a funded testnet `TREASURY_PRIVATE_KEY`; no faucet tokens are minted. The web
+client automatically requests the grant only after the user enables auto-funding in **My node** and
+the running node's on-chain balance is below the channel-opening requirement. The persistent API
+must allow the exact phone PWA origin through `WEB_ORIGIN`, and the PWA must be built with
+`VITE_PHONE_FAUCET_API_URL` pointing to the API's `/api` base URL. The public Nervos faucet remains a
+manual fallback; this flow does not automate or bypass that faucet.
 
 ### Bounty rules checked by `CreateBountyRequestSchema`
 

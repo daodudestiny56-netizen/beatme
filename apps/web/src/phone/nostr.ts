@@ -66,6 +66,24 @@ export function signStoreAuth(content: Record<string, string>): Event {
   );
 }
 
+/** Signs a one-time testnet funding request without publishing it to relays. */
+export function signPhoneFaucetClaim(address: string): Event {
+  return finalizeEvent(
+    {
+      kind: 1,
+      created_at: Math.floor(Date.now() / 1_000),
+      tags: [["t", "beatme-phone-faucet"]],
+      content: JSON.stringify({
+        domain: "beatme-phone-faucet",
+        action: "claim",
+        address,
+        nonce: crypto.randomUUID(),
+      }),
+    },
+    secretKey,
+  );
+}
+
 export interface SeenPlayer extends Presence {
   pubkey: string;
   seenAt: number;

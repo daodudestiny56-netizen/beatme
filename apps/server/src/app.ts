@@ -23,6 +23,8 @@ import { walletRoutes } from "./wallet/routes.js";
 import { WalletService } from "./wallet/service.js";
 import { shopRoutes } from "./shop/routes.js";
 import { ShopService } from "./shop/service.js";
+import { phoneFaucetRoutes } from "./phone-faucet/routes.js";
+import { PhoneFaucetService } from "./phone-faucet/service.js";
 
 export interface AppDeps {
   config: Config;
@@ -85,7 +87,9 @@ export async function buildApp({
   const allowedOrigins = new Set(config.WEB_ORIGIN.map((origin) => new URL(origin).origin));
   app.addHook("onSend", (request, reply, payload, done) => {
     const origin = request.headers.origin;
-    if (request.url.startsWith("/shop/") && origin && allowedOrigins.has(origin)) {
+    const isPublicFundingApi =
+      request.url.startsWith("/shop/") || request.url.startsWith("/phone-faucet/");
+    if (isPublicFundingApi && origin && allowedOrigins.has(origin)) {
       reply.header("Access-Control-Allow-Origin", origin);
       reply.header("Vary", "Origin");
     }
@@ -119,6 +123,28 @@ export async function buildApp({
       .code(204)
       .header("Access-Control-Allow-Origin", origin)
       .header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+      .header("Access-Control-Allow-Headers", "content-type")
+      .header("Access-Control-Max-Age", "600")
+      .header("Vary", "Origin")
+      .send();
+  });
+  app.options("/phone-faucet/*", async (request, reply) => {
+    const origin = request.headers.origin;
+    const requestedMethod = request.headers["access-control-request-method"];
+    if (!origin || !allowedOrigins.has(origin)) {
+      throw new AppError("forbidden", "This request came from another site.");
+    }
+    if (requestedMethod !== "POST") {
+      throw new AppError("forbidden", "This faucet request method is not allowed.");
+    }
+    const requestedHeaders = request.headers["access-control-request-headers"] ?? "";
+    if (requestedHeaders && requestedHeaders.toLowerCase() !== "content-type") {
+      throw new AppError("forbidden", "This faucet request header is not allowed.");
+    }
+    return reply
+      .code(204)
+      .header("Access-Control-Allow-Origin", origin)
+      .header("Access-Control-Allow-Methods", "POST, OPTIONS")
       .header("Access-Control-Allow-Headers", "content-type")
       .header("Access-Control-Max-Age", "600")
       .header("Vary", "Origin")
@@ -182,6 +208,7 @@ export async function buildApp({
   walletRoutes(app, { db, wallet, deposits });
   const shop = new ShopService({ db, config, fiber });
   shopRoutes(app, shop);
+  phoneFaucetRoutes(app, new PhoneFaucetService({ db, config, onchain, log: app.log }));
   app.decorate("deposits", deposits);
   const bounties = new BountyService({
     db,

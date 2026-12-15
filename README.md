@@ -76,9 +76,10 @@ roadmap features for this deployment, not features of the live phone-mode demo.
 1. Open [BeatMe Phone Mode](https://beatme-phone-mode.vercel.app/play) on two players' devices or
    browser profiles. Find an online player and send a free challenge; a funded channel isn't
    needed for free play.
-2. To try a paid testnet bounty, start each player's browser node, claim at least 400 test CKB
-   from the [Nervos faucet](https://faucet.nervos.org), and open a Fiber channel. Keep both tabs
-   open while playing. Testnet CKB has no real-world value.
+2. To try a paid testnet bounty, start each player's browser node. Until automatic phone-node
+   grants are configured on a persistent backend, claim at least 400 test CKB from the
+   [Nervos faucet](https://faucet.nervos.org), then open a Fiber channel. Keep both tabs open while
+   playing. Testnet CKB has no real-world value.
 
 ## What is live and what is planned
 
@@ -88,6 +89,7 @@ roadmap features for this deployment, not features of the live phone-mode demo.
 | Bounties                                | CKB testnet only. The challenger offers the bounty; the other player risks none. Supported skill games can use Fiber hold invoices; Ludo is free-play only.                                                                  |
 | Nearby play                             | Nearby labels group a coarse cell and neighboring cells (roughly 5–10 km). The online list may show players farther away, and the current code does not enforce a strict 5 km challenge limit.                               |
 | Server-backed `/app`                    | Implemented in the repository, not included in the live Vercel deployment. It has ten games, hosted custodial wallet nodes, and on-chain deposit/withdrawal flows; it needs persistent servers, PostgreSQL, and Fiber nodes. |
+| Automatic phone-node funding            | A one-time 400 test CKB grant flow is implemented, but not enabled on the public deployment. It needs a funded treasury, persistent API, API URL and Vercel origin allowlist. Until then, players use the official faucet.   |
 | Offline practice                        | Live at `/play/practice`: play Chess, Draughts, Ayo or Connect Four against a local bot; the Connect Four daily challenge and device-only progress remain available. Cache the app shell before offline navigation.          |
 | Cosmetic shop                           | Live at `/play/shop` as a local demo using fictional credits stored on-device. It does not use CKB, a wallet, a node, or a backend; demo purchases have no real value.                                                    |
 | JoyID and persistent-server matchmaking | Future roadmap features, not live phone-mode features.                                                                                                                                                                       |
@@ -348,6 +350,8 @@ moves. Battleship needs hidden information, Rock-Paper-Scissors needs simultaneo
 Ludo needs trustworthy dice rolls; those games remain in the server-backed app. The repository also
 contains offline bot practice for Chess, Draughts, Ayo, and Connect Four; its progress stays on the
 device. The phone-mode cosmetic shop is a local demo using fictional credits, not CKB or real money.
+An optional sponsored testnet grant flow is implemented for browser nodes, but needs a funded,
+persistent API and is not enabled on the public deployment.
 
 The browser node is **not a background service**. Closing the tab stops its JavaScript process,
 and mobile browsers may pause a background tab. Channel-state recovery after an unexpected

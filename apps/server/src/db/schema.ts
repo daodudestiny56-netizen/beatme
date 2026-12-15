@@ -8,6 +8,7 @@ import {
   bigint,
   boolean,
   check,
+  date,
   index,
   integer,
   jsonb,
@@ -30,6 +31,10 @@ export const shopPurchaseStatusEnum = pgEnum("shop_purchase_status", [
   "pending",
   "paid",
   "expired",
+]);
+export const phoneFaucetClaimStatusEnum = pgEnum("phone_faucet_claim_status", [
+  "pending",
+  "succeeded",
 ]);
 export const paymentKindEnum = pgEnum("payment_kind", [
   "invoice",
@@ -75,6 +80,32 @@ export const shopPurchases = pgTable(
       .where(sql`${table.status} in ('pending', 'paid')`),
   ],
 );
+
+export const phoneFaucetClaims = pgTable(
+  "phone_faucet_claims",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    nostrPubkey: text("nostr_pubkey").notNull(),
+    address: text("address").notNull(),
+    eventId: text("event_id").notNull().unique(),
+    amount: shannons("amount").notNull(),
+    status: phoneFaucetClaimStatusEnum("status").notNull().default("pending"),
+    txHash: text("tx_hash"),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    uniqueIndex("phone_faucet_claims_pubkey_unique").on(table.nostrPubkey),
+    uniqueIndex("phone_faucet_claims_address_unique").on(table.address),
+    index("phone_faucet_claims_created_at_idx").on(table.createdAt),
+    check("phone_faucet_claims_amount_positive", sql`${table.amount} > 0`),
+  ],
+);
+
+export const phoneFaucetDailyClaims = pgTable("phone_faucet_daily_claims", {
+  day: date("day", { mode: "string" }).primaryKey(),
+  claims: integer("claims").notNull().default(0),
+  updatedAt: updatedAt(),
+});
 
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),

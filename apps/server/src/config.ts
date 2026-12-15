@@ -67,6 +67,8 @@ const ConfigSchema = z.object({
   FIBER_AUTH_TOKEN: z.string().optional(),
   /** Dedicated persistent Fiber node that receives shop payments. */
   SHOP_FIBER_RPC_URL: z.url().optional(),
+  /** Maximum number of one-time 400 CKB browser-node grants sent per UTC day. */
+  PHONE_FAUCET_MAX_CLAIMS_PER_DAY: z.coerce.number().int().min(1).max(100).default(10),
   FAUCET_AMOUNT_CKB: z.coerce.number().int().min(1).max(1_000).default(100),
   FAUCET_COOLDOWN_MINUTES: z.coerce.number().int().min(0).default(60),
   /** How often watched deposit addresses are checked for new on-chain CKB. */

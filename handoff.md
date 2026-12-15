@@ -83,12 +83,30 @@ payment, receipt, or transferable currency. No node, CKB, Nostr identity, API, o
 used by this phone-mode shop. The repository still contains the previous server-side testnet shop
 API and its deployment code; they are not connected to the public phone-mode shop.
 
+Automatic browser-node funding is implemented but not enabled on the public deployment. The phone
+app's **My node** page has an opt-in switch. When enabled, a running node below the channel-opening
+balance submits `POST /phone-faucet/claim`, signed by the local Nostr identity, to send one fixed
+400 CKB testnet grant to that browser-node address. It requires a funded testnet treasury, a
+deployed persistent API and PostgreSQL, the Vercel origin in `WEB_ORIGIN`, and
+`VITE_PHONE_FAUCET_API_URL` set to the API's `/api` base URL. Until those prerequisites are met,
+the official public faucet link remains the manual fallback.
+
+Claim protections: one grant per Nostr pubkey and one per wallet address; three requests per IP
+per hour; a global daily cap of 10 (configurable with `PHONE_FAUCET_MAX_CLAIMS_PER_DAY`). Claim
+records are stored in PostgreSQL. If a send times out ambiguously, it remains pending and is not
+retried automatically, to avoid duplicate payouts. Migration:
+`apps/server/drizzle/0009_fantastic_war_machine.sql`.
+
 ## Server and Fiber deployment
 
 The VPS deployment in `deploy/README.md` runs the server-backed API, PostgreSQL, Caddy, and Fiber
 nodes. Its existing server-side testnet shop endpoints and merchant-node configuration are legacy
 code and are not used by the phone-mode demo. The public Vercel PWA needs no shop API URL, CORS
 configuration, merchant node, or testnet funding to use `/play/shop`.
+
+The optional phone faucet grant does use this persistent API and the existing testnet
+`TREASURY_PRIVATE_KEY`. Read the automatic grant setup section in `deploy/README.md` before enabling
+`VITE_PHONE_FAUCET_API_URL`; never expose the treasury key in the PWA or Vercel build environment.
 
 Other useful deployment facts:
 
@@ -110,6 +128,8 @@ Never commit or paste secrets. Use the example files and deployment guides:
 - Vercel project `beatme-phone-mode`: currently needs its existing referee configuration
   (`VITE_REFEREE_URL` and `REFEREE_SECRET`) to remain intact. Do not expose or overwrite the referee
   secret.
+- Optional `VITE_PHONE_FAUCET_API_URL`: configure only after the persistent API, testnet treasury,
+  and exact-origin CORS allowlist are ready. It is a public API URL, not a secret.
 
 ## Useful commands
 
@@ -128,7 +148,7 @@ Focused checks for recent features:
 
 ```sh
 pnpm --filter @beatme/server typecheck
-pnpm exec vitest run --project server apps/server/src/shop/shop.test.ts apps/server/src/app.test.ts
+pnpm exec vitest run --project server apps/server/src/phone-faucet/phone-faucet.test.ts apps/server/src/app.test.ts
 pnpm --filter @beatme/web typecheck
 pnpm exec vitest run --project web apps/web/src/phone/offline-practice.test.ts apps/web/src/phone/demo-shop.test.ts
 pnpm --filter @beatme/fiber-dev typecheck
@@ -155,3 +175,5 @@ locally and do not require the server-side shop service.
   nodes must not be described as live phone-mode features.
 - Offline bot practice is free and never settles a wager.
 - Demo-shop credits and unlocks are device-local and fictional; they are not real purchases.
+- Automatic phone-node grants are testnet-only, opt-in, capped and disabled until the persistent
+  API and treasury are configured. They do not automate the public Nervos faucet.

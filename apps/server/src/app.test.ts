@@ -8,6 +8,8 @@ import {
   bounties,
   games,
   payments,
+  phoneFaucetClaims,
+  phoneFaucetDailyClaims,
   shopPurchases,
   users,
   walletNodes,
@@ -160,6 +162,30 @@ describe("requests from other sites", () => {
     });
     expect(denied.statusCode).toBe(403);
   });
+
+  it("allows only configured origins to request phone-faucet grants cross-origin", async () => {
+    const allowed = await app.inject({
+      method: "OPTIONS",
+      url: "/phone-faucet/claim",
+      headers: {
+        origin: "http://localhost:5173",
+        "access-control-request-method": "POST",
+        "access-control-request-headers": "content-type",
+      },
+    });
+    expect(allowed.statusCode).toBe(204);
+    expect(allowed.headers["access-control-allow-origin"]).toBe("http://localhost:5173");
+
+    const denied = await app.inject({
+      method: "OPTIONS",
+      url: "/phone-faucet/claim",
+      headers: {
+        origin: "https://evil.example",
+        "access-control-request-method": "POST",
+      },
+    });
+    expect(denied.statusCode).toBe(403);
+  });
 });
 
 describe("database schema", () => {
@@ -172,6 +198,8 @@ describe("database schema", () => {
       games,
       payments,
       shopPurchases,
+      phoneFaucetClaims,
+      phoneFaucetDailyClaims,
       walletTxns,
     ]) {
       await expect(db.select().from(table).limit(1)).resolves.toEqual([]);

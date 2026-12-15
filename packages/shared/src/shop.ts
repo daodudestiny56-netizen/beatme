@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CkbAddressSchema } from "./common.js";
 
 export const SHOP_ITEMS = [
   {
@@ -77,6 +78,27 @@ export const CreateShopPurchaseResponseSchema = z.object({
 });
 export const ShopPurchaseResponseSchema = z.object({ purchase: ShopPurchaseSchema });
 export const ConfirmShopPurchaseRequestSchema = z.object({ event: NostrAuthEventSchema });
+
+export const PHONE_FAUCET_AMOUNT_CKB = 400;
+export const PhoneFaucetClaimRequestSchema = z.object({
+  address: CkbAddressSchema.refine((address) => address.startsWith("ckt1"), {
+    message: "Phone faucet claims are testnet-only",
+  }),
+  event: NostrAuthEventSchema,
+});
+export const PhoneFaucetClaimSchema = z.object({
+  id: z.string().uuid(),
+  amount: z.string().regex(/^\d+$/),
+  status: z.enum(["pending", "succeeded"]),
+  txHash: z
+    .string()
+    .regex(/^0x[0-9a-f]{64}$/i)
+    .nullable(),
+});
+export const PhoneFaucetClaimResponseSchema = z.object({
+  claim: PhoneFaucetClaimSchema,
+  reused: z.boolean(),
+});
 
 export type ShopItem = z.infer<typeof ShopItemSchema>;
 export type ShopItemId = z.infer<typeof ShopItemIdSchema>;

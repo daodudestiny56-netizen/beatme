@@ -1,5 +1,5 @@
 /** "My node": start the phone's Fiber node and walk it to "ready to play for bounties". */
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import { useMessages } from "../i18n/I18n.js";
 import { Button } from "../ui/Button.js";
@@ -7,6 +7,7 @@ import { ErrorNote, Spinner } from "../ui/kit.js";
 import { FAUCET_URL, OPEN_NEEDS } from "./config.js";
 import { ckb, useNode } from "./hooks.js";
 import { openChannel, startNode } from "./node.js";
+import { autoFundingStore, setAutoFundingEnabled } from "./phone-faucet-api.js";
 
 const STEPS = ["start", "fund", "open", "inbound", "ready"] as const;
 
@@ -14,9 +15,11 @@ export function NodeTab() {
   const m = useMessages();
   const t = m.phone.node;
   const node = useNode();
+  const autoFunding = useSyncExternalStore(autoFundingStore.subscribe, autoFundingStore.get);
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const [preferenceError, setPreferenceError] = useState(false);
 
   const stepIndex = STEPS.indexOf(node.step === "opening" ? "open" : node.step);
   const status = {
@@ -78,6 +81,46 @@ export function NodeTab() {
             <p className="mt-3 text-sm text-ink-200">{t.busyElsewhere}</p>
           )}
           {node.error && <ErrorNote error={new Error(node.error)} />}
+          {autoFunding.status !== "idle" && (
+            <p role="status" className="mt-3 text-sm text-ink-300">
+              {autoFunding.status === "claiming"
+                ? t.autoFundingClaiming
+                : autoFunding.status === "funded"
+                  ? t.autoFundingSent
+                  : autoFunding.status === "pending"
+                    ? t.autoFundingPending
+                    : autoFunding.status === "not-configured"
+                      ? t.autoFundingNotConfigured
+                      : (autoFunding.message ?? t.autoFundingError)}
+            </p>
+          )}
+          {autoFunding.txHash && (
+            <a
+              href={`https://testnet.explorer.nervos.org/transaction/${autoFunding.txHash}`}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2 inline-block text-xs text-mint underline"
+            >
+              {t.autoFundingViewTransaction}
+            </a>
+          )}
+          <div className="mt-4 rounded-lg border border-white/10 bg-ink-850 p-3">
+            <p className="text-sm text-ink-200">{t.autoFundingIntro}</p>
+            <Button
+              className="mt-3"
+              variant={autoFunding.enabled ? "secondary" : "primary"}
+              onClick={() => {
+                setPreferenceError(!setAutoFundingEnabled(!autoFunding.enabled));
+              }}
+            >
+              {autoFunding.enabled ? t.autoFundingDisable : t.autoFundingEnable}
+            </Button>
+            {preferenceError && (
+              <p role="status" className="mt-2 text-sm text-danger">
+                {t.autoFundingStorageError}
+              </p>
+            )}
+          </div>
           {(node.phase === "off" || node.phase === "error") && (
             <Button className="mt-5" onClick={() => void startNode()}>
               {node.phase === "error" ? t.retry : t.start}

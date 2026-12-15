@@ -3,7 +3,7 @@
  * Nostr, and phone-to-phone games with bounties locked in Fiber hold invoices.
  */
 import { PHONE_GAMES } from "@beatme/p2p";
-import { Suspense, lazy, useEffect, useState, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Link, Route, Switch, useLocation } from "wouter";
 
 import { useMessages } from "../i18n/I18n.js";
@@ -21,6 +21,7 @@ import { PhoneGamesTab } from "./PhoneGamesTab.js";
 import { ShopPage } from "./ShopPage.js";
 import { hasSavedNode, nodeStore, startNode } from "./node.js";
 import { setAnnounce, startNostr } from "./nostr.js";
+import { autoFundingStore, automaticallyFundPhoneNode } from "./phone-faucet-api.js";
 
 const PhoneGamePage = lazy(() =>
   import("./PhoneGamePage.js").then((m) => ({ default: m.PhoneGamePage })),
@@ -227,6 +228,26 @@ function useAnnounce(enabled: boolean) {
   }, [enabled, node.pubkey, node.step, remote]);
 }
 
+function useAutomaticNodeFunding(enabled: boolean) {
+  const node = useNode();
+  const { enabled: autoFundingEnabled } = useSyncExternalStore(
+    autoFundingStore.subscribe,
+    autoFundingStore.get,
+  );
+  useEffect(() => {
+    if (
+      !enabled ||
+      !autoFundingEnabled ||
+      node.phase !== "running" ||
+      node.address === null ||
+      node.onchain === null
+    ) {
+      return;
+    }
+    void automaticallyFundPhoneNode(node.address, node.onchain);
+  }, [autoFundingEnabled, enabled, node.address, node.onchain, node.phase]);
+}
+
 export function PhoneApp() {
   const m = useMessages();
   const [location, navigate] = useLocation();
@@ -249,6 +270,7 @@ export function PhoneApp() {
     if (navigator.onLine && hasSavedNode() && nodeStore.get().phase === "off") void startNode();
   }, [location]);
   useAnnounce(!isLocalOnlyRoute(location));
+  useAutomaticNodeFunding(!isLocalOnlyRoute(location));
 
   return (
     <PhoneLayout>

@@ -41,7 +41,20 @@ export const phone = {
       ready: "Ready to play for bounties",
     },
     fundIntro:
-      "Send at least 400 test CKB to your node's address. It's free from the CKB testnet faucet: paste the address there and claim.",
+      "Your node needs CKB on-chain before it can open a Fiber channel. If automatic funding is unavailable, you can still request test CKB from the official faucet below.",
+    autoFundingIntro:
+      "When enabled, BeatMe automatically sends a one-time 400 test CKB grant when this node is below the channel-funding requirement. Limited to one grant per Nostr identity and wallet address. Testnet only.",
+    autoFundingEnable: "Enable automatic testnet funding",
+    autoFundingDisable: "Turn off automatic funding",
+    autoFundingClaiming: "Requesting the one-time testnet grant…",
+    autoFundingSent: "The testnet grant was sent to your node.",
+    autoFundingPending: "The transfer is still processing. Check your node balance shortly.",
+    autoFundingNotConfigured:
+      "Automatic funding isn't connected on this deployment. Use the official faucet below.",
+    autoFundingError:
+      "Automatic funding couldn't be confirmed. Check your node balance before retrying.",
+    autoFundingStorageError: "This device couldn't save your automatic-funding preference.",
+    autoFundingViewTransaction: "View funding transaction",
     address: "Your node's address",
     copy: "Copy",
     copied: "Copied",

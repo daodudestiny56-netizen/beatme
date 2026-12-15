@@ -91,6 +91,29 @@ merchant node, testnet CKB, CORS allowlist, or `VITE_STORE_API_URL`, and it is n
 The repository still contains the previous optional server-side testnet shop API and its merchant
 node configuration; those legacy services do not power `/play/shop`.
 
+## Optional automatic phone-node grants
+
+The public browser-node faucet grant is handled by the persistent API, not by Vercel. It is
+disabled until a testnet treasury is funded and the API is configured. To enable it:
+
+1. Deploy the API and PostgreSQL as described above; the phone-faucet tables migrate at API startup.
+2. Fund the testnet treasury from an official grant or manually. `TREASURY_PRIVATE_KEY` is the
+   existing testnet treasury key; it must never be a mainnet key. The grant flow sends **400 CKB**
+   to an eligible browser-node address.
+3. Keep `PHONE_FAUCET_MAX_CLAIMS_PER_DAY=10` (default) or set a lower global cap. The API also
+   limits claims to three per IP per hour and enforces one grant per Nostr identity and one per
+   wallet address. Keep sufficient reserve for existing treasury operations.
+4. Add the exact Vercel origin (currently `https://beatme-phone-mode.vercel.app`) to the
+   comma-separated `WEB_ORIGIN` setting, retaining any other origins the API serves. Restart the
+   API after changing the setting.
+5. Set the PWA build variable `VITE_PHONE_FAUCET_API_URL` to the API base ending in `/api`, then
+   rebuild and redeploy the PWA.
+
+Players must enable automatic funding in **My node**. The app requests the grant when that player's
+running node is below the channel-opening balance. Repeated requests do not create repeat payouts.
+If the API or treasury is unavailable, the official public faucet link remains available as a
+manual fallback. This feature does not automate or bypass the public faucet.
+
 ## Running it
 
 | Task                        | Command                                                                  |

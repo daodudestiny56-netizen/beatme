@@ -15,14 +15,16 @@ BeatMe is a mobile-first game platform with two distinct play paths:
   Fastify API, PostgreSQL, JoyID-based sign-in, hosted Fiber wallet nodes, and additional games. It
   needs persistent infrastructure and is not included in the public Vercel phone-mode deployment.
 
-The source now also includes a free offline Connect Four daily challenge and practice bot, plus a
-testnet-only cosmetic shop integration. The shop does not become operational just by deploying the
-PWA: the persistent API, database migration, merchant Fiber node, channel funding, API origin
-allowlist, and frontend shop API URL must all be configured. Testnet CKB has no real-world value;
-there is no mainnet or real-money purchase flow.
+Phone mode now includes a free offline Connect Four daily challenge and practice bot at
+`/play/practice`; the app shell must be cached before offline navigation will work. The repository
+also includes a testnet-only cosmetic shop integration. The shop does not become operational just
+by deploying the PWA: the persistent API, database migration, merchant Fiber node, channel funding,
+API origin allowlist, and frontend shop API URL must all be configured. Testnet CKB has no
+real-world value; there is no mainnet or real-money purchase flow.
 
 The project is deployed on Vercel as `beatme-phone-mode`. The Vercel project provides the phone-mode
-static PWA and stateless referee only; it does not host the merchant API or Fiber node.
+static PWA and stateless referee only; it does not host the merchant API or Fiber node. Production
+URL: <https://beatme-phone-mode.vercel.app>.
 
 ## Repository map
 
@@ -56,8 +58,8 @@ static PWA and stateless referee only; it does not host the merchant API or Fibe
 
 ### Offline practice
 
-- The route is `/play/practice`. It runs a local Connect Four bot and does not need a Fiber node,
-  online match, Nostr relay or account to play.
+- Live on the production PWA at `/play/practice`, it runs a local Connect Four bot and needs no
+  Fiber node, online match, Nostr relay or account to play.
 - The daily board is seeded from the UTC date. The bot checks immediate wins/blocks and uses
   deterministic seeded choices for its selected difficulty.
 - Wins, losses, draws and the forgiving daily-win streak are saved on the device. They do not sync

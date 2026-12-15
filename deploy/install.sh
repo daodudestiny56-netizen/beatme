@@ -23,7 +23,7 @@ fi
 
 echo "== dependencies and build"
 as_beatme "pnpm install --frozen-lockfile"
-as_beatme "pnpm -r build"
+as_beatme "VITE_STORE_API_URL=/api pnpm -r build"
 
 echo "== Fiber nodes: a hub and $WALLETS wallets"
 as_beatme "pnpm fiber download"
@@ -34,8 +34,11 @@ if grep -q '^FIBER_WALLETS=' "$FIBER_ENV"; then
 else
   echo "FIBER_WALLETS=$WALLETS" >> "$FIBER_ENV"
 fi
-WALLET_NODES="$(as_beatme "pnpm --silent fiber server-env" | sed -n 's/^WALLET_NODES=//p')"
+SERVER_ENV="$(as_beatme "pnpm --silent fiber server-env")"
+WALLET_NODES="$(printf '%s\n' "$SERVER_ENV" | sed -n 's/^WALLET_NODES=//p')"
+SHOP_FIBER_RPC_URL="$(printf '%s\n' "$SERVER_ENV" | sed -n 's/^SHOP_FIBER_RPC_URL=//p')"
 [ -n "$WALLET_NODES" ] || { echo "Could not read the wallet node list."; exit 1; }
+[ -n "$SHOP_FIBER_RPC_URL" ] || { echo "Could not read the shop node URL."; exit 1; }
 
 echo "== API settings"
 if [ ! -f "$ENV_FILE" ]; then
@@ -44,10 +47,16 @@ if [ ! -f "$ENV_FILE" ]; then
     -e "s|__PREIMAGE_KEY__|$(openssl rand -hex 32)|" \
     -e "s|__TREASURY_KEY__|$(openssl rand -hex 32)|" \
     -e "s|__WALLET_NODES__|$WALLET_NODES|" \
+    -e "s|__SHOP_FIBER_RPC_URL__|$SHOP_FIBER_RPC_URL|" \
     "$APP/deploy/env.production.example" > "$ENV_FILE"
   echo "Wrote $ENV_FILE with new secrets."
 else
   sed -i "s|^WALLET_NODES=.*|WALLET_NODES=$WALLET_NODES|" "$ENV_FILE"
+  if grep -q '^SHOP_FIBER_RPC_URL=' "$ENV_FILE"; then
+    sed -i "s|^SHOP_FIBER_RPC_URL=.*|SHOP_FIBER_RPC_URL=$SHOP_FIBER_RPC_URL|" "$ENV_FILE"
+  else
+    echo "SHOP_FIBER_RPC_URL=$SHOP_FIBER_RPC_URL" >> "$ENV_FILE"
+  fi
   echo "Kept $ENV_FILE; refreshed its wallet node list."
 fi
 chown root:beatme "$ENV_FILE"
@@ -63,7 +72,7 @@ systemctl enable beatme-fiber beatme-api beatme-backup.timer
 systemctl start beatme-backup.timer
 systemctl reload-or-restart caddy
 
-NEEDED=$((500 * WALLETS + 200 + 700 * WALLETS))
+NEEDED=$((1200 * (WALLETS + 1) + 200))
 echo
 echo "Installed. What is left is funding, which needs the public faucet: https://faucet.nervos.org"
 echo

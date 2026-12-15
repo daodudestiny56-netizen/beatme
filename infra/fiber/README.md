@@ -1,10 +1,11 @@
 # Local Fiber nodes
 
-Runs a small Fiber Network on CKB **testnet** on your machine: one **hub** that routes every payment, and two hosted **wallet** nodes, each with a channel to the hub. This is what the backend talks to in development, and what the Day 1 spike measures.
+Runs a small Fiber Network on CKB **testnet** on your machine: one **hub**, two hosted **wallet** nodes and one dedicated **shop merchant** node, each connected to the hub. This is what the backend talks to in development, and what the Day 1 spike measures.
 
 ```
 wallet-1  <-- 500 CKB | 500 CKB -->  hub  <-- 500 CKB | 500 CKB -->  wallet-2
-(challenger)                                                          (opponent)
+                                      ▲
+                                      └── 500 CKB | 500 CKB ── shop
 ```
 
 | Node     | P2P            | RPC            |
@@ -12,6 +13,7 @@ wallet-1  <-- 500 CKB | 500 CKB -->  hub  <-- 500 CKB | 500 CKB -->  wallet-2
 | hub      | 127.0.0.1:8228 | 127.0.0.1:8227 |
 | wallet-1 | 127.0.0.1:8238 | 127.0.0.1:8237 |
 | wallet-2 | 127.0.0.1:8248 | 127.0.0.1:8247 |
+| shop     | 127.0.0.1:8838 | 127.0.0.1:8837 |
 
 Fiber version: **fnn v0.10.1**, pinned and verified by SHA-256 (see `src/config.ts`).
 
@@ -24,12 +26,12 @@ pnpm fiber download   # fetch fnn v0.10.1 for this OS and check its SHA-256
 pnpm fiber setup      # create keys, node configs and a random key password in infra/fiber/.env
 ```
 
-`setup` prints a **treasury address**. Claim testnet CKB for it at <https://faucet.nervos.org> (it needs about 2,600 CKB for three nodes), then:
+`setup` prints a **treasury address**. Claim testnet CKB for it at <https://faucet.nervos.org> (it needs about 3,800 CKB for four nodes), then:
 
 ```sh
 pnpm fiber fund       # treasury -> each node, in one transaction
 pnpm fiber start      # start all nodes (keep this terminal open; logs in nodes/<name>/fnn.log)
-pnpm fiber channels   # in a second terminal: connect wallets to the hub and open the channels
+pnpm fiber channels   # in a second terminal: connect wallet and shop nodes to the hub
 pnpm fiber status     # balances, peers and channels
 pnpm fiber spike      # the Day 1 hold-invoice tests (docs/SPIKE-RESULTS.md)
 ```
@@ -60,4 +62,4 @@ Every script is safe to re-run. `setup` never overwrites existing keys, and `cha
 
 - RPC listens on localhost only, so Biscuit auth is off locally. The deployed nodes turn it on (Session 28).
 - Local nodes do not announce their addresses, so wallets dial the hub with its full multiaddr (`/ip4/127.0.0.1/tcp/8228/p2p/<peer id>`). The peer id is derived from the hub's pubkey in `src/p2p.ts`.
-- The hub auto-accepts each wallet's channel and adds 500 CKB of its own, so payments can flow both ways.
+- The hub auto-accepts each wallet and merchant channel and adds 500 CKB of its own, so payments can flow both ways. `pnpm fiber server-env` prints `SHOP_FIBER_RPC_URL` for the invoice service.

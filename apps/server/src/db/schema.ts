@@ -26,6 +26,11 @@ export const bountyModeEnum = pgEnum("bounty_mode", ["friend", "open"]);
 export const gameStatusEnum = pgEnum("game_status", ["waiting", "active", "finished"]);
 export const walletTxnKindEnum = pgEnum("wallet_txn_kind", WALLET_TXN_KINDS);
 export const walletTxnStatusEnum = pgEnum("wallet_txn_status", ["pending", "succeeded", "failed"]);
+export const shopPurchaseStatusEnum = pgEnum("shop_purchase_status", [
+  "pending",
+  "paid",
+  "expired",
+]);
 export const paymentKindEnum = pgEnum("payment_kind", [
   "invoice",
   "send",
@@ -46,6 +51,30 @@ export const walletNodes = pgTable("wallet_nodes", {
   pubkey: text("pubkey").notNull().unique(),
   createdAt: createdAt(),
 });
+
+export const shopPurchases = pgTable(
+  "shop_purchases",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    nostrPubkey: text("nostr_pubkey").notNull(),
+    eventId: text("event_id").notNull().unique(),
+    itemId: text("item_id").notNull(),
+    amount: shannons("amount").notNull(),
+    invoice: text("invoice").notNull(),
+    paymentHash: text("payment_hash").notNull().unique(),
+    status: shopPurchaseStatusEnum("status").notNull().default("pending"),
+    createdAt: createdAt(),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    index("shop_purchases_owner_status_idx").on(table.nostrPubkey, table.status),
+    index("shop_purchases_created_at_idx").on(table.createdAt),
+    uniqueIndex("shop_purchases_owner_item_active_idx")
+      .on(table.nostrPubkey, table.itemId)
+      .where(sql`${table.status} in ('pending', 'paid')`),
+  ],
+);
 
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),

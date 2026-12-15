@@ -65,6 +65,8 @@ const ConfigSchema = z.object({
     ),
   /** Biscuit token for Fiber nodes with RPC auth (deployed nodes). */
   FIBER_AUTH_TOKEN: z.string().optional(),
+  /** Dedicated persistent Fiber node that receives shop payments. */
+  SHOP_FIBER_RPC_URL: z.url().optional(),
   FAUCET_AMOUNT_CKB: z.coerce.number().int().min(1).max(1_000).default(100),
   FAUCET_COOLDOWN_MINUTES: z.coerce.number().int().min(0).default(60),
   /** How often watched deposit addresses are checked for new on-chain CKB. */

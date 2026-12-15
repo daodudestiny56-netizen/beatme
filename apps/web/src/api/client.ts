@@ -24,17 +24,18 @@ interface CallOptions<N extends ApiRouteName> {
   body?: ApiRequest<N>;
 }
 
-/** Calls one route from the shared route table. Everything goes to /api on this origin. */
+/** Calls one route from the shared route table. Defaults to the same-origin /api proxy. */
 export async function api<N extends ApiRouteName>(
   name: N,
   options: CallOptions<N> = {},
+  apiBase = "/api",
 ): Promise<ApiResponse<N>> {
   const route = API_ROUTES[name];
   let response: Response;
   try {
-    response = await fetch(`/api${apiPath(route.path, options.params)}`, {
+    response = await fetch(`${apiBase.replace(/\/+$/, "")}${apiPath(route.path, options.params)}`, {
       method: route.method,
-      credentials: "same-origin",
+      credentials: apiBase.startsWith("/") ? "same-origin" : "omit",
       headers: options.body === undefined ? {} : { "content-type": "application/json" },
       ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
     });

@@ -4,7 +4,15 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "./app.js";
 import { testConfig } from "./testing/config.js";
 import type { Database } from "./db/client.js";
-import { bounties, games, payments, users, walletNodes, walletTxns } from "./db/schema.js";
+import {
+  bounties,
+  games,
+  payments,
+  shopPurchases,
+  users,
+  walletNodes,
+  walletTxns,
+} from "./db/schema.js";
 import { AppError } from "./errors.js";
 import { createTestDatabase } from "./testing/db.js";
 
@@ -128,12 +136,44 @@ describe("requests from other sites", () => {
     });
     expect(upgrade.statusCode).toBe(403);
   });
+
+  it("allows only configured origins to call the shop API cross-origin", async () => {
+    const allowed = await app.inject({
+      method: "OPTIONS",
+      url: "/shop/purchases",
+      headers: {
+        origin: "http://localhost:5173",
+        "access-control-request-method": "POST",
+        "access-control-request-headers": "content-type",
+      },
+    });
+    expect(allowed.statusCode).toBe(204);
+    expect(allowed.headers["access-control-allow-origin"]).toBe("http://localhost:5173");
+
+    const denied = await app.inject({
+      method: "OPTIONS",
+      url: "/shop/purchases",
+      headers: {
+        origin: "https://evil.example",
+        "access-control-request-method": "POST",
+      },
+    });
+    expect(denied.statusCode).toBe(403);
+  });
 });
 
 describe("database schema", () => {
   it("creates every table", async () => {
     const { db } = database;
-    for (const table of [users, walletNodes, bounties, games, payments, walletTxns]) {
+    for (const table of [
+      users,
+      walletNodes,
+      bounties,
+      games,
+      payments,
+      shopPurchases,
+      walletTxns,
+    ]) {
       await expect(db.select().from(table).limit(1)).resolves.toEqual([]);
     }
   });

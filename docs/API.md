@@ -14,25 +14,29 @@ The contract between the server (Dev A) and the web app (Dev B). The source of t
 
 Defined in `API_ROUTES` (`api.ts`). 🔒 means a session is required.
 
-| Method | Path                    |     | Request                                                              | Response                                                                                                                              |
-| ------ | ----------------------- | --- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| POST   | `/auth/challenge`       |     | none                                                                 | `{ nonce, message, expiresAt }`                                                                                                       |
-| POST   | `/auth/joyid`           |     | `{ address, message, signature: { signature, identity, signType } }` | `{ me }`                                                                                                                              |
-| POST   | `/auth/logout`          | 🔒  | none                                                                 | none                                                                                                                                  |
-| GET    | `/me`                   | 🔒  | none                                                                 | `{ me }`                                                                                                                              |
-| POST   | `/me/age`               | 🔒  | `{ confirmed: true }`                                                | `{ me }`                                                                                                                              |
-| GET    | `/me/bounties`          | 🔒  | none                                                                 | `{ bounties }`                                                                                                                        |
-| GET    | `/wallet`               | 🔒  | none                                                                 | `{ wallet, recent }` (20 newest transactions)                                                                                         |
-| POST   | `/wallet/faucet`        | 🔒  | none                                                                 | `{ txn }`                                                                                                                             |
-| POST   | `/wallet/withdraw`      | 🔒  | `{ amount }`                                                         | `{ txn }`                                                                                                                             |
-| GET    | `/wallet/deposit`       | 🔒  | none                                                                 | `{ deposit: { address, pending, watchingUntil } }`: the player's own CKB deposit address; opening it watches the address for 24 hours |
-| POST   | `/bounties`             | 🔒  | `{ gameId, amount, mode }`                                           | `{ bounty }`                                                                                                                          |
-| GET    | `/bounties/open`        |     | none                                                                 | `{ bounties }`                                                                                                                        |
-| GET    | `/bounties/:id`         |     | none                                                                 | `{ bounty }`                                                                                                                          |
-| GET    | `/bounties/:id/receipt` |     | none                                                                 | `{ receipt }`: payment hash, invoice, timed Fiber steps, and the preimage once settled or released                                    |
-| POST   | `/bounties/:id/accept`  | 🔒  | none                                                                 | `{ bounty }`                                                                                                                          |
-| POST   | `/bounties/:id/cancel`  | 🔒  | none                                                                 | `{ bounty }`                                                                                                                          |
-| GET    | `/games/:id`            | 🔒  | none                                                                 | `{ game }`                                                                                                                            |
+| Method | Path                          |       | Request                                                              | Response                                                                                                                              |
+| ------ | ----------------------------- | ----- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/auth/challenge`             |       | none                                                                 | `{ nonce, message, expiresAt }`                                                                                                       |
+| POST   | `/auth/joyid`                 |       | `{ address, message, signature: { signature, identity, signType } }` | `{ me }`                                                                                                                              |
+| POST   | `/auth/logout`                | 🔒    | none                                                                 | none                                                                                                                                  |
+| GET    | `/me`                         | 🔒    | none                                                                 | `{ me }`                                                                                                                              |
+| POST   | `/me/age`                     | 🔒    | `{ confirmed: true }`                                                | `{ me }`                                                                                                                              |
+| GET    | `/me/bounties`                | 🔒    | none                                                                 | `{ bounties }`                                                                                                                        |
+| GET    | `/wallet`                     | 🔒    | none                                                                 | `{ wallet, recent }` (20 newest transactions)                                                                                         |
+| POST   | `/wallet/faucet`              | 🔒    | none                                                                 | `{ txn }`                                                                                                                             |
+| POST   | `/wallet/withdraw`            | 🔒    | `{ amount }`                                                         | `{ txn }`                                                                                                                             |
+| GET    | `/wallet/deposit`             | 🔒    | none                                                                 | `{ deposit: { address, pending, watchingUntil } }`: the player's own CKB deposit address; opening it watches the address for 24 hours |
+| POST   | `/bounties`                   | 🔒    | `{ gameId, amount, mode }`                                           | `{ bounty }`                                                                                                                          |
+| GET    | `/bounties/open`              |       | none                                                                 | `{ bounties }`                                                                                                                        |
+| GET    | `/bounties/:id`               |       | none                                                                 | `{ bounty }`                                                                                                                          |
+| GET    | `/bounties/:id/receipt`       |       | none                                                                 | `{ receipt }`: payment hash, invoice, timed Fiber steps, and the preimage once settled or released                                    |
+| POST   | `/bounties/:id/accept`        | 🔒    | none                                                                 | `{ bounty }`                                                                                                                          |
+| POST   | `/bounties/:id/cancel`        | 🔒    | none                                                                 | `{ bounty }`                                                                                                                          |
+| GET    | `/games/:id`                  | 🔒    | none                                                                 | `{ game }`                                                                                                                            |
+| GET    | `/shop/catalog`               |       | none                                                                 | `{ items }`: fixed-price testnet cosmetics                                                                                            |
+| POST   | `/shop/library`               | Nostr | `{ event }`                                                          | `{ ownedItemIds, purchases }`: receipts for the signing Nostr pubkey                                                                  |
+| POST   | `/shop/purchases`             | Nostr | `{ itemId, event }`                                                  | `{ purchase, reused }`: an ordinary Fiber invoice from the dedicated merchant node                                                    |
+| POST   | `/shop/purchases/:id/confirm` | Nostr | `{ event }`                                                          | `{ purchase }`: server-verified invoice status and entitlement                                                                        |
 
 ### Sign-in flow
 
@@ -42,6 +46,21 @@ Defined in `API_ROUTES` (`api.ts`). 🔒 means a session is required.
 4. Before creating or accepting a bounty, the user must confirm they are 18+ (`POST /me/age`).
 
 The challenge expires after 5 minutes and works once. Supported signers: JoyID passkeys and plain CKB secp256k1 keys (decision D28). The session cookie is `beatme_session`: HttpOnly, SameSite=Lax, Secure in production, valid 30 days. `POST /auth/logout` ends it.
+
+### Testnet cosmetic shop
+
+The shop is separate from the JoyID session: each request carries a fresh, signed Nostr event
+(`kind: 1`, tag `["t", "beatme-store"]`, timestamp within two minutes). The API verifies the event
+signature and binds purchases and receipts to its Nostr pubkey. Purchase event IDs are unique, and
+the server selects the amount from the fixed catalog; client-provided prices are never accepted.
+
+The current catalog has two Connect Four board themes at 5 testnet CKB each and one avatar frame at
+2 testnet CKB. The server creates the invoice on `SHOP_FIBER_RPC_URL`, records it as pending, and
+grants the cosmetic only after checking that invoice's status on the merchant node. The customer
+pays from their running browser Fiber node. This requires internet access and an online, funded
+merchant node; it does not support offline purchases and testnet CKB has no real-world value.
+Cross-origin phone deployments must set the shop API URL in the web build and add the exact PWA
+origin to `WEB_ORIGIN`.
 
 ### Bounty rules checked by `CreateBountyRequestSchema`
 

@@ -39,7 +39,7 @@ const exe = process.platform === "win32" ? ".exe" : "";
 export const FNN_BIN = join(BIN_DIR, `fnn${exe}`);
 export const TESTNET_CONFIG = join(BIN_DIR, "config", "testnet", "config.yml");
 
-export type NodeRole = "hub" | "wallet";
+export type NodeRole = "hub" | "wallet" | "merchant";
 
 export interface NodeDef {
   name: string;
@@ -77,6 +77,7 @@ export const NODES: readonly NodeDef[] = [
     p2pPort: 8238 + i * 10,
     rpcPort: 8237 + i * 10,
   })),
+  { name: "shop", role: "merchant", p2pPort: 8838, rpcPort: 8837 },
 ];
 
 export const nodeDir = (node: NodeDef): string => join(NODES_DIR, node.name);
@@ -111,9 +112,9 @@ const FEE_BUFFER = 200n * CKB;
 
 /** How much on-chain CKB each node needs before it can open or accept its channels. */
 export function requiredFunding(node: NodeDef): bigint {
-  const wallets = BigInt(NODES.filter((n) => n.role === "wallet").length);
+  const channelCount = BigInt(NODES.filter((n) => n.role !== "hub").length);
   return node.role === "hub"
-    ? HUB_CHANNEL_CONTRIBUTION * wallets + FEE_BUFFER
+    ? HUB_CHANNEL_CONTRIBUTION * channelCount + FEE_BUFFER
     : WALLET_CHANNEL_FUNDING + FEE_BUFFER;
 }
 

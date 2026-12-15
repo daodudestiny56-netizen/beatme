@@ -12,6 +12,7 @@ import { Avatar, ErrorNote, Spinner } from "../ui/kit.js";
 import { acceptDraw, offerDraw, playMove, resign, type PhoneGame } from "./games.js";
 import { ckb, usePhoneGames } from "./hooks.js";
 import { myPubkey, watchGame } from "./nostr.js";
+import { useCosmetics } from "./cosmetics.js";
 
 function useNow(active: boolean) {
   const [now, setNow] = useState(() => Date.now());
@@ -41,6 +42,7 @@ export function PhoneGamePage({ id }: { id: string }) {
   const m = useMessages();
   const t = m.phone.game;
   const games = usePhoneGames();
+  const cosmetics = useCosmetics();
   const game = games.find((g) => g.replay.gameId === id);
   const [confirmResign, setConfirmResign] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -72,7 +74,12 @@ export function PhoneGamePage({ id }: { id: string }) {
       <div
         className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${running ? "border-mint/40 bg-mint/[0.05]" : "border-white/[0.07] bg-ink-850"}`}
       >
-        <Avatar name={realName(seat)} id={r.seats[seat]} size={32} />
+        <Avatar
+          name={realName(seat)}
+          id={r.seats[seat]}
+          size={32}
+          frame={r.seats[seat] === myPubkey ? cosmetics.avatarFrame : "default"}
+        />
         <p className="min-w-0 flex-1 truncate text-sm font-semibold text-ink-50">{nameOf(seat)}</p>
         <span
           className={`rounded-md px-2.5 py-1 font-mono text-lg tabular-nums ${running ? (ms < 20_000 ? "bg-danger/20 text-danger" : "bg-mint text-ink-950") : "bg-ink-800 text-ink-300"}`}
@@ -134,6 +141,7 @@ export function PhoneGamePage({ id }: { id: string }) {
             myTurn={myTurn}
             active={active}
             onMove={(move) => act(playMove(r, move))}
+            connectFourTheme={cosmetics.connectFourTheme}
           />
           {bar(order[1]!)}
         </>

@@ -109,6 +109,39 @@ export function PhoneGamesTab() {
 
   return (
     <div className="space-y-8">
+      <Link
+        href="/practice"
+        className="surface surface-lift flex items-center gap-4 rounded-xl p-4"
+      >
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-mint/10 text-xl text-mint">
+          ♟
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold text-ink-50">{m.phone.practice.title}</span>
+          <span className="mt-1 block text-sm text-ink-400">{m.phone.practice.intro}</span>
+          <span className="mt-2 block text-xs font-semibold text-mint">
+            {m.phone.practice.noBet}
+          </span>
+        </span>
+        <span className="text-xl text-ink-400" aria-hidden>
+          →
+        </span>
+      </Link>
+      <Link href="/shop" className="surface surface-lift flex items-center gap-4 rounded-xl p-4">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-amber-300/10 text-xl text-amber-200">
+          ✦
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold text-ink-50">{m.phone.shop.title}</span>
+          <span className="mt-1 block text-sm text-ink-400">{m.phone.shop.intro}</span>
+          <span className="mt-2 block text-xs font-semibold text-amber-100">
+            {m.phone.shop.testnetOnly}
+          </span>
+        </span>
+        <span className="text-xl text-ink-400" aria-hidden>
+          →
+        </span>
+      </Link>
       {incoming.length > 0 && (
         <section>
           <h2 className="eyebrow text-mint">{t.incoming}</h2>

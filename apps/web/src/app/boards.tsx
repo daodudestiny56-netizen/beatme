@@ -31,6 +31,7 @@ import { useMemo, useState, type ReactNode } from "react";
 
 import { useMessages } from "../i18n/I18n.js";
 import { Button } from "../ui/Button.js";
+import type { ConnectFourTheme } from "../phone/cosmetics.js";
 
 export interface BoardProps {
   view: unknown;
@@ -38,6 +39,7 @@ export interface BoardProps {
   myTurn: boolean;
   active: boolean;
   onMove: (move: unknown) => void;
+  connectFourTheme?: ConnectFourTheme;
 }
 
 const SEAT_FILL = ["bg-mint", "bg-ink-50"] as const;
@@ -159,13 +161,32 @@ export function AyoBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
 // Connect Four
 // ---------------------------------------------------------------------------------------------
 
-export function ConnectFourBoard({ view, seat, myTurn, active, onMove }: BoardProps) {
+export function ConnectFourBoard({
+  view,
+  seat,
+  myTurn,
+  active,
+  onMove,
+  connectFourTheme = "default",
+}: BoardProps) {
   const v = view as ConnectFourState;
   const m = useMessages();
   const legal = new Set(seat !== null && myTurn && active ? connectFour.legalMoves(v, seat) : []);
   const win = new Set(v.winLine ?? []);
+  const boardColor =
+    connectFourTheme === "ocean"
+      ? "bg-[#12345b]"
+      : connectFourTheme === "sunset"
+        ? "bg-[#7c2d12]"
+        : "bg-[#0e3b2d]";
+  const holeColor =
+    connectFourTheme === "ocean"
+      ? "bg-[#081a35] group-enabled:group-hover:bg-[#10294a]"
+      : connectFourTheme === "sunset"
+        ? "bg-[#431407] group-enabled:group-hover:bg-[#5a1d0b]"
+        : "bg-ink-950 group-enabled:group-hover:bg-ink-800";
   return (
-    <div className="grid grid-cols-7 gap-1.5 rounded-2xl bg-[#0e3b2d] p-2.5">
+    <div className={`grid grid-cols-7 gap-1.5 rounded-2xl p-2.5 ${boardColor}`}>
       {Array.from({ length: 7 }, (_, col) => (
         <button
           key={col}
@@ -179,7 +200,7 @@ export function ConnectFourBoard({ view, seat, myTurn, active, onMove }: BoardPr
             return (
               <span
                 key={row}
-                className={`aspect-square rounded-full ${cell === null || cell === undefined ? "bg-ink-950 group-enabled:group-hover:bg-ink-800" : SEAT_FILL[cell]} ${win.has(row * 7 + col) ? "ring-4 ring-white" : ""}`}
+                className={`aspect-square rounded-full ${cell === null || cell === undefined ? holeColor : SEAT_FILL[cell]} ${win.has(row * 7 + col) ? "ring-4 ring-white" : ""}`}
               />
             );
           })}

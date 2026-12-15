@@ -5,6 +5,15 @@ import { CkbAddressSchema, TimestampSchema } from "./common.js";
 import { GameSnapshotSchema } from "./game.js";
 import { GAMES, GameIdSchema, TimeControlSchema } from "./games.js";
 import { ShannonsSchema } from "./money.js";
+import {
+  ConfirmShopPurchaseRequestSchema,
+  CreateShopPurchaseRequestSchema,
+  CreateShopPurchaseResponseSchema,
+  ShopCatalogResponseSchema,
+  ShopLibraryRequestSchema,
+  ShopLibraryResponseSchema,
+  ShopPurchaseResponseSchema,
+} from "./shop.js";
 import { MeSchema } from "./user.js";
 import { WalletSchema, WalletTxnSchema } from "./wallet.js";
 
@@ -227,6 +236,34 @@ export const API_ROUTES = {
     auth: true,
     request: null,
     response: z.object({ deposit: DepositInfoSchema }),
+  },
+  shopCatalog: {
+    method: "GET",
+    path: "/shop/catalog",
+    auth: false,
+    request: null,
+    response: ShopCatalogResponseSchema,
+  },
+  shopLibrary: {
+    method: "POST",
+    path: "/shop/library",
+    auth: false,
+    request: ShopLibraryRequestSchema,
+    response: ShopLibraryResponseSchema,
+  },
+  createShopPurchase: {
+    method: "POST",
+    path: "/shop/purchases",
+    auth: false,
+    request: CreateShopPurchaseRequestSchema,
+    response: CreateShopPurchaseResponseSchema,
+  },
+  confirmShopPurchase: {
+    method: "POST",
+    path: "/shop/purchases/:id/confirm",
+    auth: false,
+    request: ConfirmShopPurchaseRequestSchema,
+    response: ShopPurchaseResponseSchema,
   },
   createBounty: {
     method: "POST",

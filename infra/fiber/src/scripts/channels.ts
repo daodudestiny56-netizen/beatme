@@ -1,5 +1,5 @@
 /**
- * Connects every wallet node to the hub and opens one channel each. The wallet funds
+ * Connects every wallet and merchant node to the hub and opens one channel each. Each node funds
  * WALLET_CHANNEL_FUNDING and the hub auto-accepts with HUB_CHANNEL_CONTRIBUTION, so each
  * channel can carry payments in both directions. Safe to re-run: ready or opening channels are
  * kept, and channels whose funding was aborted are opened again.
@@ -34,7 +34,7 @@ async function channelsToHub(wallet: NodeDef): Promise<Channel[]> {
   return [...ready.channels, ...pending.channels].filter((c) => c.state.state_name !== "Closed");
 }
 
-for (const wallet of NODES.filter((n) => n.role === "wallet")) {
+for (const wallet of NODES.filter((n) => n.role !== "hub")) {
   await rpc(wallet, "connect_peer", { address: hubAddress, save: true });
   await waitFor(`${wallet.name} to connect to the hub`, async () => {
     const { peers } = await rpc<{ peers: { pubkey: string }[] }>(wallet, "list_peers");

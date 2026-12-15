@@ -16,7 +16,9 @@ import { isIncoming, startRunner } from "./games.js";
 import { ckb, useNode, usePhoneGames } from "./hooks.js";
 import { NearbyTab } from "./NearbyTab.js";
 import { NodeTab } from "./NodeTab.js";
+import { OfflinePracticePage } from "./OfflinePracticePage.js";
 import { PhoneGamesTab } from "./PhoneGamesTab.js";
+import { ShopPage } from "./ShopPage.js";
 import { hasSavedNode, nodeStore, startNode } from "./node.js";
 import { setAnnounce, startNostr } from "./nostr.js";
 
@@ -219,8 +221,10 @@ function useAnnounce() {
 
 export function PhoneApp() {
   const m = useMessages();
-  const [, navigate] = useLocation();
-  const [setupGuideOpen, setSetupGuideOpen] = useState(shouldShowSetupGuide);
+  const [location, navigate] = useLocation();
+  const [setupGuideOpen, setSetupGuideOpen] = useState(
+    () => !location.endsWith("/practice") && shouldShowSetupGuide(),
+  );
   const closeSetupGuide = () => {
     setSetupGuideOpen(false);
     try {
@@ -230,11 +234,12 @@ export function PhoneApp() {
     }
   };
   useEffect(() => {
+    if (location.endsWith("/practice")) return;
     startNostr();
     startRunner();
     // A phone that set up its node before starts it again straight away.
-    if (hasSavedNode() && nodeStore.get().phase === "off") void startNode();
-  }, []);
+    if (navigator.onLine && hasSavedNode() && nodeStore.get().phase === "off") void startNode();
+  }, [location]);
   useAnnounce();
 
   return (
@@ -248,6 +253,16 @@ export function PhoneApp() {
         <Route path="/games">
           <Title name={m.phone.titles.games}>
             <PhoneGamesTab />
+          </Title>
+        </Route>
+        <Route path="/practice">
+          <Title name={m.phone.practice.title}>
+            <OfflinePracticePage />
+          </Title>
+        </Route>
+        <Route path="/shop">
+          <Title name={m.phone.shop.title}>
+            <ShopPage />
           </Title>
         </Route>
         <Route path="/node">

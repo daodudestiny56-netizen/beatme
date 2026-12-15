@@ -62,7 +62,17 @@ export function StatusPill({ status }: { status: BountyStatus }) {
 }
 
 /** Initials on a colour picked from the user id, so each player is recognisable. */
-export function Avatar({ name, id, size = 36 }: { name: string; id: string; size?: number }) {
+export function Avatar({
+  name,
+  id,
+  size = 36,
+  frame = "default",
+}: {
+  name: string;
+  id: string;
+  size?: number;
+  frame?: "default" | "gold";
+}) {
   const hues = ["#18efb1", "#b2ffe2", "#0b9e74", "#f6f6f3", "#a1a1aa"];
   const hue = hues[[...id].reduce((sum, c) => sum + c.charCodeAt(0), 0) % hues.length]!;
   const initials = name
@@ -71,7 +81,7 @@ export function Avatar({ name, id, size = 36 }: { name: string; id: string; size
     .toUpperCase();
   return (
     <span
-      className="inline-flex shrink-0 items-center justify-center rounded-md font-display font-bold text-ink-950"
+      className={`inline-flex shrink-0 items-center justify-center rounded-md font-display font-bold text-ink-950 ${frame === "gold" ? "ring-2 ring-amber-300 ring-offset-2 ring-offset-ink-950" : ""}`}
       style={{ width: size, height: size, background: hue, fontSize: size * 0.36 }}
       aria-hidden
     >

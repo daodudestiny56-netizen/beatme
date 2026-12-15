@@ -21,6 +21,8 @@ import { testnetDepositChain, type DepositChain } from "./wallet/deposit-chain.j
 import { DepositService } from "./wallet/deposits.js";
 import { walletRoutes } from "./wallet/routes.js";
 import { WalletService } from "./wallet/service.js";
+import { shopRoutes } from "./shop/routes.js";
+import { ShopService } from "./shop/service.js";
 
 export interface AppDeps {
   config: Config;
@@ -78,9 +80,17 @@ export async function buildApp({
 
   // Cookies go with any same-site request, so a page on another origin of the same site (a
   // sibling subdomain, another localhost port) could act as the player. Browsers always send
-  // Origin on POSTs and WebSocket upgrades: only the web app's own origin may change anything.
+  // Origin on POSTs and WebSocket upgrades: only configured web origins may change anything.
   // Normalised the way browsers send it (no trailing slash, lower-case host, no default port).
   const allowedOrigins = new Set(config.WEB_ORIGIN.map((origin) => new URL(origin).origin));
+  app.addHook("onSend", (request, reply, payload, done) => {
+    const origin = request.headers.origin;
+    if (request.url.startsWith("/shop/") && origin && allowedOrigins.has(origin)) {
+      reply.header("Access-Control-Allow-Origin", origin);
+      reply.header("Vary", "Origin");
+    }
+    done(null, payload);
+  });
   app.addHook("onRequest", (request, _reply, done) => {
     const changesState =
       !["GET", "HEAD", "OPTIONS"].includes(request.method) ||
@@ -91,6 +101,28 @@ export async function buildApp({
       return;
     }
     done();
+  });
+  app.options("/shop/*", async (request, reply) => {
+    const origin = request.headers.origin;
+    const requestedMethod = request.headers["access-control-request-method"];
+    if (!origin || !allowedOrigins.has(origin)) {
+      throw new AppError("forbidden", "This request came from another site.");
+    }
+    if (requestedMethod !== "POST" && requestedMethod !== "GET") {
+      throw new AppError("forbidden", "This shop request method is not allowed.");
+    }
+    const requestedHeaders = request.headers["access-control-request-headers"] ?? "";
+    if (requestedHeaders && requestedHeaders.toLowerCase() !== "content-type") {
+      throw new AppError("forbidden", "This shop request header is not allowed.");
+    }
+    return reply
+      .code(204)
+      .header("Access-Control-Allow-Origin", origin)
+      .header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+      .header("Access-Control-Allow-Headers", "content-type")
+      .header("Access-Control-Max-Age", "600")
+      .header("Vary", "Origin")
+      .send();
   });
   app.decorateRequest("user", null);
   await app.register(cookie);
@@ -148,6 +180,8 @@ export async function buildApp({
     ? new DepositService({ db, wallet, chain: depositChain, log: app.log })
     : null;
   walletRoutes(app, { db, wallet, deposits });
+  const shop = new ShopService({ db, config, fiber });
+  shopRoutes(app, shop);
   app.decorate("deposits", deposits);
   const bounties = new BountyService({
     db,

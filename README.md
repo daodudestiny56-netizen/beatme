@@ -66,8 +66,8 @@ Vercel phone-mode deployment** and needs persistent servers, PostgreSQL and Fibe
 sign-in and server-backed matchmaking for players connecting from any distance are future
 roadmap features for this deployment, not features of the live phone-mode demo.
 
-| Deployment path        | What runs                                                                                                                         | Cost and limitations                                                                                                       |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Deployment path        | What runs                                                                                            | Cost and limitations                                                                                                       |
+| ---------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | Phone mode             | Static PWA and stateless referee on Vercel; browser-run Fiber nodes for bounty play; Nostr relays handle discovery and game events | Free-tier deployment while within provider quotas; CKB testnet only; browser tab must stay open                            |
 | Full server-backed app | Web app, Fastify API/WebSocket server, PostgreSQL, Fiber hub and hosted wallet nodes on one Ubuntu server                         | The included VPS deployment guide recommends 4 GB RAM and estimates about $10–25/month; not a reliable serverless workload |
 
@@ -82,15 +82,17 @@ roadmap features for this deployment, not features of the live phone-mode demo.
 
 ## What is live and what is planned
 
-| Area | Current status |
-| --- | --- |
-| Public phone mode | Live at `/play`: seven public-state games, Nostr discovery, browser-run Fiber nodes for bounty play, and a stateless Vercel referee. |
-| Bounties | CKB testnet only. The challenger offers the bounty; the other player risks none. Supported skill games can use Fiber hold invoices; Ludo is free-play only. |
-| Nearby play | Nearby labels group a coarse cell and neighboring cells (roughly 5–10 km). The online list may show players farther away, and the current code does not enforce a strict 5 km challenge limit. |
-| Server-backed `/app` | Implemented in the repository, not included in the live Vercel deployment. It has ten games, hosted custodial wallet nodes, and on-chain deposit/withdrawal flows; it needs persistent servers, PostgreSQL, and Fiber nodes. |
-| JoyID and persistent-server matchmaking | Future roadmap features, not live phone-mode features. |
-| Mainnet and Naira access | Future goals gated on node/channel recovery, security, partner availability, and legal review. No Naira payments are currently processed. |
-| Background node operation | Not supported reliably: closing the tab stops its JavaScript process, and channel-state recovery is not ready for real funds. |
+| Area                                    | Current status                                                                                                                                                                                                               |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Public phone mode                       | Live at `/play`: seven public-state games, Nostr discovery, browser-run Fiber nodes for bounty play, and a stateless Vercel referee.                                                                                         |
+| Bounties                                | CKB testnet only. The challenger offers the bounty; the other player risks none. Supported skill games can use Fiber hold invoices; Ludo is free-play only.                                                                  |
+| Nearby play                             | Nearby labels group a coarse cell and neighboring cells (roughly 5–10 km). The online list may show players farther away, and the current code does not enforce a strict 5 km challenge limit.                               |
+| Server-backed `/app`                    | Implemented in the repository, not included in the live Vercel deployment. It has ten games, hosted custodial wallet nodes, and on-chain deposit/withdrawal flows; it needs persistent servers, PostgreSQL, and Fiber nodes. |
+| Offline practice                        | A free Connect Four daily challenge against a local bot, with device-only progress, is implemented in the repository but is not yet in the live Vercel deployment.                                                           |
+| Cosmetic shop                           | Testnet-only shop code is implemented in the repository; it needs the persistent merchant node, server deployment and Vercel API/CORS configuration before purchases can work. No purchases are currently live.              |
+| JoyID and persistent-server matchmaking | Future roadmap features, not live phone-mode features.                                                                                                                                                                       |
+| Mainnet and Naira access                | Future goals gated on node/channel recovery, security, partner availability, and legal review. No Naira payments are currently processed.                                                                                    |
+| Background node operation               | Not supported reliably: closing the tab stops its JavaScript process, and channel-state recovery is not ready for real funds.                                                                                                |
 
 ## What this demo proves
 
@@ -184,7 +186,8 @@ of the invoice. This preimage is required to settle it; cancellation can return 
 ## What the repository contains
 
 The separate server-backed `/app` code includes wallet funding, bounties, all ten games, Fiber
-settlement, receipts and on-chain withdrawals. It is not part of the live Vercel deployment.
+settlement, receipts, on-chain withdrawals and the testnet cosmetic-shop API. It is not part of the
+live Vercel deployment.
 Phone mode (`/play`) is the public testnet experience: seven public-state games, peer discovery,
 and optional Fiber hold-invoice bounties for supported skill games.
 
@@ -342,7 +345,9 @@ measured. See the [market research and validation plan](docs/MARKET-STRATEGY.md)
 Online play depends on both browsers and Nostr relay availability; paid bounties also depend on
 Fiber connectivity. Phone mode supports seven games that can be replayed from public, signed
 moves. Battleship needs hidden information, Rock-Paper-Scissors needs simultaneous choices, and
-Ludo needs trustworthy dice rolls; those games remain in the server-backed app.
+Ludo needs trustworthy dice rolls; those games remain in the server-backed app. The repository also
+contains a free offline Connect Four bot challenge; its progress stays on the device. The testnet
+cosmetic shop requires an online, deployed merchant node and API and is not live in the public demo.
 
 The browser node is **not a background service**. Closing the tab stops its JavaScript process,
 and mobile browsers may pause a background tab. Channel-state recovery after an unexpected
@@ -356,15 +361,15 @@ channel-state recovery path, or a hosted node.
 Mainnet and fiat access are gated on safety, partner availability and regulatory review. These are
 future goals, not features currently available in the live testnet demo.
 
-| Phase | Roadmap | Why it matters | Gate |
-| --- | --- | --- | --- |
-| 1. Safe mainnet foundation | Reliable Fiber-node backups and channel recovery; independent security review; incident and support procedures; clear self-custody versus hosted-wallet choices | Protects players and funds before real value is involved | No mainnet bounties until shutdown recovery and security risks are addressed |
-| 2. Daily reason to return | Free daily chess tactics/Ayo challenges, opt-in streaks, skill ratings and cosmetic badges; fast, low-data play | Builds repeat use without requiring a wager or putting money behind a streak | Measure day-1/day-7/day-30 retention and repeat games; keep rewards non-financial |
-| 3. Persistent servers, JoyID and remote play | Deploy the server-backed experience with JoyID passkey sign-in and matchmaking so players can find and play each other from any distance | Adds account-based access and reliable server coordination for remote matches | Deploy and monitor persistent API, WebSocket, database and Fiber services; validate account recovery, privacy, uptime and support |
-| 4. Local communities | Campus and neighborhood clubs, shareable challenge links, weekly leagues, spectators and sponsor-funded tournament prize pools settled over Fiber | Turns friend-to-friend play into recurring events and brings in new players | Pilot with real clubs; track invite-to-game conversion and returning teams |
-| 5. Naira-to-CKB and CKB-to-Naira access | Let players buy CKB with Naira and cash out CKB through a regulated third-party on/off-ramp partner, with transparent quotes, fees and settlement status | Removes a major onboarding step for the target market and gives new users a path into CKB | Partner, liquidity, KYC/AML, consumer-protection and Nigerian legal review required; BeatMe is not a bank or exchange |
-| 6. Regional expansion | Native-speaker-reviewed Yoruba, Hausa, Igbo and Naijá; more local games; fair hidden-information and verifiable-randomness protocols for Battleship, RPS and Ludo | Makes the product feel local while preserving fair play across more game types | Validate each game protocol and localization with players before launch |
-| 7. Mainnet launch and growth | Limited, monitored launch; opt-in notifications and community calendars; publish product and payment metrics | Scales only after the product is safe and players return | Report active players, retention, completed matches, new CKB funded, Fiber payment volume, fees, disputes and cash-outs separately |
+| Phase                                        | Roadmap                                                                                                                                                                                             | Why it matters                                                                            | Gate                                                                                                                               |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Safe mainnet foundation                   | Reliable Fiber-node backups and channel recovery; independent security review; incident and support procedures; clear self-custody versus hosted-wallet choices                                     | Protects players and funds before real value is involved                                  | No mainnet bounties until shutdown recovery and security risks are addressed                                                       |
+| 2. Daily reason to return                    | A free Connect Four bot challenge and local progress are implemented in the repository but not yet live; expand with daily chess tactics/Ayo challenges, opt-in streaks and non-financial cosmetics | Builds repeat use without requiring a wager or putting money behind a streak              | Deploy and test the offline route; measure day-1/day-7/day-30 retention and repeat games; keep streaks and rewards non-financial   |
+| 3. Persistent servers, JoyID and remote play | Deploy the server-backed experience with JoyID passkey sign-in and matchmaking so players can find and play each other from any distance                                                            | Adds account-based access and reliable server coordination for remote matches             | Deploy and monitor persistent API, WebSocket, database and Fiber services; validate account recovery, privacy, uptime and support  |
+| 4. Local communities                         | Campus and neighborhood clubs, shareable challenge links, weekly leagues, spectators and sponsor-funded tournament prize pools settled over Fiber                                                   | Turns friend-to-friend play into recurring events and brings in new players               | Pilot with real clubs; track invite-to-game conversion and returning teams                                                         |
+| 5. Naira-to-CKB and CKB-to-Naira access      | Let players buy CKB with Naira and cash out CKB through a regulated third-party on/off-ramp partner, with transparent quotes, fees and settlement status                                            | Removes a major onboarding step for the target market and gives new users a path into CKB | Partner, liquidity, KYC/AML, consumer-protection and Nigerian legal review required; BeatMe is not a bank or exchange              |
+| 6. Regional expansion                        | Native-speaker-reviewed Yoruba, Hausa, Igbo and Naijá; more local games; fair hidden-information and verifiable-randomness protocols for Battleship, RPS and Ludo                                   | Makes the product feel local while preserving fair play across more game types            | Validate each game protocol and localization with players before launch                                                            |
+| 7. Mainnet launch and growth                 | Limited, monitored launch; opt-in notifications and community calendars; publish product and payment metrics                                                                                        | Scales only after the product is safe and players return                                  | Report active players, retention, completed matches, new CKB funded, Fiber payment volume, fees, disputes and cash-outs separately |
 
 Fiber payment volume is not the same as on-chain transaction volume or net CKB bought on the
 market: channel liquidity can be reused, and price impact is not guaranteed. The product will report
@@ -372,19 +377,20 @@ those measures separately rather than presenting gross payment volume as new mar
 
 ## Documentation
 
-| Document | What's in it |
-| --- | --- |
-| [docs/API.md](docs/API.md) | REST and WebSocket API, and the bounty state machine |
-| [docs/SECURITY.md](docs/SECURITY.md) | Threat model, review findings and fixes, production settings |
-| [docs/STRESS-TEST.md](docs/STRESS-TEST.md) | Server load-test method, results and limits |
-| [docs/DECISIONS.md](docs/DECISIONS.md) | Technical decisions and rationale |
-| [docs/DESIGN.md](docs/DESIGN.md) | Design system |
-| [docs/rules/](docs/rules/) | Rules for all ten games |
-| [docs/SPIKE-BROWSER-NODE.md](docs/SPIKE-BROWSER-NODE.md) | Browser Fiber-node experiment and recovery limitations |
-| [docs/DEPLOY-PHONE-MODE.md](docs/DEPLOY-PHONE-MODE.md) | Free-tier Vercel phone-mode deployment |
-| [deploy/README.md](deploy/README.md) | Full server-backed deployment on an Ubuntu VPS |
-| [docs/MARKET-STRATEGY.md](docs/MARKET-STRATEGY.md) | Market evidence, validation plan and go-to-market strategy |
-| [infra/fiber/README.md](infra/fiber/README.md) | Running and funding Fiber testnet nodes |
+| Document                                                 | What's in it                                                               |
+| -------------------------------------------------------- | -------------------------------------------------------------------------- |
+| [docs/API.md](docs/API.md)                               | REST and WebSocket API, and the bounty state machine                       |
+| [docs/SECURITY.md](docs/SECURITY.md)                     | Threat model, review findings and fixes, production settings               |
+| [docs/STRESS-TEST.md](docs/STRESS-TEST.md)               | Server load-test method, results and limits                                |
+| [docs/DECISIONS.md](docs/DECISIONS.md)                   | Technical decisions and rationale                                          |
+| [docs/DESIGN.md](docs/DESIGN.md)                         | Design system                                                              |
+| [docs/rules/](docs/rules/)                               | Rules for all ten games                                                    |
+| [docs/SPIKE-BROWSER-NODE.md](docs/SPIKE-BROWSER-NODE.md) | Browser Fiber-node experiment and recovery limitations                     |
+| [docs/DEPLOY-PHONE-MODE.md](docs/DEPLOY-PHONE-MODE.md)   | Free-tier Vercel phone-mode deployment                                     |
+| [deploy/README.md](deploy/README.md)                     | Full server-backed deployment on an Ubuntu VPS                             |
+| [handoff.md](handoff.md)                                 | Project architecture, current status, feature flows and continuation guide |
+| [docs/MARKET-STRATEGY.md](docs/MARKET-STRATEGY.md)       | Market evidence, validation plan and go-to-market strategy                 |
+| [infra/fiber/README.md](infra/fiber/README.md)           | Running and funding Fiber testnet nodes                                    |
 
 ## Deployment guides
 

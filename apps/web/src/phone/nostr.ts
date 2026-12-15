@@ -53,6 +53,19 @@ function loadKey(): Uint8Array {
 const secretKey = loadKey();
 export const myPubkey = getPublicKey(secretKey);
 
+/** Signs a short-lived request for the testnet cosmetic shop without publishing it to relays. */
+export function signStoreAuth(content: Record<string, string>): Event {
+  return finalizeEvent(
+    {
+      kind: 1,
+      created_at: Math.floor(Date.now() / 1_000),
+      tags: [["t", "beatme-store"]],
+      content: JSON.stringify(content),
+    },
+    secretKey,
+  );
+}
+
 export interface SeenPlayer extends Presence {
   pubkey: string;
   seenAt: number;

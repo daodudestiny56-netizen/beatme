@@ -23,7 +23,7 @@ fi
 
 echo "== dependencies and build"
 as_beatme "pnpm install --frozen-lockfile"
-as_beatme "VITE_STORE_API_URL=/api pnpm -r build"
+as_beatme "pnpm -r build"
 
 echo "== Fiber nodes: a hub and $WALLETS wallets"
 as_beatme "pnpm fiber download"

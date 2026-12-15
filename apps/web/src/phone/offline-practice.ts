@@ -1,9 +1,34 @@
-import { nextInt, seedRng } from "@beatme/engine";
-import { connectFour, type ConnectFourState } from "@beatme/games";
+import { nextInt, seedRng, type GameModule, type RulesResult } from "@beatme/engine";
+import {
+  ayo,
+  checkers,
+  chess,
+  connectFour,
+  type AyoState,
+  type CheckersState,
+  type ChessState,
+  type ConnectFourState,
+} from "@beatme/games";
 import type { Seat } from "@beatme/shared";
 
 export type BotDifficulty = "easy" | "standard";
 export type PracticeOutcome = "win" | "loss" | "draw";
+export const OFFLINE_GAMES = ["chess", "checkers", "ayo", "connect-four"] as const;
+export type OfflineGameId = (typeof OFFLINE_GAMES)[number];
+
+interface MatchBase {
+  mode: "daily" | "practice";
+  day: string | null;
+  seed: string;
+  difficulty: BotDifficulty;
+  moves: number;
+}
+
+export type OfflineMatch =
+  | (MatchBase & { game: "chess"; state: ChessState })
+  | (MatchBase & { game: "checkers"; state: CheckersState })
+  | (MatchBase & { game: "ayo"; state: AyoState })
+  | (MatchBase & { game: "connect-four"; state: ConnectFourState });
 
 export interface PracticeProgress {
   gamesPlayed: number;
@@ -163,6 +188,207 @@ export function chooseConnectFourMove(
     }
   }
   return chooseTiedMove(bestMoves, state, seed);
+}
+
+export function createOfflineMatch(
+  game: OfflineGameId,
+  mode: MatchBase["mode"],
+  seed: string,
+  difficulty: BotDifficulty,
+  day: string | null = null,
+): OfflineMatch {
+  const base = { mode, day, seed, difficulty, moves: 0 };
+  switch (game) {
+    case "chess":
+      return { ...base, game, state: chess.init(seed) };
+    case "checkers":
+      return { ...base, game, state: checkers.init(seed) };
+    case "ayo":
+      return { ...base, game, state: ayo.init(seed) };
+    case "connect-four":
+      return { ...base, game, state: connectFour.init(seed) };
+  }
+}
+
+export function offlineResult(match: OfflineMatch): RulesResult {
+  switch (match.game) {
+    case "chess":
+      return chess.result(match.state);
+    case "checkers":
+      return checkers.result(match.state);
+    case "ayo":
+      return ayo.result(match.state);
+    case "connect-four":
+      return connectFour.result(match.state);
+  }
+}
+
+export function offlineTurn(match: OfflineMatch): Seat | null {
+  switch (match.game) {
+    case "chess":
+      return chess.toMove(match.state)[0] ?? null;
+    case "checkers":
+      return checkers.toMove(match.state)[0] ?? null;
+    case "ayo":
+      return ayo.toMove(match.state)[0] ?? null;
+    case "connect-four":
+      return connectFour.toMove(match.state)[0] ?? null;
+  }
+}
+
+export function offlineView(match: OfflineMatch): unknown {
+  switch (match.game) {
+    case "chess":
+      return chess.view(match.state, 0);
+    case "checkers":
+      return checkers.view(match.state, 0);
+    case "ayo":
+      return ayo.view(match.state, 0);
+    case "connect-four":
+      return connectFour.view(match.state, 0);
+  }
+}
+
+function applyMove<S, M, V>(
+  module: GameModule<S, M, V>,
+  state: S,
+  move: unknown,
+  seat: Seat,
+): { state: S; error: string | null } {
+  const parsed = module.moveSchema.safeParse(move);
+  if (!parsed.success) return { state, error: "That move is not allowed" };
+  const error = module.validate(state, parsed.data, seat);
+  return error ? { state, error } : { state: module.apply(state, parsed.data, seat), error: null };
+}
+
+export function playOfflineMove(
+  match: OfflineMatch,
+  move: unknown,
+  seat: Seat,
+): { match: OfflineMatch; error: string | null } {
+  if (offlineTurn(match) !== seat) return { match, error: "That player is not up next" };
+  switch (match.game) {
+    case "chess": {
+      const applied = applyMove(chess, match.state, move, seat);
+      return {
+        match: { ...match, state: applied.state, moves: match.moves + (applied.error ? 0 : 1) },
+        error: applied.error,
+      };
+    }
+    case "checkers": {
+      const applied = applyMove(checkers, match.state, move, seat);
+      return {
+        match: { ...match, state: applied.state, moves: match.moves + (applied.error ? 0 : 1) },
+        error: applied.error,
+      };
+    }
+    case "ayo": {
+      const applied = applyMove(ayo, match.state, move, seat);
+      return {
+        match: { ...match, state: applied.state, moves: match.moves + (applied.error ? 0 : 1) },
+        error: applied.error,
+      };
+    }
+    case "connect-four": {
+      const applied = applyMove(connectFour, match.state, move, seat);
+      return {
+        match: { ...match, state: applied.state, moves: match.moves + (applied.error ? 0 : 1) },
+        error: applied.error,
+      };
+    }
+  }
+}
+
+function chooseSeeded<T>(moves: T[], seed: string): T {
+  if (moves.length === 0) throw new Error("Offline bot was asked to move with no legal moves");
+  const [index] = nextInt(seedRng(seed), moves.length);
+  return moves[index]!;
+}
+
+function chooseBest<T>(moves: T[], score: (move: T) => number, seed: string): T {
+  if (moves.length === 0) throw new Error("Offline bot was asked to move with no legal moves");
+  let best = -Infinity;
+  let candidates: T[] = [];
+  for (const move of moves) {
+    const value = score(move);
+    if (value > best) {
+      best = value;
+      candidates = [move];
+    } else if (value === best) {
+      candidates.push(move);
+    }
+  }
+  return chooseSeeded(candidates, seed);
+}
+
+const PIECE_VALUE: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+
+function chessMaterial(fen: string, seat: Seat): number {
+  let score = 0;
+  for (const piece of fen.split(" ")[0]!) {
+    const value = PIECE_VALUE[piece.toLowerCase()] ?? 0;
+    score += (piece === piece.toUpperCase() ? 1 : -1) * value;
+  }
+  return seat === 0 ? score : -score;
+}
+
+function chooseChessMove(state: ChessState, seat: Seat, difficulty: BotDifficulty, seed: string) {
+  const moves = chess.legalMoves(state, seat);
+  if (difficulty === "easy") return chooseSeeded(moves, seed);
+  const before = chessMaterial(state.fen, seat);
+  return chooseBest(
+    moves,
+    (move) => {
+      const next = chess.apply(state, move, seat);
+      const result = chess.result(next);
+      if (result.status === "win") return result.winner === seat ? 100_000 : -100_000;
+      const givesCheck = chess.view(next, otherSeat(seat)).inCheck;
+      return chessMaterial(next.fen, seat) - before + Number(givesCheck) * 0.25;
+    },
+    seed,
+  );
+}
+
+function pieceScore(state: CheckersState, seat: Seat): number {
+  return state.board.reduce(
+    (score, piece) => score + (piece ? (piece.seat === seat ? 1 : -1) * (piece.king ? 1.5 : 1) : 0),
+    0,
+  );
+}
+
+export function chooseOfflineMove(
+  match: OfflineMatch,
+  seat: Seat,
+  difficulty: BotDifficulty,
+  seed: string,
+): unknown {
+  const positionSeed = `${seed}:${match.game}:${match.moves}`;
+  switch (match.game) {
+    case "chess":
+      return chooseChessMove(match.state, seat, difficulty, positionSeed);
+    case "checkers": {
+      const moves = checkers.legalMoves(match.state, seat);
+      return difficulty === "easy"
+        ? chooseSeeded(moves, positionSeed)
+        : chooseBest(
+            moves,
+            (move) => pieceScore(checkers.apply(match.state, move, seat), seat),
+            positionSeed,
+          );
+    }
+    case "ayo": {
+      const moves = ayo.legalMoves(match.state, seat);
+      return difficulty === "easy"
+        ? chooseSeeded(moves, positionSeed)
+        : chooseBest(
+            moves,
+            (move) => ayo.apply(match.state, move, seat).captured[seat],
+            positionSeed,
+          );
+    }
+    case "connect-four":
+      return chooseConnectFourMove(match.state, seat, difficulty, positionSeed);
+  }
 }
 
 export function utcDay(date = new Date()): string {

@@ -84,17 +84,12 @@ sudo bash /opt/beatme/deploy/healthcheck.sh beatme.yourname.com
 
 It checks every service, the API and database, HTTPS, the web app, the security headers, the wallet node pool, and every Fiber channel. Then open `https://beatme.yourname.com`, choose **Use a test wallet**, claim test CKB and post a bounty.
 
-## Testnet cosmetic shop
+## Phone-mode demo shop
 
-The phone-mode shop is testnet-only. It needs this persistent merchant node and the server-side invoice/verification API; it cannot work offline and is not a real-money store. The API migration runs automatically when the server starts.
-
-If phone mode is hosted on a different origin (for example, Vercel):
-
-1. Set `WEB_ORIGIN` in `/etc/beatme/api.env` to a comma-separated exact-origin allowlist, including both the VPS site and the production phone-mode origin. Do not use wildcard origins.
-2. Set `VITE_STORE_API_URL` in the phone-mode host's production environment to `https://beatme.yourname.com/api`, then rebuild and redeploy the PWA.
-3. Restart the API after changing `WEB_ORIGIN`. Verify the shop API and CORS preflight from the configured phone-mode origin.
-
-For the app served by this VPS, the shop uses the same-origin `/api` proxy automatically. The merchant node's private keys and RPC remain on the server; do not expose its RPC port publicly.
+The public phone-mode shop uses fictional demo credits saved in the browser. It requires no API,
+merchant node, testnet CKB, CORS allowlist, or `VITE_STORE_API_URL`, and it is not a real purchase.
+The repository still contains the previous optional server-side testnet shop API and its merchant
+node configuration; those legacy services do not power `/play/shop`.
 
 ## Running it
 

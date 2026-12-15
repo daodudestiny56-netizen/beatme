@@ -2,7 +2,11 @@ import { connectFour, type ConnectFourState } from "@beatme/games";
 import { describe, expect, it } from "vitest";
 
 import {
+  chooseOfflineMove,
   chooseConnectFourMove,
+  createOfflineMatch,
+  OFFLINE_GAMES,
+  playOfflineMove,
   readPracticeProgress,
   recordPracticeResult,
   savePracticeProgress,
@@ -42,6 +46,20 @@ describe("offline Connect Four practice", () => {
     const first = chooseConnectFourMove(state, 1, "standard", "2026-12-15");
     expect(connectFour.legalMoves(state, 1)).toContain(first);
     expect(chooseConnectFourMove(state, 1, "standard", "2026-12-15")).toBe(first);
+  });
+});
+
+describe("offline game bots", () => {
+  it.each(OFFLINE_GAMES)("plays a legal deterministic bot move in %s", (game) => {
+    const initial = createOfflineMatch(game, "practice", "bot-test", "standard");
+    const playerMove = chooseOfflineMove(initial, 0, "easy", "player");
+    const afterPlayer = playOfflineMove(initial, playerMove, 0);
+    expect(afterPlayer.error).toBeNull();
+
+    const firstBotMove = chooseOfflineMove(afterPlayer.match, 1, "standard", "bot");
+    const repeatedBotMove = chooseOfflineMove(afterPlayer.match, 1, "standard", "bot");
+    expect(firstBotMove).toEqual(repeatedBotMove);
+    expect(playOfflineMove(afterPlayer.match, firstBotMove, 1).error).toBeNull();
   });
 });
 

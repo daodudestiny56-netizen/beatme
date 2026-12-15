@@ -9,7 +9,7 @@ run() { sudo -u beatme -H bash -lc "cd $APP && $1"; }
 
 run "git pull --ff-only"
 run "pnpm install --frozen-lockfile"
-run "VITE_STORE_API_URL=/api pnpm -r build"
+run "pnpm -r build"
 install -m 644 "$APP"/deploy/systemd/*.service "$APP"/deploy/systemd/*.timer /etc/systemd/system/
 chmod 755 "$APP"/deploy/*.sh
 systemctl daemon-reload

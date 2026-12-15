@@ -15,16 +15,14 @@ BeatMe is a mobile-first game platform with two distinct play paths:
   Fastify API, PostgreSQL, JoyID-based sign-in, hosted Fiber wallet nodes, and additional games. It
   needs persistent infrastructure and is not included in the public Vercel phone-mode deployment.
 
-Phone mode now includes a free offline Connect Four daily challenge and practice bot at
-`/play/practice`; the app shell must be cached before offline navigation will work. The repository
-also includes a testnet-only cosmetic shop integration. The shop does not become operational just
-by deploying the PWA: the persistent API, database migration, merchant Fiber node, channel funding,
-API origin allowlist, and frontend shop API URL must all be configured. Testnet CKB has no
-real-world value; there is no mainnet or real-money purchase flow.
+Phone mode now includes offline Chess, Draughts, Ayo, and Connect Four bot games at `/play/practice`,
+plus the Connect Four daily challenge. The app shell must be cached before offline navigation will
+work. The `/play/shop` route is a local demo shop with fictional credits and device-only unlocks; it
+does not use a wallet, node, CKB, network request, or real money.
 
 The project is deployed on Vercel as `beatme-phone-mode`. The Vercel project provides the phone-mode
-static PWA and stateless referee only; it does not host the merchant API or Fiber node. Production
-URL: <https://beatme-phone-mode.vercel.app>.
+static PWA and stateless referee only; it does not host an API or Fiber node. Production URL:
+<https://beatme-phone-mode.vercel.app>.
 
 ## Repository map
 
@@ -58,69 +56,44 @@ URL: <https://beatme-phone-mode.vercel.app>.
 
 ### Offline practice
 
-- Live on the production PWA at `/play/practice`, it runs a local Connect Four bot and needs no
-  Fiber node, online match, Nostr relay or account to play.
-- The daily board is seeded from the UTC date. The bot checks immediate wins/blocks and uses
-  deterministic seeded choices for its selected difficulty.
-- Wins, losses, draws and the forgiving daily-win streak are saved on the device. They do not sync
-  across devices. A share link shares the challenge/result context, not server-side progress.
+- Live on the production PWA at `/play/practice`, players can choose Chess, English Draughts,
+  Ayo/Oware, or Connect Four and play a local bot without a Fiber node, match, Nostr relay, or
+  account.
+- The Connect Four daily challenge remains UTC-seeded. Bot moves are local and deterministic for
+  the current position and seed; the standard Connect Four bot uses a shallow search.
+- Wins, losses, draws, and the forgiving Connect Four daily-win streak are saved on the device.
+  Progress does not sync. Share links include the selected practice game and seed, not saved stats.
 - Workbox precaches the PWA shell. The large Fiber-node bundle remains excluded from precache and is
   cached only after it has been downloaded. Offline navigation requires the app shell to have been
   cached previously.
 
-### Testnet cosmetic shop
+### Demo cosmetic shop
 
-The shop is a separate online service flow:
+The `/play/shop` route is live on the production PWA. It uses fictional credits and saves demo
+ownership in local storage:
 
-1. The phone signs a short-lived Nostr event with the existing local Nostr identity; it is sent to
-   the API but not published to relays.
-2. The API validates the event kind, signature, shop tag, timestamp and action. Purchase event IDs
-   are unique; the server chooses the catalog price and prevents multiple active/paid purchases of
-   the same item per Nostr pubkey.
-3. The server creates an ordinary fixed-amount invoice on the dedicated Fiber merchant node and
-   stores a pending receipt in PostgreSQL.
-4. The player’s running browser node pays the invoice. The browser asks the API to check the
-   merchant invoice; the server grants ownership only after Fiber reports it paid.
+| Cosmetic                       | Demo-credit cost |
+| ------------------------------ | ---------------: |
+| Ocean Connect Four board theme |               40 |
+| Sunset Connect Four board theme |              40 |
+| Golden avatar frame            |               20 |
 
-Catalog:
-
-| Cosmetic                        |         Price |
-| ------------------------------- | ------------: |
-| Ocean Connect Four board theme  | 5 testnet CKB |
-| Sunset Connect Four board theme | 5 testnet CKB |
-| Golden avatar frame             | 2 testnet CKB |
-
-Receipts are keyed to the signing Nostr pubkey. The current Nostr private identity is stored locally
-in the browser; identity export/recovery is not provided here. Losing that identity means the user
-cannot sign to retrieve its receipts from another browser. The shop requires internet, a funded
-merchant node with a ready hub channel, and the API; it is not usable offline.
+First use grants 100 demo credits. Balance and ownership are local to the browser and are not a
+payment, receipt, or transferable currency. No node, CKB, Nostr identity, API, or network access is
+used by this phone-mode shop. The repository still contains the previous server-side testnet shop
+API and its deployment code; they are not connected to the public phone-mode shop.
 
 ## Server and Fiber deployment
 
-The VPS deployment in `deploy/README.md` runs the API, PostgreSQL, Caddy and Fiber nodes. The Fiber
-topology contains a hub, a configurable pool of wallet nodes, and one dedicated `shop` merchant
-node. RPC stays on localhost. `pnpm fiber server-env` emits `HUB_RPC_URL`, `WALLET_NODES`, and
-`SHOP_FIBER_RPC_URL`; the deployment scripts write those values to the API environment.
-
-To activate the shop on a separate-origin phone PWA:
-
-1. Deploy the VPS API/database and apply migrations by starting the API.
-2. Fund the Fiber treasury, start the Fiber nodes, and open the wallet and merchant channels.
-3. Set `SHOP_FIBER_RPC_URL` to the merchant RPC URL in the API environment. Keep the node RPC
-   private.
-4. Add the exact phone-mode production origin to the API's comma-separated `WEB_ORIGIN` allowlist.
-   The API answers shop CORS preflights only for configured origins; do not use a wildcard.
-5. Set the PWA build variable `VITE_STORE_API_URL` to the API base ending in `/api`, then rebuild
-   and redeploy the PWA.
-
-The VPS build sets `VITE_STORE_API_URL=/api` and uses its same-origin Caddy proxy. Vercel phone mode
-has no shop API URL configured by default, so the shop UI stays disabled until a persistent backend
-is deployed and those two cross-origin settings are made.
+The VPS deployment in `deploy/README.md` runs the server-backed API, PostgreSQL, Caddy, and Fiber
+nodes. Its existing server-side testnet shop endpoints and merchant-node configuration are legacy
+code and are not used by the phone-mode demo. The public Vercel PWA needs no shop API URL, CORS
+configuration, merchant node, or testnet funding to use `/play/shop`.
 
 Other useful deployment facts:
 
-- The full Fiber node funding estimate is `1,200 × (wallet count + 1) + 200` CKB, where the extra
-  node is the merchant.
+- The legacy full Fiber node funding estimate includes the optional merchant node; it is unrelated
+  to the local demo shop.
 - The database migration is generated with
   `pnpm --filter @beatme/server db:generate` and is applied automatically at API startup.
 - The persistent service is a CKB **testnet** setup only. Do not configure mainnet keys or describe
@@ -131,14 +104,12 @@ Other useful deployment facts:
 Never commit or paste secrets. Use the example files and deployment guides:
 
 - `apps/server/.env.example`: local API settings, `WEB_ORIGIN`, `SHOP_FIBER_RPC_URL`,
-  `WALLET_NODES` and `HUB_RPC_URL`.
+  `WALLET_NODES` and `HUB_RPC_URL`. The shop RPC setting is only for the legacy server-side shop.
 - `deploy/env.production.example`: VPS production settings. `deploy/install.sh` generates secrets
   and fills in Fiber node URLs.
 - Vercel project `beatme-phone-mode`: currently needs its existing referee configuration
   (`VITE_REFEREE_URL` and `REFEREE_SECRET`) to remain intact. Do not expose or overwrite the referee
   secret.
-- `VITE_STORE_API_URL`: optional build-time URL for the shop API; use `/api` on the same-origin VPS
-  deployment or `https://<api-host>/api` for a separate-origin PWA.
 
 ## Useful commands
 
@@ -159,7 +130,7 @@ Focused checks for recent features:
 pnpm --filter @beatme/server typecheck
 pnpm exec vitest run --project server apps/server/src/shop/shop.test.ts apps/server/src/app.test.ts
 pnpm --filter @beatme/web typecheck
-pnpm exec vitest run --project web apps/web/src/phone/offline-practice.test.ts
+pnpm exec vitest run --project web apps/web/src/phone/offline-practice.test.ts apps/web/src/phone/demo-shop.test.ts
 pnpm --filter @beatme/fiber-dev typecheck
 ```
 
@@ -169,8 +140,8 @@ The public Vercel project can be deployed from the repository root with:
 vercel deploy --prod --project beatme-phone-mode
 ```
 
-This deploys the phone PWA/referee, not the VPS API or merchant node. The Vercel build has no
-`VITE_STORE_API_URL` unless intentionally configured; with no backend, purchases remain disabled.
+This deploys the phone PWA/referee, not the VPS API. The phone-mode shop and offline practice run
+locally and do not require the server-side shop service.
 
 ## Product and safety boundaries
 
@@ -182,6 +153,5 @@ This deploys the phone PWA/referee, not the VPS API or merchant node. The Vercel
   challenge limit.
 - JoyID, persistent remote matchmaking, mainnet, fiat/on-off ramps and reliable background browser
   nodes must not be described as live phone-mode features.
-- The offline bot practice is always free and never settles a wager.
-- Shop receipts and cosmetics are testnet-only, and deployment/configuration is still required
-  before a purchase can complete.
+- Offline bot practice is free and never settles a wager.
+- Demo-shop credits and unlocks are device-local and fictional; they are not real purchases.

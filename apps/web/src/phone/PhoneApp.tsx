@@ -37,6 +37,10 @@ function shouldShowSetupGuide(): boolean {
   }
 }
 
+function isLocalOnlyRoute(location: string): boolean {
+  return location.endsWith("/practice") || location.endsWith("/shop");
+}
+
 function FirstVisitGuide({
   open,
   onClose,
@@ -205,10 +209,14 @@ function PhoneLayout({ children }: { children: ReactNode }) {
 }
 
 /** Keeps the phone's presence current: its node and how much it can receive. */
-function useAnnounce() {
+function useAnnounce(enabled: boolean) {
   const node = useNode();
   const remote = node.channel?.remote;
   useEffect(() => {
+    if (!enabled) {
+      setAnnounce(null);
+      return;
+    }
     const canReceive =
       node.step === "ready" && remote !== undefined ? remote - INBOUND_MIN / 2n : 0n;
     setAnnounce({
@@ -216,14 +224,14 @@ function useAnnounce() {
       node: node.pubkey,
       canReceive: (canReceive > 0n ? canReceive : 0n).toString(),
     });
-  }, [node.pubkey, node.step, remote]);
+  }, [enabled, node.pubkey, node.step, remote]);
 }
 
 export function PhoneApp() {
   const m = useMessages();
   const [location, navigate] = useLocation();
   const [setupGuideOpen, setSetupGuideOpen] = useState(
-    () => !location.endsWith("/practice") && shouldShowSetupGuide(),
+    () => !isLocalOnlyRoute(location) && shouldShowSetupGuide(),
   );
   const closeSetupGuide = () => {
     setSetupGuideOpen(false);
@@ -234,13 +242,13 @@ export function PhoneApp() {
     }
   };
   useEffect(() => {
-    if (location.endsWith("/practice")) return;
+    if (isLocalOnlyRoute(location)) return;
     startNostr();
     startRunner();
     // A phone that set up its node before starts it again straight away.
     if (navigator.onLine && hasSavedNode() && nodeStore.get().phase === "off") void startNode();
   }, [location]);
-  useAnnounce();
+  useAnnounce(!isLocalOnlyRoute(location));
 
   return (
     <PhoneLayout>
@@ -284,7 +292,7 @@ export function PhoneApp() {
         </Route>
       </Switch>
       <FirstVisitGuide
-        open={setupGuideOpen}
+        open={setupGuideOpen && !isLocalOnlyRoute(location)}
         onClose={closeSetupGuide}
         onSetup={() => {
           closeSetupGuide();

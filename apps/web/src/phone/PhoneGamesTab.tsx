@@ -135,7 +135,7 @@ export function PhoneGamesTab() {
           <span className="block font-semibold text-ink-50">{m.phone.shop.title}</span>
           <span className="mt-1 block text-sm text-ink-400">{m.phone.shop.intro}</span>
           <span className="mt-2 block text-xs font-semibold text-amber-100">
-            {m.phone.shop.testnetOnly}
+            {m.phone.shop.demoOnly}
           </span>
         </span>
         <span className="text-xl text-ink-400" aria-hidden>

@@ -49,6 +49,9 @@ The challenge expires after 5 minutes and works once. Supported signers: JoyID p
 
 ### Testnet cosmetic shop
 
+These endpoints remain in the server API, but the current public phone-mode `/shop` route is a
+local demo and does not call them.
+
 The shop is separate from the JoyID session: each request carries a fresh, signed Nostr event
 (`kind: 1`, tag `["t", "beatme-store"]`, timestamp within two minutes). The API verifies the event
 signature and binds purchases and receipts to its Nostr pubkey. Purchase event IDs are unique, and
@@ -59,8 +62,8 @@ The current catalog has two Connect Four board themes at 5 testnet CKB each and 
 grants the cosmetic only after checking that invoice's status on the merchant node. The customer
 pays from their running browser Fiber node. This requires internet access and an online, funded
 merchant node; it does not support offline purchases and testnet CKB has no real-world value.
-Cross-origin phone deployments must set the shop API URL in the web build and add the exact PWA
-origin to `WEB_ORIGIN`.
+When a separate-origin client uses these legacy endpoints, it must set the shop API URL in its
+web build and add the exact client origin to `WEB_ORIGIN`.
 
 ### Bounty rules checked by `CreateBountyRequestSchema`
 

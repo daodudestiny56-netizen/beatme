@@ -169,7 +169,10 @@ function onGameEvent(event: Event) {
   const challenge = parseChallenge(event);
   if (challenge) {
     const thread = games[event.id];
-    set({ games: { ...games, [event.id]: { challenge: event, events: thread?.events ?? [] } } });
+    if (thread) return;
+    const events = pending.get(event.id) ?? [];
+    pending.delete(event.id);
+    set({ games: { ...games, [event.id]: { challenge: event, events } } });
     return;
   }
   const gameId = gameIdOf(event);
@@ -193,9 +196,7 @@ async function fetchChallenge(gameId: string) {
   try {
     const [challenge] = await pool.querySync(RELAYS, { ids: [gameId] }, { maxWait: 5_000 });
     if (!challenge || !parseChallenge(challenge)) return;
-    const events = pending.get(gameId) ?? [];
-    pending.delete(gameId);
-    set({ games: { ...snapshot.games, [gameId]: { challenge, events } } });
+    onGameEvent(challenge);
   } finally {
     challengeFetches.delete(gameId);
   }
@@ -204,8 +205,18 @@ async function fetchChallenge(gameId: string) {
 /** Signs and publishes; resolves once at least one relay has it. */
 export async function publish(template: EventTemplate): Promise<Event> {
   const event = finalizeEvent(template, secretKey);
-  if (template.kind === GAME_KIND) onGameEvent(event); // show our own move at once
-  await Promise.any(pool.publish(RELAYS, event));
+  try {
+    await Promise.any(pool.publish(RELAYS, event));
+  } catch {
+    // Retry the same signed event so a delayed acknowledgement cannot duplicate a move.
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    try {
+      await Promise.any(pool.publish(RELAYS, event));
+    } catch {
+      throw new Error("No game relay confirmed delivery. Check your connection and try again.");
+    }
+  }
+  if (template.kind === GAME_KIND) onGameEvent(event);
   return event;
 }
 

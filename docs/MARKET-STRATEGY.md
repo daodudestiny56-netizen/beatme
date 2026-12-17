@@ -55,7 +55,7 @@ Fiber-capable wallet. Treat that segment as a hypothesis to test, not a market-s
   phone-mode demo.
 - **Trust and classification:** putting a stake or prize around a game can create legal and
   consumer-protection obligations even when the game is skill-based and the platform is not
-  house-banked. A Naira ramp adds financial-service, payment and identity-verification questions.
+  house-banked. A local-currency ramp adds financial-service, payment and identity-verification questions.
 - **Unproven economics:** free play, a proposed 2–3% fee, sponsorship and branded events are
   hypotheses. Revenue, prize liquidity, support cost and chargeback/dispute handling need pilots.
 
@@ -68,7 +68,7 @@ returned”**, not “earn crypto” or “play-to-earn.” Explain that:
 2. bounties are optional and currently use CKB testnet;
 3. phone-mode Fiber nodes run in the browser and need the tab to remain available;
 4. testnet tokens have no monetary value; and
-5. real-money play and Naira conversion are future work subject to reliability and legal review.
+5. real-money play and multi-currency conversion to CKB are future work subject to reliability and legal review.
 
 Against free game platforms, BeatMe should compete on friend-to-friend challenges and settlement,
 not on game count or mature matchmaking. Against betting apps, emphasize that BeatMe does not take

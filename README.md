@@ -6,6 +6,8 @@
 
 At a games night in Lagos, one player sits down for Ayo and asks, “Who can beat me?” BeatMe lets a friend at the next table take that challenge on a phone. They can play for free or put a testnet CKB prize on the result. Only the challenger puts up the bounty.
 
+Lagos is our first market. We plan to reach players worldwide through the people who already organize their games. Campus captains recruit friends, clubs bring regular opponents together, and venues give them a place to return each week. A host can introduce BeatMe with a familiar board, let two friends play a free round, then show exactly where a challenge prize went. Ayo gives us a reason to start in Nigeria. Chess and draughts give a second club a way to join using games already in the app.
+
 <p align="center">
   <strong>Live CKB testnet demo: <a href="https://beatme-phone-mode.vercel.app/play">Open BeatMe Phone Mode</a></strong><br />
   <a href="https://drive.google.com/file/d/1ctTDj73i0odsWHDtMR8Y4S5tT0tuH7BU/view?usp=sharing">Watch the demo video</a><br />
@@ -23,12 +25,12 @@ At a games night in Lagos, one player sits down for Ayo and asks, “Who can bea
 <p align="center">
   <img src="docs/media/board.svg" width="420" alt="A chessboard playing a game by itself: Morphy's Opera Game, Paris 1858" />
   <br />
-  <sub>The board plays itself: Morphy's Opera Game (Paris, 1858), on the same board and pieces as the app.</sub>
+  <sub>Replay Morphy's Opera Game (Paris, 1858), on the same board and pieces as the app.</sub>
 </p>
 
 ## Contents
 
-[At a local games night](#at-a-local-games-night) · [Try phone mode](#try-phone-mode) · [How a bounty works](#how-a-bounty-works) · [Verify a testnet payout](#verify-a-testnet-payout) · [Where the game runs](#where-the-game-runs) · [Team](#team) · [Product roadmap](#product-roadmap) · [Run server-backed app locally](#run-server-backed-app-locally) · [Developer references](#developer-references)
+[At a local games night](#at-a-local-games-night) · [Try phone mode](#try-phone-mode) · [How a bounty works](#how-a-bounty-works) · [Verify a testnet payout](#verify-a-testnet-payout) · [Where the game runs](#where-the-game-runs) · [Business model](#business-model) | [CKB activity](#ckb-activity) | [Team](#team) · [Product roadmap](#product-roadmap) · [Run server-backed app locally](#run-server-backed-app-locally) · [Developer references](#developer-references)
 
 ## At a local games night
 
@@ -142,7 +144,7 @@ flowchart LR
     API -- "CCC SDK" --> CKB
 ```
 
-| Package | What it is |
+| Package | Responsibility |
 | --- | --- |
 | [`apps/web`](apps/web) | The React PWA: landing page, Games, Wallet and Profile tabs, ten server-backed boards, and i18n |
 | [`apps/server`](apps/server) | Fastify API, wallet and bounty services, referee, and WebSocket game server; not in the public deployment |
@@ -156,7 +158,7 @@ flowchart LR
 <summary><strong>Try to break it: what happens when…</strong></summary>
 <br />
 
-These behaviors apply to the server-backed code path:
+Club organizers can inspect how the hosted implementation handles common match disputes.
 
 - **A player disconnects?** The server gives them time to reconnect before applying its forfeit rule ([`games/server.ts`](apps/server/src/games/server.ts#L244)).
 - **Two people accept one bounty?** A conditional database update allows only one acceptance ([`accept`](apps/server/src/bounties/service.ts#L267)).
@@ -165,6 +167,18 @@ These behaviors apply to the server-backed code path:
 - **Someone uses a chess engine?** The server uses a move-timing heuristic; it is not proof that a player did or did not use an engine.
 
 </details>
+
+## Business model
+
+Our first prospective buyer is the club organizer. Players can already play free. We plan to offer organizers a paid event package with registration, brackets and results they can publish. The first sales test is a second booking: after hosting one game night, will the organizer pay to run the next? We will compare the event fee with the cost of setup, support and hosting.
+
+Longer term, a venue running weekly events could buy a subscription, while a sponsor could pay to underwrite a league across several clubs. In eligible markets we would also test a disclosed service fee on settled real-value prizes. Free games and returned bounties would carry no settlement fee under this proposal. These are proposed sources of revenue. The public product uses testnet CKB.
+
+## CKB activity
+
+Each friend invited to a free match is a potential new Fiber user. The reason to fund a channel comes later, when that player wants to offer a prize. A funded channel can serve many games. Club nights give players a reason to reuse it, and an inter-club fixture can introduce another group to the same payment network.
+
+We would report monthly active bounty players, returning payers, successful payouts and the sum of CKB actually paid to winners. For example, if 20 clubs each produce five settled payouts of 10 CKB in a week, that is 1,000 CKB of weekly Fiber payment volume. This illustrates the calculation. We would report testnet and mainnet separately, count each settled bounty once, and track refunds, channel funding and fiat purchases separately. A game move creates no on-chain transaction. [Verify the recorded payout](#verify-a-testnet-payout).
 
 ## Team
 
@@ -182,7 +196,8 @@ These behaviors apply to the server-backed code path:
 | Local games nights | A club host introduces two friends to a board they already know. | Observe three adult pairs. Record setup time, where they need help, and who asks for a rematch. |
 | More games | Clubs nominate their next board or regional ruleset. | Trial the rules in free practice before enabling prizes. |
 | Long-distance play | Friends in different cities meet in hosted rooms with invite links. | Pilot persistent servers with two clubs and check completed matches and reconnects. |
-| Naira funding | Eligible adult players buy CKB with naira through a payment partner to fund a real-value challenge. | Validate quotes, fees, age controls, failed deposits and refunds, subject to legal review. |
+| International club leagues | Diaspora groups and clubs abroad can choose regional rules, translated instructions and fixtures shown in local time. | Pair two hosts in different time zones and measure completed fixtures and repeat bookings. |
+| Multi-currency funding | Eligible adults would buy CKB in their local currency. Candidates include Nigerian naira (NGN), US dollars (USD), euros (EUR) and pounds sterling (GBP). | Select each market by club demand and partner coverage. Pilot local quotes, fees, deposits and refunds after reviewing eligibility and local requirements. |
 
 Our first audience is a group that already meets to play. A club captain can introduce BeatMe at one table and see whether the players start a second game themselves. Return visits and voluntary rematches are proposed measures of demand. [Local launch plan](GO_TO_MARKET.md) · [Market research](docs/MARKET-STRATEGY.md) · [Full roadmap](ROADMAP.md).
 

@@ -4,23 +4,17 @@
 
 <h1 align="center">BeatMe</h1>
 
-At a games night in Lagos, one player sits down for Ayo and asks, “Who can beat me?” BeatMe lets a friend at the next table take that challenge on a phone. They can play for free or put a testnet CKB prize on the result. Only the challenger puts up the bounty.
+“Beat me at Ayo and I’ll give you a prize.” BeatMe lets two friends take that challenge on their phones. They can find each other at a games night, agree on the rules and play for free. If one offers a bounty, Fiber holds it during the match so the winner can collect without asking the host to hold the money.
 
-Lagos is our first market. We plan to reach players worldwide through the people who already organize their games. Campus captains recruit friends, clubs bring regular opponents together, and venues give them a place to return each week. A host can introduce BeatMe with a familiar board, let two friends play a free round, then show exactly where a challenge prize went. Ayo gives us a reason to start in Nigeria. Chess and draughts give a second club a way to join using games already in the app.
+**[Play BeatMe](https://beatme-phone-mode.vercel.app/play) · [Watch Kunle and Ama play for 10 test CKB](https://drive.google.com/file/d/1ctTDj73i0odsWHDtMR8Y4S5tT0tuH7BU/view?usp=sharing) · [Check the payout receipt](#verify-a-testnet-payout)**
 
-<p align="center">
-  <strong>Live CKB testnet demo: <a href="https://beatme-phone-mode.vercel.app/play">Open BeatMe Phone Mode</a></strong><br />
-  <a href="https://drive.google.com/file/d/1ctTDj73i0odsWHDtMR8Y4S5tT0tuH7BU/view?usp=sharing">Watch the demo video</a><br />
-  <a href="docs/DEPLOY-PHONE-MODE.md">Deploy phone mode</a> ·
-  <a href="deploy/README.md">Deploy the full app</a>
-</p>
+[Try it](#try-phone-mode) · [Games and community](#a-games-night-in-lagos) · [System design](#how-a-bounty-works) · [Testing](#what-we-tested) · [Market](#who-would-pay) · [Roadmap](#product-roadmap) · [Team](#team) · [Local setup](#run-server-backed-app-locally)
 
-<p align="center">
-  <a href="#try-phone-mode">Try the demo</a> ·
-  <a href="#verify-a-testnet-payout">Verify a testnet payout</a> ·
-  <a href="#product-roadmap">Product roadmap</a> ·
-  <a href="#run-server-backed-app-locally">Run it locally</a>
-</p>
+## A games night in Lagos
+
+Two players can recognize the same wooden Ayo board and still disagree about a capture. At home, they can settle the question before sowing the first handful of seeds. At a campus event with six games underway, the captain may have missed the move and may also be holding the prize. BeatMe gives both players the rules up front, checks the moves and ties the prize to that match.
+
+Our first audience is adults who already meet to play at campus clubs, cafés and community games nights in Nigeria. Ayo uses Oware Abapa, with two rows of six pits and four seeds in each pit at the start. Players who know draughts can choose that board. The interface offers English, Nigerian Pidgin, Yoruba, Igbo and Hausa. The detailed pre-game explanations are currently in English. Prize challenges are intended for the two adult participants. [Read the Ayo rules](docs/rules/ayo.md) · [Browse all boards](docs/rules/).
 
 <p align="center">
   <img src="docs/media/board.svg" width="420" alt="A chessboard playing a game by itself: Morphy's Opera Game, Paris 1858" />
@@ -28,27 +22,19 @@ Lagos is our first market. We plan to reach players worldwide through the people
   <sub>Replay Morphy's Opera Game (Paris, 1858), on the same board and pieces as the app.</sub>
 </p>
 
-## Contents
-
-[At a local games night](#at-a-local-games-night) · [Try phone mode](#try-phone-mode) · [How a bounty works](#how-a-bounty-works) · [Verify a testnet payout](#verify-a-testnet-payout) · [Where the game runs](#where-the-game-runs) · [Business model](#business-model) | [CKB activity](#ckb-activity) | [Team](#team) · [Product roadmap](#product-roadmap) · [Run server-backed app locally](#run-server-backed-app-locally) · [Developer references](#developer-references)
-
-## At a local games night
-
-Ayo players will recognize two rows of six pits and the opening handful of four seeds in each pit. House rules vary. BeatMe uses Oware Abapa so both players can agree on the feeding and capture rules before a prize is involved. Friends who grew up playing draughts can choose that board instead. [Read the Ayo rules](docs/rules/ayo.md).
-
-The language picker offers English, Nigerian Pidgin, Yoruba, Igbo and Hausa. Before the first move, a popup introduces the board and the objective. Detailed rules currently appear in English. [Browse the rules](docs/rules/).
-
 ## Try phone mode
 
-1. Open the demo on two phones and choose the names your friends know you by. If you are trying it alone, choose offline practice from the nearby screen.
-2. Open **Near you** and share your approximate location to find a friend. The nearby list uses coarse location cells. The online list also includes players farther away. Multiplayer needs an internet connection.
-3. Pick a board and clock, then send a free challenge. Your friend accepts on their phone. Read the rules and press **Continue** to play.
-4. For a bounty, open **My node** on both phones. The browser node starts when phone mode opens online. A new node needs 500 test CKB for the configured 400 CKB channel. Automatic grants require a configured funding service. Players can also fund the displayed address manually. [Nervos testnet faucet](https://faucet.nervos.org).
-5. Open the channel and wait until it is ready. To make room for incoming bounties, the receiving player can send the missing capacity to the hub. For a 100 CKB challenge, check that the sender can spend 101 CKB including the fee allowance and the opponent can receive 100 CKB. Keep both tabs open through settlement.
+| If you have… | What to do | What you should see |
+| --- | --- | --- |
+| One phone | Open **Offline practice**, pick a game and read the rules. Tap **Maybe later** if the node guide opens first. | A board you can play against the computer. Free practice needs no funding. |
+| Two phones or separate Chrome profiles | Choose distinct names. In **Near you**, share an approximate location or use **Online now**. Challenge your friend, choose **Free** and a clock. On the second device, open **Games**, accept and press **Continue** on both rule popups. | Each move appears on the other board. At the end, each player sees their own result. |
+| Two funded testnet channels | Check **My node** on both devices. Choose a small prize such as 5 test CKB that the challenger can send and the opponent can receive. Keep both tabs open. | The bounty locks before play. After settlement the result shows what happened to the payment. |
+
+For a new channel, phone mode starts the browser node when online. Fund its displayed address with 500 test CKB, then open the configured 400 CKB channel. Automatic grants require a configured treasury. A player can create receiving capacity by sending test CKB to the hub. For a 100 CKB prize, the challenger needs 101 CKB of spending capacity including the fee allowance, and the opponent needs room to receive 100 CKB. Testnet tokens have no cash value. [Open the app](https://beatme-phone-mode.vercel.app/play) · [Get test CKB](https://faucet.nervos.org).
 
 ## How a bounty works
 
-Suppose Ada offers Tunde 10 test CKB for beating her at Ayo. Tunde accepts, his node creates a hold invoice, and Ada pays it through the Fiber hub. While they play, the payment stays held. If Tunde wins, the referee checks the signed game history and releases the secret his node needs to collect. If Ada wins or the game ends in a draw, the invoice is cancelled and the bounty returns to Ada. Testnet CKB has no cash value. [Fiber Network](https://github.com/nervosnetwork/fiber).
+Ada offers Tunde 10 test CKB. Tunde accepts without matching her stake. His node creates a Fiber hold invoice, and Ada’s node pays it through the hub. Nostr relays carry the signed game moves between phones. If Tunde wins, the referee replays the moves and releases the secret his node needs to settle the invoice. If Ada wins or the players draw, the invoice is cancelled and Ada gets the held amount back. The channel can serve their next match too. [Fiber Network](https://github.com/nervosnetwork/fiber).
 
 <p align="center">
   <img src="docs/media/escrow.svg" width="880" alt="Animation: the challenger pays a hold invoice on the opponent's node through the hub; the payment is held during the game; if the opponent wins the referee reveals the secret and the opponent is paid, if the challenger wins the invoice is cancelled and the money returns" />
@@ -84,7 +70,7 @@ sequenceDiagram
 
 ## Verify a testnet payout
 
-Follow this recorded 10 CKB chess bounty from 6 December 2026. The opponent’s invoice records when the funds arrived, and the challenger’s node records when settlement succeeded.
+In the film, Kunle offers a chess bounty, Ama accepts, declines his draw offer and wins. Watch her open the receipt. The footage uses the server-backed app, test wallets and scripted moves. The fingerprint scene illustrates planned passkey sign-in. The lock, payout and receipt verification used Fiber testnet. The timestamps below come from a recorded 10 CKB run on 6 December 2026.
 
 | Step                                        | Fiber status | Time (UTC)   |
 | ------------------------------------------- | ------------ | ------------ |
@@ -102,11 +88,21 @@ node -e "console.log(require('crypto').createHash('sha256').update(Buffer.from('
 
 Expected digest: `9f9abbd1036251d2003f89962f25eb58cc82ddef137cb9447e61fda42f652d77`. This receipt belongs to the recorded 10 CKB run. A live two-phone settlement at the new 100 CKB limit still needs verification.
 
+## What we tested
+
+| Team-run test | What we learned or changed |
+| --- | --- |
+| Live multiplayer | A phone could show a move before a relay accepted it. We added delivery confirmation and a retry. Two Chrome profiles then found each other, accepted a free challenge and reached the same checkmate without refreshing. |
+| Payment outcomes | We recorded the 10 CKB payout above and a separate 5 CKB cancellation with funds returned. Full settlement and refund at the 100 CKB limit remain to be verified on two phones. |
+| Mobile setup | A long hub-payment button overflowed on a narrow screen. We shortened its label, moved the explanation below it and tested touch feedback at widths from 320 to 430 pixels with a simulated payment. |
+
+The cosmetic shop uses demo credits. Team-run tests establish what the software can do. Our first observed club pilot and paid organizer bookings are still ahead. [Browser-node experiment](docs/SPIKE-BROWSER-NODE.md).
+
 ## Where the game runs
 
-**Phone mode** is the public demo at `/play`. Seven boards run here: Ayo, draughts, chess, Connect Four, Ultimate Tic-Tac-Toe, Dots and Boxes, and Reversi. Nostr relays carry player presence and signed moves. Browser-run Fiber nodes handle bounties, and a stateless referee checks claims. Browser shutdown can interrupt channel-state recovery. [Technical overview](TECHNICAL.md) · [Browser-node experiment](docs/SPIKE-BROWSER-NODE.md).
+The public **/play** app uses React, TypeScript and Vite. Each browser runs a Fiber node through WebAssembly with `@nervosnetwork/fiber-js`. The CCC SDK derives the testnet address and reads its balance. Seven boards are available in phone mode: Ayo, draughts, chess, Connect Four, Ultimate Tic-Tac-Toe, Dots and Boxes, and Reversi. Discovery uses approximate location cells and public relays. Online multiplayer needs connectivity even when both players sit at the same table.
 
-**The server-backed app** at `/app` adds Battleship, Ludo and Rock-Paper-Scissors. Its WebSocket server runs matches, PostgreSQL stores game state, and hosted wallet nodes handle payments. The gallery follows this version from game selection to the receipt.
+The separate **/app** implementation adds Battleship, Ludo and Rock-Paper-Scissors. It needs persistent services for hosted wallets and matches. The screenshots and architecture diagram below follow that implementation. [Technical overview](TECHNICAL.md).
 
 <p align="center">
   <img src="docs/media/games.jpg" width="190" alt="Picking a game" />
@@ -168,17 +164,42 @@ Club organizers can inspect how the hosted implementation handles common match d
 
 </details>
 
-## Business model
+## Who would pay
 
-Our first prospective buyer is the club organizer. Players can already play free. We plan to offer organizers a paid event package with registration, brackets and results they can publish. The first sales test is a second booking: after hosting one game night, will the organizer pay to run the next? We will compare the event fee with the cost of setup, support and hosting.
+Players already arrange matches in WhatsApp groups, play on a physical board and settle by cash or transfer. Chess.com, Lichess and standalone Ayo apps also give people places to play. Our opportunity is the organizer who wants familiar local rules, a record of each match and a prize the players can verify. The browser-node experiment makes that last step demonstrable today. The harder advantage to earn is a club network whose captains trust the rules enough to invite another club.
 
-Longer term, a venue running weekly events could buy a subscription, while a sponsor could pay to underwrite a league across several clubs. In eligible markets we would also test a disclosed service fee on settled real-value prizes. Free games and returned bounties would carry no settlement fee under this proposal. These are proposed sources of revenue. The public product uses testnet CKB.
+Our research so far is desk research and product testing. DataReportal provides context on internet access in Nigeria. US Chess reports roughly 1,300 affiliated organizations in one country for one game. Neither figure measures willingness to pay for BeatMe. Our working model assumes a host pays the local equivalent of US$10 for registration, brackets and published results at 12 events a year. These organizer tools and prices are proposals. [DataReportal](https://datareportal.com/reports/digital-2026-nigeria) · [US Chess](https://new.uschess.org/about).
 
-## CKB activity
+| Planning estimate | Assumption | Illustrative annual event revenue |
+| --- | --- | ---: |
+| Total addressable market | 10,000 adult clubs, venues and independent hosts worldwide at $120 per year | $1.2 million |
+| Serviceable market | 500 reachable organizers in Nigeria and English-speaking diaspora communities | $60,000 |
+| Obtainable market | 50 paying organizers by year two, assuming 200 qualified prospects and 25% conversion | $6,000 run rate |
 
-Each friend invited to a free match is a potential new Fiber user. The reason to fund a channel comes later, when that player wants to offer a prize. A funded channel can serve many games. Club nights give players a reason to reuse it, and an inter-club fixture can introduce another group to the same payment network.
+At a hypothetical $4 in direct costs per $10 event, $6 remains for acquisition, development and overhead. We will measure actual support time, payment costs, hosting and recruitment spend. A second paid booking tells us more about sustainability than a first event subsidized by the team. Recurring venue subscriptions and sponsor-funded leagues could follow. A disclosed fee on settled real-value prizes is a later option where permitted.
 
-We would report monthly active bounty players, returning payers, successful payouts and the sum of CKB actually paid to winners. For example, if 20 clubs each produce five settled payouts of 10 CKB in a week, that is 1,000 CKB of weekly Fiber payment volume. This illustrates the calculation. We would report testnet and mainnet separately, count each settled bounty once, and track refunds, channel funding and fiat purchases separately. A game move creates no on-chain transaction. [Verify the recorded payout](#verify-a-testnet-payout).
+## From one club to the next
+
+Start with a Lagos captain sharing a link in the club’s WhatsApp group. Watch three adult pairs find each other and play a free round. Record time to first move and where they ask for help. Over four weeks, count who returns on another day without a reminder or token reward. Ask players who return to the physical board what they preferred. Then give the captain a short host guide and offer a second booking at a quoted local price. The next acquisition milestone is another club running a games night on that captain’s recommendation. [Launch plan](GO_TO_MARKET.md) · [Market research](docs/MARKET-STRATEGY.md).
+
+For CKB, track first-time and repeat bounty payers and the sum actually paid to winners. For example, 20 clubs each producing five settled 10 CKB payouts would generate 1,000 CKB of weekly Fiber payment volume. This is an illustration. Count each payout once and report channel funding, refunds and fiat purchases separately. Game moves stay off-chain. Testnet and future mainnet figures belong in separate reports.
+
+## Security and responsible rollout
+
+A browser closing mid-match can interrupt channel recovery. A relay outage can delay moves and an underfunded channel can prevent settlement. Before real funds, we need an independent review of wallet key storage and the referee, and recovery tests that follow a disrupted payment to its final outcome. Signed moves identify the signing key. Detecting outside help such as a chess engine and resolving disputes require additional safeguards. Location sharing is optional, and public relays can retain the approximate area a player shares. [Security review](docs/SECURITY.md).
+
+For real-value adult prizes in Lagos, we would seek local counsel on classification, licensing, age verification and responsible play. A fiat purchase flow also needs an appropriately authorized partner and advice on identity checks, disputes and refunds. We would review each jurisdiction before opening those features there. [Lagos gaming authority](https://lslga.org/faq/) · [SEC Nigeria](https://www.sec.gov.ng/our-mandate/regulation/rules-and-regulations/).
+
+## Product roadmap
+
+| Next step | Evidence we want before expanding |
+| --- | --- |
+| Verify the 100 CKB payment and refund, including interrupted connections | Both phones recover a consistent result and can account for the funds. |
+| Pilot local events and add club-selected boards and translated rules | A host runs a second event independently, and returning players agree on the rules. |
+| Connect clubs across cities and countries using hosted rooms, invites and fixtures in local time | Two clubs complete a fixture, reconnect successfully and schedule another. |
+| Pilot local-currency purchases of CKB for eligible adults | Confirm partner coverage, visible fees, deposits and refunds in each market. NGN, USD, EUR and GBP are candidates. |
+
+Lagos gives us a first community to learn from. Chess and draughts give a diaspora club a way to join immediately, and its players can nominate the next regional game. [Full roadmap](ROADMAP.md).
 
 ## Team
 
@@ -188,18 +209,6 @@ We would report monthly active bounty players, returning payers, successful payo
 | Ryan James | Games Designer |
 | Akinwamide Racheal | Product Manager |
 | Badejo Emmanuel | Backend Developer and Tester |
-
-## Product roadmap
-
-| Stage | What players can look forward to | How we plan to test it |
-| --- | --- | --- |
-| Local games nights | A club host introduces two friends to a board they already know. | Observe three adult pairs. Record setup time, where they need help, and who asks for a rematch. |
-| More games | Clubs nominate their next board or regional ruleset. | Trial the rules in free practice before enabling prizes. |
-| Long-distance play | Friends in different cities meet in hosted rooms with invite links. | Pilot persistent servers with two clubs and check completed matches and reconnects. |
-| International club leagues | Diaspora groups and clubs abroad can choose regional rules, translated instructions and fixtures shown in local time. | Pair two hosts in different time zones and measure completed fixtures and repeat bookings. |
-| Multi-currency funding | Eligible adults would buy CKB in their local currency. Candidates include Nigerian naira (NGN), US dollars (USD), euros (EUR) and pounds sterling (GBP). | Select each market by club demand and partner coverage. Pilot local quotes, fees, deposits and refunds after reviewing eligibility and local requirements. |
-
-Our first audience is a group that already meets to play. A club captain can introduce BeatMe at one table and see whether the players start a second game themselves. Return visits and voluntary rematches are proposed measures of demand. [Local launch plan](GO_TO_MARKET.md) · [Market research](docs/MARKET-STRATEGY.md) · [Full roadmap](ROADMAP.md).
 
 ## Run server-backed app locally
 
@@ -227,7 +236,7 @@ Open [the local app](http://localhost:5173) and choose **Use a test wallet**. To
 
 ## Developer references
 
-Use the deployment guides to set up the phone demo or a persistent server. For changes to a board, begin with its rules and the shared game engine. For a payment issue, follow the bounty state through the API and wallet.
+To trace a disputed move, start with the rules for that board. To trace a held payment, follow the bounty state in the API. The deployment guides cover the infrastructure each version needs.
 
 | Document                                                 | What's in it                                                               |
 | -------------------------------------------------------- | -------------------------------------------------------------------------- |

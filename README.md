@@ -28,7 +28,7 @@ At a games night in Lagos, one player sits down for Ayo and asks, “Who can bea
 
 ## Contents
 
-[At a local games night](#at-a-local-games-night) · [Try phone mode](#try-phone-mode) · [How a bounty works](#how-a-bounty-works) · [Verify a testnet payout](#verify-a-testnet-payout) · [Where the game runs](#where-the-game-runs) · [Product roadmap](#product-roadmap) · [Run server-backed app locally](#run-server-backed-app-locally) · [Developer references](#developer-references)
+[At a local games night](#at-a-local-games-night) · [Try phone mode](#try-phone-mode) · [How a bounty works](#how-a-bounty-works) · [Verify a testnet payout](#verify-a-testnet-payout) · [Where the game runs](#where-the-game-runs) · [Team](#team) · [Product roadmap](#product-roadmap) · [Run server-backed app locally](#run-server-backed-app-locally) · [Developer references](#developer-references)
 
 ## At a local games night
 
@@ -165,6 +165,15 @@ These behaviors apply to the server-backed code path:
 - **Someone uses a chess engine?** The server uses a move-timing heuristic; it is not proof that a player did or did not use an engine.
 
 </details>
+
+## Team
+
+| Team member | Role |
+| --- | --- |
+| Daodu Destiny | Full Stack Engineer |
+| Ryan James | Games Designer |
+| Akinwamide Racheal | Product Manager |
+| Badejo Emmanuel | Backend Developer and Tester |
 
 ## Product roadmap
 

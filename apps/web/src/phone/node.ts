@@ -281,9 +281,11 @@ export async function makeInboundRoom(): Promise<void> {
       const p = await invoke<{ status: string }>("get_payment", {
         payment_hash: sent.payment_hash,
       });
-      if (p.status === "Success" || p.status === "Failed") break;
+      if (p.status === "Success") return;
+      if (p.status === "Failed") throw new Error("The hub payment failed. Check your channel balance and connection.");
       await sleep(1_000);
     }
+    throw new Error("The hub payment is still unconfirmed. Check your channel balance before trying again.");
   } finally {
     pushing = false;
     await refresh();

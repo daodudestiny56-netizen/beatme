@@ -55,6 +55,9 @@ async function phone(name) {
 }
 
 async function setName(p, name) {
+  const later = p.page.getByRole("button", { name: "Maybe later" });
+  await p.page.getByRole("link", { name: "Near you" }).last().waitFor();
+  if (await later.isVisible()) await later.click();
   await p.page.getByRole("link", { name: "Near you" }).last().click();
   await p.page.getByRole("button", { name: "Change" }).click();
   await p.page.getByRole("textbox").fill(name);
@@ -148,6 +151,9 @@ async function accept(ama, buttonName) {
 
 /** Plays a mate for `winner` ("white" or "black"), clicking squares like a person. */
 async function playMate(kunle, ama, winner) {
+  await Promise.all([kunle, ama].map((p) =>
+    p.page.getByRole("dialog").getByRole("button", { name: "Continue" }).click(),
+  ));
   await Promise.all(
     [kunle, ama].map((p) => p.page.locator("[data-square]").first().waitFor({ timeout: 300_000 })),
   );

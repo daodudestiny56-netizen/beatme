@@ -66,6 +66,8 @@ export const phone = {
     openChannel: "Open my channel",
     opening: (state: string) => `Opening your channel… (${state})`,
     inboundIntro: "Send test CKB to the hub to make room to receive 100 CKB",
+    sendToHub: "Send test CKB to the hub",
+    sendingToHub: "Waiting for the hub payment to confirm…",
     canSpend: "You can spend",
     canReceive: "You can receive",
     pubkey: "Node ID",

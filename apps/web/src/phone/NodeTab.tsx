@@ -193,9 +193,13 @@ export function NodeTab() {
               )}
 
               {state === "now" && key === "inbound" && (
-                <p className="mt-3 flex items-center gap-2 pl-10 text-sm text-ink-300">
-                  <Button disabled={busy || !node.connected} onClick={run(makeInboundRoom)}>{t.inboundIntro}</Button>
-                </p>
+                <div className="mt-3 space-y-2 text-sm text-ink-300 sm:pl-10">
+                  <Button className="w-full sm:w-auto" aria-busy={busy} aria-describedby="hub-action-detail" disabled={busy || !node.connected} onClick={() => void run(makeInboundRoom)()}>
+                    {busy && <Spinner />}
+                    {t.sendToHub}
+                  </Button>
+                  <p id="hub-action-detail" role="status">{!node.connected ? t.notConnected : busy ? t.sendingToHub : t.inboundIntro}</p>
+                </div>
               )}
             </li>
           );

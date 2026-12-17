@@ -183,16 +183,29 @@ export function PhoneGamePage({ id }: { id: string }) {
       )}
 
       {result && (
-        <section className="surface rounded-xl p-5 text-center">
-          <p
-            className={`font-display text-3xl font-semibold ${iWon ? "text-mint" : "text-ink-50"}`}
-          >
-            {result.title}
-          </p>
-          {result.detail && <p className="mt-1 text-sm text-ink-300">{result.detail}</p>}
-          {moneyLine && <p className="mt-4 text-sm font-semibold text-ink-100">{moneyLine}</p>}
-          <p className="mt-2 text-xs text-ink-500">{t.moves(r.moves.length)}</p>
-        </section>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={result.title}
+        >
+          <section className="surface w-full max-w-sm rounded-2xl p-7 text-center shadow-2xl">
+            <p
+              className={`font-display text-4xl font-semibold ${iWon ? "text-mint" : "text-ink-50"}`}
+            >
+              {result.title}
+            </p>
+            {result.detail && <p className="mt-2 text-sm text-ink-300">{result.detail}</p>}
+            {moneyLine && <p className="mt-4 text-sm font-semibold text-ink-100">{moneyLine}</p>}
+            <p className="mt-2 text-xs text-ink-500">{t.moves(r.moves.length)}</p>
+            <button
+              className="mt-6 w-full rounded-lg bg-mint px-4 py-3 font-semibold text-ink-950"
+              onClick={() => window.history.back()}
+            >
+              Back to games
+            </button>
+          </section>
+        </div>
       )}
 
       {preimage && r.invoice && (

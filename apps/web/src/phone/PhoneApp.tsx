@@ -239,13 +239,14 @@ function useAutomaticNodeFunding(enabled: boolean) {
       !enabled ||
       !autoFundingEnabled ||
       node.phase !== "running" ||
+      node.step !== "fund" ||
       node.address === null ||
       node.onchain === null
     ) {
       return;
     }
     void automaticallyFundPhoneNode(node.address, node.onchain);
-  }, [autoFundingEnabled, enabled, node.address, node.onchain, node.phase]);
+  }, [autoFundingEnabled, enabled, node.address, node.onchain, node.phase, node.step]);
 }
 
 export function PhoneApp() {
@@ -266,8 +267,7 @@ export function PhoneApp() {
     if (isLocalOnlyRoute(location)) return;
     startNostr();
     startRunner();
-    // A phone that set up its node before starts it again straight away.
-    if (navigator.onLine && hasSavedNode() && nodeStore.get().phase === "off") void startNode();
+    if (navigator.onLine && nodeStore.get().phase === "off") void startNode();
   }, [location]);
   useAnnounce(!isLocalOnlyRoute(location));
   useAutomaticNodeFunding(!isLocalOnlyRoute(location));

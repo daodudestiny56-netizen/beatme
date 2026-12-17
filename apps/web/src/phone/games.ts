@@ -259,7 +259,7 @@ async function step(game: PhoneGame) {
   if (r.status === "locking" && r.invoice && !isDone(id, "paid")) {
     await once(`${id}:paid`, async () => {
       const status = await paymentStatus(r.invoice!.paymentHash).catch(() => null);
-      if (status === null || status === "Failed") await payInvoice(r.invoice!.invoice);
+      if (status === null || status === "Failed") await payInvoice(r.invoice!.invoice, amount);
       markDone(id, "paid");
     });
   }

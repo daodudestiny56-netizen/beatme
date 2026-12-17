@@ -120,24 +120,34 @@ export async function invoke<T = unknown>(method: string, params?: object): Prom
  */
 export function startNode(): Promise<void> {
   if (snapshot.phase !== "off" && snapshot.phase !== "error") return Promise.resolve();
+  if (!navigator.locks) {
+    set({ phase: "error", error: "Open BeatMe over HTTPS in a browser with Web Locks support." });
+    return Promise.resolve();
+  }
+  set({ phase: "loading", error: null });
   return new Promise((resolve) => {
-    void navigator.locks.request("beatme-fiber-node", { ifAvailable: true }, async (lock) => {
-      if (!lock) {
-        set({ phase: "busy-elsewhere" });
+    void navigator.locks
+      .request("beatme-fiber-node", { ifAvailable: true }, async (lock) => {
+        if (!lock) {
+          set({ phase: "busy-elsewhere" });
+          resolve();
+          return;
+        }
+        try {
+          await boot();
+        } catch (error) {
+          set({ phase: "error", error: error instanceof Error ? error.message : String(error) });
+          resolve();
+          return;
+        }
         resolve();
-        return;
-      }
-      try {
-        await boot();
-      } catch (error) {
-        set({ phase: "error", error: error instanceof Error ? error.message : String(error) });
+        // Hold the lock for as long as this tab lives.
+        await new Promise<never>(() => undefined);
+      })
+      .catch((error: unknown) => {
+        set({ phase: "error", error: String(error) });
         resolve();
-        return;
-      }
-      resolve();
-      // Hold the lock for as long as this tab lives.
-      await new Promise<never>(() => undefined);
-    });
+      });
   });
 }
 
@@ -300,7 +310,18 @@ export async function invoiceStatus(paymentHash: string): Promise<InvoiceStatus>
 }
 
 /** Pays another phone's hold invoice, routing through thrall. */
-export async function payInvoice(invoice: string): Promise<string> {
+export async function payInvoice(invoice: string, amount: bigint): Promise<string> {
+  await refresh();
+  if (!snapshot.connected || !snapshot.channel?.ready) {
+    throw new Error(
+      "Open My node and wait for a connected, ready Fiber channel before locking the bounty.",
+    );
+  }
+  if (snapshot.channel.local < amount) {
+    throw new Error(
+      "Your Fiber channel has too little spendable CKB. Check Can spend in My node and choose a smaller bounty or play for free.",
+    );
+  }
   const sent = await invoke<{ payment_hash: string }>("send_payment", {
     invoice,
     trampoline_hops: [THRALL],

@@ -1,3 +1,8 @@
+﻿## Local gaming story
+
+BeatMe is built for people who are close to each other and want to challenge one another to games with on-chain bounties. Open the app, fund the testnet, start your node, connect with nearby players, place a bounty, and play. The verified result settles through the testnet.
+
+The platform is designed for homes, campuses, gaming cafes, meetups, and local venues. See [ROADMAP.md](ROADMAP.md), [TECHNICAL.md](TECHNICAL.md), and [GO_TO_MARKET.md](GO_TO_MARKET.md) for the expansion, implementation, and launch plans.
 <p align="center">
   <img src="docs/media/logo.svg" width="88" alt="BeatMe logo: a 3x3 board with a mint winning diagonal" />
 </p>
@@ -7,7 +12,7 @@
 <p align="center">
   <strong>Live CKB testnet demo: <a href="https://beatme-phone-mode.vercel.app/play">Open BeatMe Phone Mode</a></strong><br />
   <a href="https://drive.google.com/file/d/1ctTDj73i0odsWHDtMR8Y4S5tT0tuH7BU/view?usp=sharing">Watch the demo video</a><br />
-  <a href="docs/DEPLOY-PHONE-MODE.md">Deploy phone mode</a> ·
+  <a href="docs/DEPLOY-PHONE-MODE.md">Deploy phone mode</a> Â·
   <a href="deploy/README.md">Deploy the full app</a>
 </p>
 
@@ -18,9 +23,9 @@
 </p>
 
 <p align="center">
-  <a href="#try-phone-mode">Try the demo</a> ·
-  <a href="#verify-a-testnet-payout">Verify a testnet payout</a> ·
-  <a href="#product-roadmap">Product roadmap</a> ·
+  <a href="#try-phone-mode">Try the demo</a> Â·
+  <a href="#verify-a-testnet-payout">Verify a testnet payout</a> Â·
+  <a href="#product-roadmap">Product roadmap</a> Â·
   <a href="#run-server-backed-app-locally">Run it locally</a>
 </p>
 
@@ -56,7 +61,7 @@
 The live link above opens **phone mode** (`/play`) on CKB testnet. The PWA uses public Nostr
 relays for player discovery and game events; each player's Fiber node runs in their browser for
 bounty play, and a stateless Vercel Edge Function referees bounty claims. The location-based
-"nearby" label uses a coarse cell and neighboring cells (roughly 5–10 km); the separate online
+"nearby" label uses a coarse cell and neighboring cells (roughly 5â€“10 km); the separate online
 list can include players outside that area. The current code does not enforce a strict 5 km limit
 on challenges.
 
@@ -69,7 +74,7 @@ roadmap features for this deployment, not features of the live phone-mode demo.
 | Deployment path        | What runs                                                                                            | Cost and limitations                                                                                                       |
 | ---------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | Phone mode             | Static PWA and stateless referee on Vercel; browser-run Fiber nodes for bounty play; Nostr relays handle discovery and game events | Free-tier deployment while within provider quotas; CKB testnet only; browser tab must stay open                            |
-| Full server-backed app | Web app, Fastify API/WebSocket server, PostgreSQL, Fiber hub and hosted wallet nodes on one Ubuntu server                         | The included VPS deployment guide recommends 4 GB RAM and estimates about $10–25/month; not a reliable serverless workload |
+| Full server-backed app | Web app, Fastify API/WebSocket server, PostgreSQL, Fiber hub and hosted wallet nodes on one Ubuntu server                         | The included VPS deployment guide recommends 4 GB RAM and estimates about $10â€“25/month; not a reliable serverless workload |
 
 ## Try phone mode
 
@@ -87,7 +92,7 @@ roadmap features for this deployment, not features of the live phone-mode demo.
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Public phone mode                       | Live at `/play`: seven public-state games, Nostr discovery, browser-run Fiber nodes for bounty play, and a stateless Vercel referee.                                                                                         |
 | Bounties                                | CKB testnet only. The challenger offers the bounty; the other player risks none. Supported skill games can use Fiber hold invoices; Ludo is free-play only.                                                                  |
-| Nearby play                             | Nearby labels group a coarse cell and neighboring cells (roughly 5–10 km). The online list may show players farther away, and the current code does not enforce a strict 5 km challenge limit.                               |
+| Nearby play                             | Nearby labels group a coarse cell and neighboring cells (roughly 5â€“10 km). The online list may show players farther away, and the current code does not enforce a strict 5 km challenge limit.                               |
 | Server-backed `/app`                    | Implemented in the repository, not included in the live Vercel deployment. It has ten games, hosted custodial wallet nodes, and on-chain deposit/withdrawal flows; it needs persistent servers, PostgreSQL, and Fiber nodes. |
 | Automatic phone-node funding            | A one-time 400 test CKB grant flow is implemented, but not enabled on the public deployment. It needs a funded treasury, persistent API, API URL and Vercel origin allowlist. Until then, players use the official faucet.   |
 | Offline practice                        | Live at `/play/practice`: play Chess, Draughts, Ayo or Connect Four against a local bot; the Connect Four daily challenge and device-only progress remain available. Cache the app shell before offline navigation.          |
@@ -109,7 +114,7 @@ roadmap features for this deployment, not features of the live phone-mode demo.
   tested server/game workload, not Fiber throughput or production capacity
   ([method and results](docs/STRESS-TEST.md)).
 - **Not included in this proof:** JoyID, persistent-server remote matchmaking, reliable background
-  node operation, mainnet payments, and Naira conversion are future work—not capabilities shown by
+  node operation, mainnet payments, and Naira conversion are future workâ€”not capabilities shown by
   the live phone-mode demo.
 
 ## The problem and product hypothesis
@@ -197,7 +202,7 @@ and optional Fiber hold-invoice bounties for supported skill games.
 | --- | --- | --- |
 | Games | Ten games, including hidden-information and simultaneous-choice games | Seven public-state games with signed move replay |
 | Time controls | Presets and custom controls | Presets |
-| Languages | English, Yorùbá, Hausa, Igbo and Naijá; translations need native-speaker review | English copy |
+| Languages | English, YorÃ¹bÃ¡, Hausa, Igbo and NaijÃ¡; translations need native-speaker review | English copy |
 | Wallets | Hosted custodial Fiber nodes; deposit/withdrawal code | Each player's browser-run testnet node; no BeatMe-hosted wallet |
 | Receipts and fair play | Fiber receipt with preimage check; account-age bounty caps and engine-timing heuristic | Settlement proof in game events; signed move replay validation |
 | Sign-in and matchmaking | JoyID and persistent remote matchmaking are roadmap features | No account sign-in; Nostr-based discovery |
@@ -222,20 +227,20 @@ Vercel Edge Function.
 ```mermaid
 flowchart LR
     subgraph Phone["Player's phone or laptop"]
-        PWA["BeatMe PWA<br/>React · Vite · Tailwind"]
+        PWA["BeatMe PWA<br/>React Â· Vite Â· Tailwind"]
         Joy["Future: JoyID passkey"]
     end
-    subgraph Server["Server-backed app code · Node.js (not in public deployment)"]
-        API["Fastify REST API<br/>auth · wallet · bounties"]
-        WS["Game server<br/>WebSocket · referee"]
+    subgraph Server["Server-backed app code Â· Node.js (not in public deployment)"]
+        API["Fastify REST API<br/>auth Â· wallet Â· bounties"]
+        WS["Game server<br/>WebSocket Â· referee"]
         Games["Game modules<br/>10 games, one interface"]
         DB[("PostgreSQL<br/>Drizzle")]
     end
-    subgraph Fiber["Fiber Network · CKB testnet"]
+    subgraph Fiber["Fiber Network Â· CKB testnet"]
         Hub["Hub node"]
         Wallets["Hosted wallet nodes<br/>one per player"]
     end
-    CKB[("CKB testnet<br/>deposits · withdrawals")]
+    CKB[("CKB testnet<br/>deposits Â· withdrawals")]
     PWA -- "HTTPS /api" --> API
     PWA -- "WebSocket" --> WS
     Joy -.->|signs the sign-in message| PWA
@@ -297,7 +302,7 @@ End-to-end scripts cover server-backed testnet flows using two test accounts and
 Automated tests also cover game rules, payment paths, and server behavior.
 
 <details>
-<summary><strong>Try to break it: what happens when…</strong></summary>
+<summary><strong>Try to break it: what happens whenâ€¦</strong></summary>
 <br />
 
 These behaviors apply to the server-backed code path:
@@ -315,7 +320,7 @@ These behaviors apply to the server-backed code path:
 - **No account in phone mode:** free matches need no sign-in or funded channel; paid bounties use
   each player's browser node. JoyID passkey sign-in is planned with persistent-server matchmaking.
 - **Installable from the browser,** with no app store. The Fiber node and 3D chessboard are loaded separately from the initial phone-mode screen.
-- **In your own language:** the server-backed app code includes English, Yorùbá, Hausa, Igbo and Naijá (Pidgin); translations still need native-speaker review. Phone mode currently uses English copy.
+- **In your own language:** the server-backed app code includes English, YorÃ¹bÃ¡, Hausa, Igbo and NaijÃ¡ (Pidgin); translations still need native-speaker review. Phone mode currently uses English copy.
 - **Your time, your game:** the server-backed app code supports clock presets and custom controls; phone mode offers presets.
 - **Games:** the server-backed app code includes ten games; phone mode includes seven public-state games. Each game's rules are in [docs/rules/](docs/rules/).
 - **Plain language in the common flow:** the interface uses statuses such as "Locked", "Paid" and "Returned"; the receipt can show technical payment details.
@@ -334,7 +339,7 @@ house-banked product. That positioning does not decide the legal classification 
 stakes or prizes; get jurisdiction-specific advice before a mainnet launch.
 
 **Business model hypothesis:** a transparent fee on settled paid bounties (currently planned at
-2–3%, with free play remaining free), sponsored tournaments and branded community challenges.
+2â€“3%, with free play remaining free), sponsored tournaments and branded community challenges.
 Validate willingness to pay before treating this as a forecast.
 
 **Go-to-market hypothesis:** recruit small cohorts through campus and neighborhood game clubs,
@@ -372,7 +377,7 @@ future goals, not features currently available in the live testnet demo.
 | 3. Persistent servers, JoyID and remote play | Deploy the server-backed experience with JoyID passkey sign-in and matchmaking so players can find and play each other from any distance                                                            | Adds account-based access and reliable server coordination for remote matches             | Deploy and monitor persistent API, WebSocket, database and Fiber services; validate account recovery, privacy, uptime and support  |
 | 4. Local communities                         | Campus and neighborhood clubs, shareable challenge links, weekly leagues, spectators and sponsor-funded tournament prize pools settled over Fiber                                                   | Turns friend-to-friend play into recurring events and brings in new players               | Pilot with real clubs; track invite-to-game conversion and returning teams                                                         |
 | 5. Naira-to-CKB and CKB-to-Naira access      | Let players buy CKB with Naira and cash out CKB through a regulated third-party on/off-ramp partner, with transparent quotes, fees and settlement status                                            | Removes a major onboarding step for the target market and gives new users a path into CKB | Partner, liquidity, KYC/AML, consumer-protection and Nigerian legal review required; BeatMe is not a bank or exchange              |
-| 6. Regional expansion                        | Native-speaker-reviewed Yoruba, Hausa, Igbo and Naijá; more local games; fair hidden-information and verifiable-randomness protocols for Battleship, RPS and Ludo                                   | Makes the product feel local while preserving fair play across more game types            | Validate each game protocol and localization with players before launch                                                            |
+| 6. Regional expansion                        | Native-speaker-reviewed Yoruba, Hausa, Igbo and NaijÃ¡; more local games; fair hidden-information and verifiable-randomness protocols for Battleship, RPS and Ludo                                   | Makes the product feel local while preserving fair play across more game types            | Validate each game protocol and localization with players before launch                                                            |
 | 7. Mainnet launch and growth                 | Limited, monitored launch; opt-in notifications and community calendars; publish product and payment metrics                                                                                        | Scales only after the product is safe and players return                                  | Report active players, retention, completed matches, new CKB funded, Fiber payment volume, fees, disputes and cash-outs separately |
 
 Fiber payment volume is not the same as on-chain transaction volume or net CKB bought on the
@@ -438,3 +443,4 @@ matchmaking for players connecting from any distance are future roadmap features
   Built for the Fiber Network <em>Show Me the Use Case</em> hackathon, December 2026. CKB testnet only: test CKB has no value.<br />
   Chess pieces by Cburnett (CC BY-SA 3.0). See <a href="docs/CREDITS.md">docs/CREDITS.md</a>.
 </p>
+

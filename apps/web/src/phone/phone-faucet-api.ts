@@ -25,7 +25,7 @@ interface AutoFundingSnapshot {
 
 function readEnabled(): boolean {
   try {
-    return localStorage.getItem(CONSENT_KEY) === "1";
+    return localStorage.getItem(CONSENT_KEY) !== "0";
   } catch {
     return false;
   }

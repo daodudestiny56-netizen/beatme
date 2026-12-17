@@ -30,8 +30,8 @@ export type PhoneGameId = (typeof PHONE_GAMES)[number];
 export const isPhoneGame = (id: string): id is PhoneGameId =>
   (PHONE_GAMES as readonly string[]).includes(id);
 
-/** A new phone's channel can receive about 50 CKB, so bounties stay below that. */
-export const PHONE_BOUNTY_MAX = 40n * 100_000_000n;
+/** Maximum bounty per phone match, subject to actual directional liquidity. */
+export const PHONE_BOUNTY_MAX = 100n * 100_000_000n;
 
 const HexId = z.string().regex(/^[0-9a-f]{64}$/);
 const Hex32 = z.string().regex(/^0x[0-9a-f]{64}$/);

@@ -56,8 +56,8 @@ Rock-Paper-Scissors (simultaneous) and Ludo (dice) need a trusted dealer and sta
 
 ## Liquidity
 
-A new phone opens a 300 CKB channel to `thrall` and pushes 50 CKB to it, so it can both pay and
-receive. Bounties in phone mode are capped at 40 CKB to fit. Players fund their node's address
+A new phone opens a 400 CKB channel to `thrall` and can send the missing inbound capacity to it, so it can both pay and
+receive. Bounties in phone mode are capped at 100 CKB to fit. Players fund their node's address
 from the CKB testnet faucet.
 
 ## Nostr event kinds

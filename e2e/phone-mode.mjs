@@ -89,7 +89,8 @@ async function readyNode(p, needChannel) {
     log(`${p.name}: opening channel to thrall`);
   }
   await p.page.locator("text=You can receive").waitFor({ timeout: 600_000 });
-  // Wait until thrall's side has room (the 50 CKB push).
+  const prepare = p.page.getByRole("button", { name: /Send test CKB to the hub/ });
+  if (await prepare.isVisible()) await prepare.click();
   for (;;) {
     const step = await p.page
       .locator("li.border-mint\\/40")
@@ -109,7 +110,7 @@ async function fund(p, address) {
   const funded = () => p.page.getByRole("button", { name: "Open my channel" }).isVisible();
   if (await funded().catch(() => false)) return;
   console.log(`
->>> Fund ${p.name}'s node with at least 400 test CKB from https://faucet.nervos.org :
+>>> Fund ${p.name}'s node with at least 500 test CKB from https://faucet.nervos.org :
 >>> ${address}
 `);
   for (let i = 0; !(await funded().catch(() => false)); i++) {

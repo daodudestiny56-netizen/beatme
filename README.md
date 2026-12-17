@@ -1,13 +1,22 @@
-﻿## Local gaming story
-
-BeatMe is built for people who are close to each other and want to challenge one another to games with on-chain bounties. Open the app, fund the testnet, start your node, connect with nearby players, place a bounty, and play. The verified result settles through the testnet.
-
-The platform is designed for homes, campuses, gaming cafes, meetups, and local venues. See [ROADMAP.md](ROADMAP.md), [TECHNICAL.md](TECHNICAL.md), and [GO_TO_MARKET.md](GO_TO_MARKET.md) for the expansion, implementation, and launch plans.
 <p align="center">
   <img src="docs/media/logo.svg" width="88" alt="BeatMe logo: a 3x3 board with a mint winning diagonal" />
 </p>
 
 <h1 align="center">BeatMe</h1>
+
+Two friends at a campus games night sit down for Ayo. One offers a testnet CKB bounty for anyone who can beat them. The other accepts on their phone. Fiber holds the challenge payment while they play. If the opponent wins, the referee checks the signed game history and releases the secret needed to collect. If the challenger wins, the bounty returns to them.
+
+## At a local games night
+
+Picture two friends at a Lagos campus games night. One knows Ayo as the wooden board with two rows of six pits. On BeatMe they can sow those same seeds on a phone. Before offering a bounty, both can check the Oware Abapa rules this board uses. Friends who grew up playing draughts can choose checkers. Players can choose English, Nigerian Pidgin, Yoruba, Igbo or Hausa in the language picker. [Read the Ayo rules](docs/rules/ayo.md).
+
+For a 100 test CKB challenge, check My node on both phones. A new node needs 500 test CKB for the configured 400 CKB channel. The receive-capacity button sends the shortfall to the hub. The challenger needs 101 CKB of spendable capacity including the fee allowance, and the opponent needs room to receive 100 CKB.
+
+Future releases will add games chosen by local clubs, hosted rooms for long-distance play, and a planned naira-to-CKB purchase flow for eligible adult bounty players. [Roadmap](ROADMAP.md).
+
+**Try it with a friend.** Open Phone Mode on two devices, find each other in Near you, and start a free challenge. For a bounty match, check My node on both devices first. The challenger needs outgoing channel capacity and the opponent needs room to receive. Keep both phones online through settlement. Testnet CKB has no cash value.
+
+[Technical overview](TECHNICAL.md) ? [Roadmap](ROADMAP.md) ? [Local launch plan](GO_TO_MARKET.md)
 
 <p align="center">
   <strong>Live CKB testnet demo: <a href="https://beatme-phone-mode.vercel.app/play">Open BeatMe Phone Mode</a></strong><br />
@@ -82,7 +91,7 @@ roadmap features for this deployment, not features of the live phone-mode demo.
    browser profiles. Find an online player and send a free challenge; a funded channel isn't
    needed for free play.
 2. To try a paid testnet bounty, start each player's browser node. Until automatic phone-node
-   grants are configured on a persistent backend, claim at least 400 test CKB from the
+   grants are configured on a persistent backend, claim at least 500 test CKB from the
    [Nervos faucet](https://faucet.nervos.org), then open a Fiber channel. Keep both tabs open while
    playing. Testnet CKB has no real-world value.
 
@@ -94,7 +103,7 @@ roadmap features for this deployment, not features of the live phone-mode demo.
 | Bounties                                | CKB testnet only. The challenger offers the bounty; the other player risks none. Supported skill games can use Fiber hold invoices; Ludo is free-play only.                                                                  |
 | Nearby play                             | Nearby labels group a coarse cell and neighboring cells (roughly 5â€“10 km). The online list may show players farther away, and the current code does not enforce a strict 5 km challenge limit.                               |
 | Server-backed `/app`                    | Implemented in the repository, not included in the live Vercel deployment. It has ten games, hosted custodial wallet nodes, and on-chain deposit/withdrawal flows; it needs persistent servers, PostgreSQL, and Fiber nodes. |
-| Automatic phone-node funding            | A one-time 400 test CKB grant flow is implemented, but not enabled on the public deployment. It needs a funded treasury, persistent API, API URL and Vercel origin allowlist. Until then, players use the official faucet.   |
+| Automatic phone-node funding            | A one-time 500 test CKB grant flow is implemented, but not enabled on the public deployment. It needs a funded treasury, persistent API, API URL and Vercel origin allowlist. Until then, players use the official faucet.   |
 | Offline practice                        | Live at `/play/practice`: play Chess, Draughts, Ayo or Connect Four against a local bot; the Connect Four daily challenge and device-only progress remain available. Cache the app shell before offline navigation.          |
 | Cosmetic shop                           | Live at `/play/shop` as a local demo using fictional credits stored on-device. It does not use CKB, a wallet, a node, or a backend; demo purchases have no real value.                                                    |
 | JoyID and persistent-server matchmaking | Future roadmap features, not live phone-mode features.                                                                                                                                                                       |
@@ -443,4 +452,3 @@ matchmaking for players connecting from any distance are future roadmap features
   Built for the Fiber Network <em>Show Me the Use Case</em> hackathon, December 2026. CKB testnet only: test CKB has no value.<br />
   Chess pieces by Cburnett (CC BY-SA 3.0). See <a href="docs/CREDITS.md">docs/CREDITS.md</a>.
 </p>
-

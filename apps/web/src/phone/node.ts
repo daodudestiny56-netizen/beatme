@@ -238,7 +238,7 @@ export async function refresh(): Promise<void> {
       patch.onchain = await client.getBalance([script]);
     }
     set(patch);
-    if (snapshot.step === "inbound" && snapshot.connected) void makeInboundRoom();
+
   } catch (error) {
     console.warn("node refresh failed", error);
   }
@@ -265,11 +265,16 @@ export async function openChannel(): Promise<void> {
  */
 export async function makeInboundRoom(): Promise<void> {
   if (pushing) return;
+  const channel = snapshot.channel;
+  if (!channel?.ready || !snapshot.connected) throw new Error("Wait for your channel to connect.");
+  const amount = INBOUND_PUSH - channel.remote;
+  if (amount <= 0n) return;
+  if (channel.local < amount + 101n * 100_000_000n) throw new Error("This channel needs more spendable capacity to support 100 CKB in both directions.");
   pushing = true;
   try {
     const sent = await invoke<{ payment_hash: string }>("send_payment", {
       target_pubkey: THRALL,
-      amount: toHexAmount(INBOUND_PUSH),
+      amount: toHexAmount(amount),
       keysend: true,
     });
     for (let i = 0; i < 60; i++) {

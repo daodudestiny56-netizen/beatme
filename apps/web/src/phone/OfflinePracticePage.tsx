@@ -1,3 +1,4 @@
+import { GameRules } from "../ui/GameRules.js";
 import type { RulesResult } from "@beatme/engine";
 import type { Seat } from "@beatme/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -257,6 +258,7 @@ export function OfflinePracticePage() {
 
   return (
     <div className="space-y-4">
+      {!outcome && <GameRules key={match.game + match.seed} game={match.game} />}
       <div className="flex items-center justify-between text-sm">
         <Link href="/games" className="text-ink-400 hover:text-ink-50">
           ← {t.back}

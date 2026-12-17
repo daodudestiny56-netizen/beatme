@@ -1,3 +1,4 @@
+import { GameRules } from "../ui/GameRules.js";
 import { formatCkb, type BountyStatus, type GameSnapshot, type Seat } from "@beatme/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -220,6 +221,7 @@ export function GamePage({ id }: { id: string }) {
 
   return (
     <div className="mx-auto max-w-lg space-y-3">
+      {me !== null && !finished && <GameRules key={id} game={game.gameId} />}
       <div className="flex items-center justify-between">
         <Link href="/" className="text-sm text-ink-400 hover:text-ink-50">
           {m.play.backToGamesLink}

@@ -21,7 +21,7 @@ function Incoming({ game }: { game: PhoneGame }) {
   const [error, setError] = useState<unknown>(null);
   const amount = BigInt(game.replay.terms.amount);
   const canAccept =
-    amount === 0n || (node.step === "ready" && (node.channel?.remote ?? 0n) >= amount);
+    amount === 0n || (node.connected && node.channel?.ready && (node.channel?.remote ?? 0n) >= amount);
 
   return (
     <li className="surface rounded-lg p-4">

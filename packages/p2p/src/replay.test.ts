@@ -213,8 +213,8 @@ describe("replaying a phone-mode game", () => {
         T0,
       );
     expect(replayGame(make("battleship", "0"), [])).toBeNull();
-    expect(replayGame(make("chess", "5000000000"), [])).toBeNull();
-    expect(replayGame(make("chess", "4000000000"), [])).not.toBeNull();
+    expect(replayGame(make("chess", "10000000001"), [])).toBeNull();
+    expect(replayGame(make("chess", "10000000000"), [])).not.toBeNull();
   });
 });
 

@@ -10,7 +10,7 @@ export const phone = {
       "Phone mode runs a Fiber node on this device. Set it up once to send and receive testnet CKB bounties.",
     start: "Start your node from My node. BeatMe will create an address for this device.",
     faucet:
-      "Copy that address and claim at least 400 test CKB from the faucet. Testnet CKB has no real-world value.",
+      "Copy that address and claim at least 500 test CKB from the faucet. Testnet CKB has no real-world value.",
     channel:
       "Return to My node, open a channel, and wait until it says Ready to play for bounties. Opening a channel can take about two minutes.",
     keepOpen:
@@ -43,7 +43,7 @@ export const phone = {
     fundIntro:
       "Your node needs CKB on-chain before it can open a Fiber channel. If automatic funding is unavailable, you can still request test CKB from the official faucet below.",
     autoFundingIntro:
-      "When enabled, BeatMe automatically sends a one-time 400 test CKB grant when this node is below the channel-funding requirement. Limited to one grant per Nostr identity and wallet address. Testnet only.",
+      "When enabled, BeatMe automatically sends a one-time 500 test CKB grant when this node is below the channel-funding requirement. Limited to one grant per Nostr identity and wallet address. Testnet only.",
     autoFundingEnable: "Enable automatic testnet funding",
     autoFundingDisable: "Turn off automatic funding",
     autoFundingClaiming: "Requesting the one-time testnet grant…",
@@ -62,10 +62,10 @@ export const phone = {
     onchain: (amount: string) => `On your address: ${amount} CKB`,
     checking: "Checking your balance…",
     openIntro:
-      "Your node opens a 300 CKB channel to Nervos' public Fiber node. It takes about two minutes on testnet.",
+      "Your node opens a 400 CKB channel to Nervos' public Fiber node. It takes about two minutes on testnet.",
     openChannel: "Open my channel",
     opening: (state: string) => `Opening your channel… (${state})`,
-    inboundIntro: "Moving 50 CKB across your channel, so other players' bounties can reach you.",
+    inboundIntro: "Send test CKB to the hub to make room to receive 100 CKB",
     canSpend: "You can spend",
     canReceive: "You can receive",
     pubkey: "Node ID",

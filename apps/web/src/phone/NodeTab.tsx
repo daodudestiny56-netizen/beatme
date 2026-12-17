@@ -6,7 +6,7 @@ import { Button } from "../ui/Button.js";
 import { ErrorNote, Spinner } from "../ui/kit.js";
 import { FAUCET_URL, OPEN_NEEDS } from "./config.js";
 import { ckb, useNode } from "./hooks.js";
-import { openChannel, startNode } from "./node.js";
+import { makeInboundRoom, openChannel, startNode } from "./node.js";
 import { autoFundingStore, setAutoFundingEnabled } from "./phone-faucet-api.js";
 
 const STEPS = ["start", "fund", "open", "inbound", "ready"] as const;
@@ -194,8 +194,7 @@ export function NodeTab() {
 
               {state === "now" && key === "inbound" && (
                 <p className="mt-3 flex items-center gap-2 pl-10 text-sm text-ink-300">
-                  <Spinner className="size-4 text-mint" />
-                  {t.inboundIntro}
+                  <Button disabled={busy || !node.connected} onClick={run(makeInboundRoom)}>{t.inboundIntro}</Button>
                 </p>
               )}
             </li>

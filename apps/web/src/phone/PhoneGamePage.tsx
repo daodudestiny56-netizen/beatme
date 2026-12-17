@@ -1,3 +1,4 @@
+import { GameRules } from "../ui/GameRules.js";
 /** A phone-to-phone game: the board, both clocks, and what happens to the bounty. */
 import { liveClocks } from "@beatme/p2p";
 import type { Seat } from "@beatme/shared";
@@ -104,6 +105,7 @@ export function PhoneGamePage({ id }: { id: string }) {
 
   return (
     <div className="space-y-4">
+      {me !== null && !r.outcome && <GameRules key={id} game={r.terms.game} />}
       <div className="flex items-center justify-between text-sm">
         <Link href="/games" className="text-ink-400 hover:text-ink-50">
           ← {t.back}
@@ -189,7 +191,7 @@ export function PhoneGamePage({ id }: { id: string }) {
           aria-modal="true"
           aria-label={result.title}
         >
-          <section className="surface w-full max-w-sm rounded-2xl p-7 text-center shadow-2xl">
+          <section className="surface max-h-full w-full max-w-sm overflow-y-auto rounded-2xl p-7 text-center shadow-2xl">
             <p
               className={`font-display text-4xl font-semibold ${iWon ? "text-mint" : "text-ink-50"}`}
             >
@@ -198,24 +200,24 @@ export function PhoneGamePage({ id }: { id: string }) {
             {result.detail && <p className="mt-2 text-sm text-ink-300">{result.detail}</p>}
             {moneyLine && <p className="mt-4 text-sm font-semibold text-ink-100">{moneyLine}</p>}
             <p className="mt-2 text-xs text-ink-500">{t.moves(r.moves.length)}</p>
-            <button
-              className="mt-6 w-full rounded-lg bg-mint px-4 py-3 font-semibold text-ink-950"
-              onClick={() => window.history.back()}
+            {preimage && r.invoice && (
+              <details className="rounded-lg border border-white/[0.07] p-4 text-xs text-ink-400">
+                <summary className="cursor-pointer font-semibold text-ink-200">{t.proof}</summary>
+                <p className="mt-2">{t.proofBody}</p>
+                <p className="mt-2 font-mono break-all">preimage {preimage}</p>
+                <p className="mt-1 font-mono break-all">hash {r.invoice.paymentHash}</p>
+              </details>
+            )}
+            <Link
+              className="mt-6 block rounded-lg bg-mint px-4 py-3 font-semibold text-ink-950"
+              href="/games"
             >
-              Back to games
-            </button>
+              {t.back}
+            </Link>
           </section>
         </div>
       )}
 
-      {preimage && r.invoice && (
-        <details className="rounded-lg border border-white/[0.07] p-4 text-xs text-ink-400">
-          <summary className="cursor-pointer font-semibold text-ink-200">{t.proof}</summary>
-          <p className="mt-2">{t.proofBody}</p>
-          <p className="mt-2 font-mono break-all">preimage {preimage}</p>
-          <p className="mt-1 font-mono break-all">hash {r.invoice.paymentHash}</p>
-        </details>
-      )}
       <ErrorNote error={error} />
     </div>
   );

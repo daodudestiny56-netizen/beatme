@@ -13,7 +13,7 @@ import { sendChallenge } from "./games.js";
 import { ckb, useNode } from "./hooks.js";
 import type { SeenPlayer } from "./nostr.js";
 
-const AMOUNTS = [0n, 5n, 10n, 25n, 40n].map((n) => n * SHANNONS);
+const AMOUNTS = [0n, 5n, 10n, 25n, 40n, 100n].map((n) => n * SHANNONS);
 
 const chip = (active: boolean) =>
   `h-9 rounded-md border px-3 text-sm font-semibold ${active ? "border-mint bg-mint/10 text-mint" : "border-white/10 text-ink-200 hover:border-white/25"}`;
@@ -36,7 +36,7 @@ export function ChallengeSheet({
   const [error, setError] = useState<unknown>(null);
 
   const chosenClock = clock ?? GAMES[game].clock;
-  const ready = node.step === "ready" && node.channel;
+  const ready = node.connected && node.channel?.ready;
   // A bounty must fit in my channel and in theirs, and under phone mode's cap.
   const max = (() => {
     if (!ready || !player) return 0n;
@@ -105,7 +105,7 @@ export function ChallengeSheet({
               </button>
             ))}
           </div>
-          <p className="mt-3 text-xs text-ink-400">{ready ? t.rule : t.needNode}</p>
+          <p className="mt-3 text-xs text-ink-400">{ready ? t.tooMuch(ckb(max)) : t.needNode}</p>
         </fieldset>
 
         <fieldset>

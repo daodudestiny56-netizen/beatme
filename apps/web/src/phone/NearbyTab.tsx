@@ -1,5 +1,6 @@
 /** "Near you": share a rough location, see who's around and online, and challenge them. */
 import { useState } from "react";
+import { Link } from "wouter";
 
 import { useMessages } from "../i18n/I18n.js";
 import { Button } from "../ui/Button.js";
@@ -80,6 +81,8 @@ export function NearbyTab() {
       </section>
 
       <section className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-400">
+        <Link className="text-mint" href="/practice">{m.phone.practice.title}</Link>
+        <a className="text-mint" href="https://drive.google.com/file/d/1ctTDj73i0odsWHDtMR8Y4S5tT0tuH7BU/view?usp=sharing" target="_blank" rel="noreferrer">Watch demo</a>
         {editing ? (
           <form
             className="flex w-full gap-2"

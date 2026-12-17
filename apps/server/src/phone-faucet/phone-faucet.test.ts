@@ -93,7 +93,7 @@ describe("phone-node faucet grants", () => {
       },
     });
     expect(replay).toEqual({ ...first, reused: true });
-    expect(sent).toEqual([{ address: walletAddress, amount: 400n * SHANNONS_PER_CKB }]);
+    expect(sent).toEqual([{ address: walletAddress, amount: 500n * SHANNONS_PER_CKB }]);
   });
 
   it("allows only one payout per identity or address", async () => {

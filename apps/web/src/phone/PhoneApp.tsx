@@ -11,7 +11,7 @@ import { pageTitle } from "../title.js";
 import { Button } from "../ui/Button.js";
 import { Sheet, Spinner } from "../ui/kit.js";
 import { LogoMark } from "../ui/Logo.js";
-import { FAUCET_URL, INBOUND_MIN } from "./config.js";
+import { FAUCET_URL } from "./config.js";
 import { isIncoming, startRunner } from "./games.js";
 import { ckb, useNode, usePhoneGames } from "./hooks.js";
 import { NearbyTab } from "./NearbyTab.js";
@@ -219,13 +219,13 @@ function useAnnounce(enabled: boolean) {
       return;
     }
     const canReceive =
-      node.step === "ready" && remote !== undefined ? remote - INBOUND_MIN / 2n : 0n;
+      node.connected && node.channel?.ready ? (remote ?? 0n) : 0n;
     setAnnounce({
       games: [...PHONE_GAMES],
       node: node.pubkey,
       canReceive: (canReceive > 0n ? canReceive : 0n).toString(),
     });
-  }, [enabled, node.pubkey, node.step, remote]);
+  }, [enabled, node.pubkey, node.connected, node.channel?.ready, remote]);
 }
 
 function useAutomaticNodeFunding(enabled: boolean) {

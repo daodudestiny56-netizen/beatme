@@ -16,13 +16,13 @@ export const REFEREE_URL: string =
 
 export const SHANNONS = 100_000_000n;
 /** The channel a new phone opens to thrall. */
-export const CHANNEL_FUNDING = 300n * SHANNONS;
+export const CHANNEL_FUNDING = 400n * SHANNONS;
 /** On-chain CKB needed to open it: the channel plus the fee and the change cell. */
-export const OPEN_NEEDS = 400n * SHANNONS;
+export const OPEN_NEEDS = 500n * SHANNONS;
 /** Pushed to thrall once, so thrall's side of the channel can carry bounties to this phone. */
-export const INBOUND_PUSH = 50n * SHANNONS;
+export const INBOUND_PUSH = 100n * SHANNONS;
 /** Below this on thrall's side, the phone tops up its inbound room. */
-export const INBOUND_MIN = 20n * SHANNONS;
+export const INBOUND_MIN = 100n * SHANNONS;
 
 /** A hold invoice must outlive the game: 2 hours of play plus locking and the claim. */
 export const HOLD_INVOICE_EXPIRY_SECONDS = 3 * 60 * 60;

@@ -11,7 +11,7 @@ Track activated nodes, successful peer connections, completed matches, repeat pl
 
 ## From one table to a second market
 
-Start in Lagos with an adult club that already runs regular games. Observe three pairs through their first match and ask the host to schedule a second session. Ask one returning host to invite a diaspora club to a shared chess or draughts fixture. Before entering another market, check whether its host can run the next event independently and whether players return without a testnet incentive.
+Start in Lagos with an adult club that already runs regular games. The team has already played real matches with 10 people and verified the 100 CKB flow across four devices. The next step is to observe three independent pairs through their first match and ask the host to schedule a second session. Ask one returning host to invite a diaspora club to a shared chess or draughts fixture. Before entering another market, check whether its host can run the next event independently and whether players return without a testnet incentive.
 
 ## Who pays
 

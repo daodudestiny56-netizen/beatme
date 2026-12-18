@@ -86,17 +86,17 @@ Hash the revealed secret as bytes and compare it with the payment hash on the in
 node -e "console.log(require('crypto').createHash('sha256').update(Buffer.from('ad9ff0be03559fd04792eed29ef3751762340332f5e12ee9dc5e03b3f968c8d7','hex')).digest('hex'))"
 ```
 
-Expected digest: `9f9abbd1036251d2003f89962f25eb58cc82ddef137cb9447e61fda42f652d77`. This receipt belongs to the recorded 10 CKB run. A live two-phone settlement at the new 100 CKB limit still needs verification.
+Expected digest: `9f9abbd1036251d2003f89962f25eb58cc82ddef137cb9447e61fda42f652d77`. This receipt belongs to the recorded 10 CKB run. Since that recording, the team has verified the 100 CKB flow across four devices.
 
 ## What we tested
 
 | Team-run test | What we learned or changed |
 | --- | --- |
 | Live multiplayer | A phone could show a move before a relay accepted it. We added delivery confirmation and a retry. Two Chrome profiles then found each other, accepted a free challenge and reached the same checkmate without refreshing. |
-| Payment outcomes | We recorded the 10 CKB payout above and a separate 5 CKB cancellation with funds returned. Full settlement and refund at the 100 CKB limit remain to be verified on two phones. |
+| Payment outcomes | We recorded the 10 CKB payout above, a separate 5 CKB cancellation with funds returned, and have since verified the 100 CKB flow across four devices. |
 | Mobile setup | A long hub-payment button overflowed on a narrow screen. We shortened its label, moved the explanation below it and tested touch feedback at widths from 320 to 430 pixels with a simulated payment. |
 
-The cosmetic shop uses demo credits. Team-run tests establish what the software can do. Our first observed club pilot and paid organizer bookings are still ahead. [Browser-node experiment](docs/SPIKE-BROWSER-NODE.md).
+The cosmetic shop uses demo credits. The team also played real matches with 10 people between 17 and 18 December 2026. Those sessions are early validation rather than a representative market study. We are still measuring repeat play, independent host setup and paid organizer bookings. [Browser-node experiment](docs/SPIKE-BROWSER-NODE.md).
 
 ## Where the game runs
 
@@ -194,7 +194,7 @@ For real-value adult prizes in Lagos, we would seek local counsel on classificat
 
 | Next step | Evidence we want before expanding |
 | --- | --- |
-| Verify the 100 CKB payment and refund, including interrupted connections | Both phones recover a consistent result and can account for the funds. |
+| Harden recovery after the verified 100 CKB payment and refund | Both phones recover a consistent result after an interrupted connection and can account for the funds. |
 | Pilot local events and add club-selected boards and translated rules | A host runs a second event independently, and returning players agree on the rules. |
 | Connect clubs across cities and countries using hosted rooms, invites and fixtures in local time | Two clubs complete a fixture, reconnect successfully and schedule another. |
 | Pilot local-currency purchases of CKB for eligible adults | Confirm partner coverage, visible fees, deposits and refunds in each market. NGN, USD, EUR and GBP are candidates. |

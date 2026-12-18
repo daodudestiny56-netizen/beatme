@@ -15,6 +15,8 @@ Start in Lagos with an adult club that already runs regular games. Observe three
 
 ## Who pays
 
+Our first pricing test is the local equivalent of US$5 per event for registration, brackets and published results. The price is deliberately small enough for a club captain to approve after trying one games night. We will test whether a host pays for a second booking and measure direct costs before changing it.
+
 Test a per-event fee for brackets, registration and published results. Offer recurring venue subscriptions if hosts rebook. Test sponsor-funded leagues with a named organizer and a defined event audience. Track event revenue less support and hosting costs alongside repeat bookings. Any future fee on settled prizes depends on market eligibility and willingness to pay.
 
 ## Expansion and network usage

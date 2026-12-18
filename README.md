@@ -168,15 +168,15 @@ Club organizers can inspect how the hosted implementation handles common match d
 
 Players already arrange matches in WhatsApp groups, play on a physical board and settle by cash or transfer. Chess.com, Lichess and standalone Ayo apps also give people places to play. Our opportunity is the organizer who wants familiar local rules, a record of each match and a prize the players can verify. The browser-node experiment makes that last step demonstrable today. The harder advantage to earn is a club network whose captains trust the rules enough to invite another club.
 
-Our research so far is desk research and product testing. DataReportal provides context on internet access in Nigeria. US Chess reports roughly 1,300 affiliated organizations in one country for one game. Neither figure measures willingness to pay for BeatMe. Our working model assumes a host pays the local equivalent of US$10 for registration, brackets and published results at 12 events a year. These organizer tools and prices are proposals. [DataReportal](https://datareportal.com/reports/digital-2026-nigeria) · [US Chess](https://new.uschess.org/about).
+Our research so far is desk research and product testing. DataReportal provides context on internet access in Nigeria. US Chess reports roughly 1,300 affiliated organizations in one country for one game. Neither figure measures willingness to pay for BeatMe. Our working model assumes a host pays the local equivalent of US$5 for registration, brackets and published results at 12 events a year. These organizer tools and prices are proposals. [DataReportal](https://datareportal.com/reports/digital-2026-nigeria) · [US Chess](https://new.uschess.org/about).
 
 | Planning estimate | Assumption | Illustrative annual event revenue |
 | --- | --- | ---: |
-| Total addressable market | 10,000 adult clubs, venues and independent hosts worldwide at $120 per year | $1.2 million |
-| Serviceable market | 500 reachable organizers in Nigeria and English-speaking diaspora communities | $60,000 |
-| Obtainable market | 50 paying organizers by year two, assuming 200 qualified prospects and 25% conversion | $6,000 run rate |
+| Total addressable market | 10,000 adult clubs, venues and independent hosts worldwide at $60 per year | $600,000 |
+| Serviceable market | 500 reachable organizers in Nigeria and English-speaking diaspora communities | $30,000 |
+| Obtainable market | 50 paying organizers by year two, assuming 200 qualified prospects and 25% conversion | $3,000 run rate |
 
-At a hypothetical $4 in direct costs per $10 event, $6 remains for acquisition, development and overhead. We will measure actual support time, payment costs, hosting and recruitment spend. A second paid booking tells us more about sustainability than a first event subsidized by the team. Recurring venue subscriptions and sponsor-funded leagues could follow. A disclosed fee on settled real-value prizes is a later option where permitted.
+At a hypothetical $2 in direct costs per $5 event, $3 remains for acquisition, development and overhead. We will measure actual support time, payment costs, hosting and recruitment spend. A second paid booking tells us more about sustainability than a first event subsidized by the team. Recurring venue subscriptions and sponsor-funded leagues could follow. A disclosed fee on settled real-value prizes is a later option where permitted.
 
 ## From one club to the next
 

@@ -16,6 +16,8 @@
 
 **Two devices:** open the link on two phones or separate Chrome profiles. Choose different names, open **Near you**, and tap **Find players near me**. On one device tap **Challenge**, choose Chess, choose **Free**, and send. On the other open **Games** and accept. Press **Continue** on both rules dialogs. Moves should arrive without refreshing.
 
+**Challenge anyone:** from **Near you**, tap **Challenge anyone**, choose any phone-mode game and share the free invitation through WhatsApp, Telegram, SMS or the device share sheet. The recipient can open the link without location permission or an existing BeatMe account, choose a display name and accept. The link expires after one hour. The first version uses free play so a new player can experience the game before setting up a wallet.
+
 **Fiber evidence:** watch the [demo video](https://drive.google.com/file/d/1ctTDj73i0odsWHDtMR8Y4S5tT0tuH7BU/view?usp=sharing), then inspect the [recorded payout](#verify-a-testnet-payout). The video uses test wallets and scripted moves. The public interface and Fiber payment flow are live testnet functionality. Testnet CKB has no real-world value.
 
 **Repository review:** start with [Technical implementation](TECHNICAL.md), [Security](#security-and-responsible-rollout), and [the team](#team). Planned or unverified work is labeled separately from recorded testnet evidence.
@@ -38,6 +40,7 @@ Our first audience is adults who already meet to play at campus clubs, cafés an
 | --- | --- | --- |
 | One phone | Open **Offline practice**, pick a game and read the rules. Tap **Maybe later** if the node guide opens first. | A board you can play against the computer. Free practice needs no funding. |
 | Two phones or separate Chrome profiles | Choose distinct names. In **Near you**, share an approximate location or use **Online now**. Challenge your friend, choose **Free** and a clock. On the second device, open **Games**, accept and press **Continue** on both rule popups. | Each move appears on the other board. At the end, each player sees their own result. |
+| A friend who has not opened BeatMe | Tap **Challenge anyone**, choose one of the seven games and share the free link. The recipient opens it, accepts and continues through the rules popup. | The recipient joins without location permission or wallet setup. The invitation expires after one hour. |
 | Two funded testnet channels | Check **My node** on both devices. Choose a small prize such as 5 test CKB that the challenger can send and the opponent can receive. Keep both tabs open. | The bounty locks before play. After settlement the result shows what happened to the payment. |
 
 For a new channel, phone mode starts the browser node when online. Fund its displayed address with 500 test CKB, then open the configured 400 CKB channel. Automatic grants require a configured treasury. A player can create receiving capacity by sending test CKB to the hub. For a 100 CKB prize, the challenger needs 101 CKB of spending capacity including the fee allowance, and the opponent needs room to receive 100 CKB. Testnet tokens have no cash value. [Open the app](https://beatme-phone-mode.vercel.app/play) · [Get test CKB](https://faucet.nervos.org).

@@ -6,6 +6,7 @@ import { useMessages } from "../i18n/I18n.js";
 import { Button } from "../ui/Button.js";
 import { Avatar, EmptyState } from "../ui/kit.js";
 import { ChallengeSheet } from "./ChallengeSheet.js";
+import { InviteBuilder } from "./InvitePage.js";
 import { ckb, useNostr } from "./hooks.js";
 import { setName, shareLocation, stopSharingLocation, type SeenPlayer } from "./nostr.js";
 
@@ -79,10 +80,20 @@ export function NearbyTab() {
           <p className="mt-3 text-xs text-ink-500">{t.privacy}</p>
         </div>
       </section>
+      <InviteBuilder />
 
       <section className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-400">
-        <Link className="text-mint" href="/practice">{m.phone.practice.title}</Link>
-        <a className="text-mint" href="https://drive.google.com/file/d/1ctTDj73i0odsWHDtMR8Y4S5tT0tuH7BU/view?usp=sharing" target="_blank" rel="noreferrer">Watch demo</a>
+        <Link className="text-mint" href="/practice">
+          {m.phone.practice.title}
+        </Link>
+        <a
+          className="text-mint"
+          href="https://drive.google.com/file/d/1ctTDj73i0odsWHDtMR8Y4S5tT0tuH7BU/view?usp=sharing"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Watch demo
+        </a>
         {editing ? (
           <form
             className="flex w-full gap-2"

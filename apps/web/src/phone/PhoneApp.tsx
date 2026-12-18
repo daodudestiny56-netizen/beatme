@@ -16,6 +16,7 @@ import { isIncoming, startRunner } from "./games.js";
 import { ckb, useNode, usePhoneGames } from "./hooks.js";
 import { NearbyTab } from "./NearbyTab.js";
 import { NodeTab } from "./NodeTab.js";
+import { InvitePage } from "./InvitePage.js";
 import { OfflinePracticePage } from "./OfflinePracticePage.js";
 import { PhoneGamesTab } from "./PhoneGamesTab.js";
 import { ShopPage } from "./ShopPage.js";
@@ -218,8 +219,7 @@ function useAnnounce(enabled: boolean) {
       setAnnounce(null);
       return;
     }
-    const canReceive =
-      node.connected && node.channel?.ready ? (remote ?? 0n) : 0n;
+    const canReceive = node.connected && node.channel?.ready ? (remote ?? 0n) : 0n;
     setAnnounce({
       games: [...PHONE_GAMES],
       node: node.pubkey,
@@ -289,6 +289,9 @@ export function PhoneApp() {
           <Title name={m.phone.practice.title}>
             <OfflinePracticePage />
           </Title>
+        </Route>
+        <Route path="/invite">
+          <InvitePage />
         </Route>
         <Route path="/shop">
           <Title name={m.phone.shop.title}>

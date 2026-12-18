@@ -126,34 +126,9 @@ The separate **/app** implementation adds Battleship, Ludo and Rock-Paper-Scisso
   <img src="docs/media/receipt.jpg" width="190" alt="The Fiber receipt with in-browser verification" />
 </p>
 
-```mermaid
-flowchart LR
-    subgraph Phone["Player's phone or laptop"]
-        PWA["BeatMe PWA<br/>React · Vite · Tailwind"]
-        Joy["Future: JoyID passkey"]
-    end
-    subgraph Server["Server-backed app code · Node.js (not in public deployment)"]
-        API["Fastify REST API<br/>auth · wallet · bounties"]
-        WS["Game server<br/>WebSocket · referee"]
-        Games["Game modules<br/>10 games, one interface"]
-        DB[("PostgreSQL<br/>Drizzle")]
-    end
-    subgraph Fiber["Fiber Network · CKB testnet"]
-        Hub["Hub node"]
-        Wallets["Hosted wallet nodes<br/>one per player"]
-    end
-    CKB[("CKB testnet<br/>deposits · withdrawals")]
-    PWA -- "HTTPS /api" --> API
-    PWA -- "WebSocket" --> WS
-    Joy -.->|signs the sign-in message| PWA
-    WS --> Games
-    API --> DB
-    WS --> DB
-    API -- "Fiber RPC: hold invoices,<br/>settle, cancel" --> Wallets
-    API --> Hub
-    Hub <--> Wallets
-    API -- "CCC SDK" --> CKB
-```
+<p align="center">
+  <img src="docs/media/architecture.svg" width="880" alt="Server-backed architecture: BeatMe PWA connects over HTTPS /api and WebSocket to the Fastify REST API, Game server, Game modules, and PostgreSQL, which settle bounties through hosted Fiber wallet nodes and the hub node and handle deposits and withdrawals on CKB testnet via the CCC SDK" />
+</p>
 
 | Package                                        | Responsibility                                                                                            |
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------- |

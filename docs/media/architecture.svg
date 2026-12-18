@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 450" width="1020" height="450" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>BeatMe server-backed architecture (/app, not in public Vercel deployment)</title>
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#a1a1aa"/>
+  </marker>
+  <marker id="arr-mint" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#18efb1"/>
+  </marker>
+</defs>
+
+<rect width="1020" height="450" rx="20" fill="#08080a"/>
+<text x="24" y="34" font-size="12.5" font-weight="700" letter-spacing="1.4" fill="#a1a1aa">SERVER-BACKED ARCHITECTURE (/app · NOT IN PUBLIC DEPLOYMENT)</text>
+
+<g>
+  <rect x="24" y="52" width="196" height="278" rx="16" fill="#0d0e11" stroke="#2e2e33" stroke-width="1.5"/>
+  <text x="40" y="76" font-size="11" font-weight="700" letter-spacing="0.6" fill="#a1a1aa">PLAYER'S PHONE OR LAPTOP</text>
+</g>
+<g>
+  <rect x="40" y="88" width="164" height="66" rx="12" fill="#131418" stroke="rgba(24, 239, 177, 0.35)" stroke-width="1.5"/>
+  <text x="122" y="116" text-anchor="middle" font-size="14" font-weight="700" fill="#18efb1">BeatMe PWA</text>
+  <text x="122" y="136" text-anchor="middle" font-size="11.5" fill="#a1a1aa">React · Vite · Tailwind</text>
+</g>
+<g>
+  <rect x="40" y="238" width="164" height="62" rx="12" fill="#131418" stroke="#2e2e33" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <text x="122" y="274" text-anchor="middle" font-size="14" font-weight="700" fill="#ececee">Future: JoyID passkey</text>
+  
+</g>
+
+<g>
+  <rect x="288" y="52" width="340" height="278" rx="16" fill="#0d0e11" stroke="#2e2e33" stroke-width="1.5"/>
+  <text x="304" y="76" font-size="11" font-weight="700" letter-spacing="0.6" fill="#a1a1aa">SERVER-BACKED APP CODE · NODE.JS</text>
+</g>
+<g>
+  <rect x="304" y="88" width="158" height="66" rx="12" fill="#131418" stroke="#2e2e33" stroke-width="1.5"/>
+  <text x="383" y="116" text-anchor="middle" font-size="14" font-weight="700" fill="#ececee">Fastify REST API</text>
+  <text x="383" y="136" text-anchor="middle" font-size="11.5" fill="#a1a1aa">auth · wallet · bounties</text>
+</g>
+<g>
+  <rect x="304" y="238" width="158" height="66" rx="12" fill="#131418" stroke="#2e2e33" stroke-width="1.5"/>
+  <text x="383" y="266" text-anchor="middle" font-size="14" font-weight="700" fill="#ececee">Game server</text>
+  <text x="383" y="286" text-anchor="middle" font-size="11.5" fill="#a1a1aa">WebSocket · referee</text>
+</g>
+<g>
+  <rect x="488" y="156" width="124" height="70" rx="14" fill="#131418" stroke="#2e2e33" stroke-width="1.5"/>
+  <path d="M 498 169 Q 550 175 602 169" fill="none" stroke="#2e2e33" stroke-width="1.2"/>
+  <text x="550" y="194" text-anchor="middle" font-size="14" font-weight="700" fill="#ececee">PostgreSQL</text>
+  <text x="550" y="212" text-anchor="middle" font-size="11.5" fill="#a1a1aa">Drizzle</text>
+</g>
+<g>
+  <rect x="488" y="246" width="124" height="64" rx="12" fill="#131418" stroke="#2e2e33" stroke-width="1.5"/>
+  <text x="550" y="273" text-anchor="middle" font-size="14" font-weight="700" fill="#ececee">Game modules</text>
+  <text x="550" y="293" text-anchor="middle" font-size="11.5" fill="#a1a1aa">10 games, 1 API</text>
+</g>
+
+<g>
+  <rect x="810" y="52" width="186" height="242" rx="16" fill="#0d0e11" stroke="rgba(24, 239, 177, 0.35)" stroke-width="1.5"/>
+  <text x="826" y="76" font-size="11" font-weight="700" letter-spacing="0.6" fill="#18efb1">FIBER · CKB TESTNET</text>
+</g>
+<g>
+  <rect x="826" y="88" width="154" height="56" rx="12" fill="#131418" stroke="rgba(24, 239, 177, 0.35)" stroke-width="1.5"/>
+  <text x="903" y="121" text-anchor="middle" font-size="14" font-weight="700" fill="#18efb1">Hub node</text>
+  
+</g>
+<g>
+  <rect x="826" y="208" width="154" height="66" rx="12" fill="#131418" stroke="#2e2e33" stroke-width="1.5"/>
+  <text x="903" y="236" text-anchor="middle" font-size="14" font-weight="700" fill="#ececee">Hosted wallet nodes</text>
+  <text x="903" y="256" text-anchor="middle" font-size="11.5" fill="#a1a1aa">one per player</text>
+</g>
+
+<g>
+  <rect x="818" y="332" width="170" height="74" rx="14" fill="#131418" stroke="rgba(24, 239, 177, 0.35)" stroke-width="1.5"/>
+  <path d="M 828 345 Q 903 351 978 345" fill="none" stroke="rgba(24, 239, 177, 0.35)" stroke-width="1.2"/>
+  <text x="903" y="372" text-anchor="middle" font-size="14" font-weight="700" fill="#ececee">CKB testnet</text>
+  <text x="903" y="390" text-anchor="middle" font-size="11.5" fill="#a1a1aa">deposits · withdrawals</text>
+</g>
+
+<!-- Phone internal -->
+<path d="M 122 238 L 122 159" fill="none" stroke="#a1a1aa" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#arr)"/>
+<g>
+  <rect x="47.89999999999999" y="185" width="148.20000000000002" height="22" rx="6" fill="#08080a" stroke="#2e2e33" stroke-width="1"/>
+  <text x="122" y="200" text-anchor="middle" font-size="11" font-weight="600" fill="#a1a1aa">signs sign-in message</text>
+</g>
+
+<!-- PWA to API & WS -->
+<path d="M 204 114 L 299 114" fill="none" stroke="#18efb1" stroke-width="2" marker-end="url(#arr-mint)"/>
+<g>
+  <rect x="214" y="103" width="80" height="22" rx="6" fill="#08080a" stroke="#2e2e33" stroke-width="1"/>
+  <text x="254" y="118" text-anchor="middle" font-size="11" font-weight="600" fill="#18efb1">HTTPS /api</text>
+</g>
+
+<path d="M 204 138 C 252 138 252 271 299 271" fill="none" stroke="#18efb1" stroke-width="2" marker-end="url(#arr-mint)"/>
+<g>
+  <rect x="217.1" y="201" width="73.80000000000001" height="22" rx="6" fill="#08080a" stroke="#2e2e33" stroke-width="1"/>
+  <text x="254" y="216" text-anchor="middle" font-size="11" font-weight="600" fill="#18efb1">WebSocket</text>
+</g>
+
+<!-- Server internal -->
+<path d="M 462 146 L 484 176" fill="none" stroke="#a1a1aa" stroke-width="1.7" marker-end="url(#arr)"/>
+<path d="M 462 248 L 484 212" fill="none" stroke="#a1a1aa" stroke-width="1.7" marker-end="url(#arr)"/>
+<path d="M 462 278 L 484 278" fill="none" stroke="#a1a1aa" stroke-width="1.7" marker-end="url(#arr)"/>
+
+<!-- API to Hub, Wallets, CKB -->
+<path d="M 462 104 L 821 104" fill="none" stroke="#a1a1aa" stroke-width="1.7" marker-end="url(#arr)"/>
+<path d="M 462 124 L 724 124 L 724 241 L 821 241" fill="none" stroke="#18efb1" stroke-width="2" marker-end="url(#arr-mint)"/>
+<g>
+  <rect x="637.5" y="166" width="173" height="36" rx="6" fill="#08080a" stroke="#2e2e33" stroke-width="1"/>
+  <text x="724" y="181" text-anchor="middle" font-size="11" font-weight="600" fill="#18efb1">Fiber RPC: hold invoices,</text>
+  <text x="724" y="195" text-anchor="middle" font-size="11" font-weight="600" fill="#18efb1">settle, cancel</text>
+</g>
+
+<!-- Hub <-> Wallets -->
+<path d="M 903 150 L 903 202" fill="none" stroke="#18efb1" stroke-width="2" marker-start="url(#arr-mint)" marker-end="url(#arr-mint)"/>
+
+<!-- API to CKB testnet -->
+<path d="M 462 142 L 640 142 L 640 369 L 813 369" fill="none" stroke="#a1a1aa" stroke-width="1.7" marker-end="url(#arr)"/>
+<g>
+  <rect x="693.3" y="358" width="61.4" height="22" rx="6" fill="#08080a" stroke="#2e2e33" stroke-width="1"/>
+  <text x="724" y="373" text-anchor="middle" font-size="11" font-weight="600" fill="#ececee">CCC SDK</text>
+</g>
+
+<text x="24" y="430" font-size="11.5" fill="#a1a1aa">Public Vercel deployment (/play) uses browser-run Fiber nodes, public Nostr relays, and a stateless Edge Function instead of this hosted stack.</text>
+</svg>

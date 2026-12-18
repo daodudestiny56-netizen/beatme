@@ -59,6 +59,13 @@ describe("API_ROUTES", () => {
     const publicWrites = Object.entries(API_ROUTES)
       .filter(([, r]) => r.method === "POST" && !r.auth)
       .map(([name]) => name);
-    expect(publicWrites.sort()).toEqual(["authChallenge", "authJoyId"]);
+    expect(publicWrites.sort()).toEqual([
+      "authChallenge",
+      "authJoyId",
+      "confirmShopPurchase",
+      "createShopPurchase",
+      "phoneFaucetClaim",
+      "shopLibrary",
+    ]);
   });
 });

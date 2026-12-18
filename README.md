@@ -10,6 +10,16 @@
 
 [Try it](#try-phone-mode) · [Games and community](#a-games-night-in-lagos) · [System design](#how-a-bounty-works) · [Testing](#what-we-tested) · [Market](#who-would-pay) · [Roadmap](#product-roadmap) · [Team](#team) · [Local setup](#run-server-backed-app-locally)
 
+## Judge quick start
+
+**One device:** open [BeatMe Phone Mode](https://beatme-phone-mode.vercel.app/play), choose **Offline practice**, select Ayo, read the rules and press **Continue**. This starts a complete game without funding or location permission.
+
+**Two devices:** open the link on two phones or separate Chrome profiles. Choose different names, open **Near you**, and tap **Find players near me**. On one device tap **Challenge**, choose Chess, choose **Free**, and send. On the other open **Games** and accept. Press **Continue** on both rules dialogs. Moves should arrive without refreshing.
+
+**Fiber evidence:** watch the [demo video](https://drive.google.com/file/d/1ctTDj73i0odsWHDtMR8Y4S5tT0tuH7BU/view?usp=sharing), then inspect the [recorded payout](#verify-a-testnet-payout). The video uses test wallets and scripted moves. The public interface and Fiber payment flow are live testnet functionality. Testnet CKB has no real-world value.
+
+**Repository review:** start with [Technical implementation](TECHNICAL.md), [Security](#security-and-responsible-rollout), and [the team](#team). Planned or unverified work is labeled separately from recorded testnet evidence.
+
 ## A games night in Lagos
 
 Two players can recognize the same wooden Ayo board and still disagree about a capture. At home, they can settle the question before sowing the first handful of seeds. At a campus event with six games underway, the captain may have missed the move and may also be holding the prize. BeatMe gives both players the rules up front, checks the moves and ties the prize to that match.

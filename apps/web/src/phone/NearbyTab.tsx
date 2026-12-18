@@ -57,7 +57,43 @@ export function NearbyTab() {
 
   return (
     <div className="space-y-8">
-      <section className="surface relative overflow-hidden p-6">
+      <section className="surface rounded-xl p-5">
+        <p className="eyebrow text-mint">Start here</p>
+        <h2 className="mt-2 font-display text-2xl font-semibold text-ink-50">Pick a way to play</h2>
+        <p className="mt-2 text-sm leading-relaxed text-ink-300">
+          You do not need a wallet or technical setup to play your first game.
+        </p>
+        <div className="mt-5 grid gap-2 sm:grid-cols-3">
+          <Link
+            href="/practice"
+            className="rounded-lg bg-mint px-4 py-3 text-center font-semibold text-ink-950"
+          >
+            Play now
+            <span className="mt-1 block text-xs font-normal text-ink-800">
+              Practice free against BeatMe
+            </span>
+          </Link>
+          <a
+            href="#challenge-anyone"
+            className="rounded-lg border border-white/15 px-4 py-3 text-center font-semibold text-ink-50 hover:border-mint/50"
+          >
+            Challenge a friend
+            <span className="mt-1 block text-xs font-normal text-ink-400">
+              Share a one-hour game link
+            </span>
+          </a>
+          <a
+            href="#find-nearby"
+            className="rounded-lg border border-white/15 px-4 py-3 text-center font-semibold text-ink-50 hover:border-mint/50"
+          >
+            Find someone nearby
+            <span className="mt-1 block text-xs font-normal text-ink-400">
+              Play with someone on BeatMe
+            </span>
+          </a>
+        </div>
+      </section>
+      <section id="find-nearby" className="surface relative overflow-hidden p-6">
         <div
           className="absolute -top-20 -right-16 size-56 rounded-full bg-mint/10 blur-3xl"
           aria-hidden
@@ -80,7 +116,9 @@ export function NearbyTab() {
           <p className="mt-3 text-xs text-ink-500">{t.privacy}</p>
         </div>
       </section>
-      <InviteBuilder />
+      <div id="challenge-anyone">
+        <InviteBuilder />
+      </div>
 
       <section className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-400">
         <Link className="text-mint" href="/practice">

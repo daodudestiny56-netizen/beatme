@@ -14,6 +14,8 @@
 
 **One device:** open [BeatMe Phone Mode](https://beatme-phone-mode.vercel.app/play), choose **Offline practice**, select Ayo, read the rules and press **Continue**. This starts a complete game without funding or location permission.
 
+New visitors see three plain-language choices before any technical setup: **Play now** starts free practice, **Challenge a friend** creates a one-hour share link, and **Find someone nearby** opens local player discovery. Wallets, nodes and Fiber channels only appear when a player chooses to play for a bounty.
+
 **Two devices:** open the link on two phones or separate Chrome profiles. Choose different names, open **Near you**, and tap **Find players near me**. On one device tap **Challenge**, choose Chess, choose **Free**, and send. On the other open **Games** and accept. Press **Continue** on both rules dialogs. Moves should arrive without refreshing.
 
 **Challenge anyone:** from **Near you**, tap **Challenge anyone**, choose any phone-mode game and share the free invitation through WhatsApp, Telegram, SMS or the device share sheet. The recipient can open the link without location permission or an existing BeatMe account, choose a display name and accept. The link expires after one hour. The first version uses free play so a new player can experience the game before setting up a wallet.

@@ -6,7 +6,7 @@
 
 “Beat me at Ayo and I’ll give you a prize.” BeatMe lets two friends take that challenge on their phones. They can find each other at a games night, agree on the rules and play for free. If one offers a bounty, Fiber holds it during the match so the winner can collect without asking the host to hold the money.
 
-**[Play BeatMe](https://beatme-phone-mode.vercel.app/play) · [Watch Kunle and Ama play for 10 test CKB](https://drive.google.com/file/d/1ctTDj73i0odsWHDtMR8Y4S5tT0tuH7BU/view?usp=sharing) · [Check the payout receipt](#verify-a-testnet-payout)**
+**[Play BeatMe](https://beatme-phone-mode.vercel.app/play) · [Watch Kunle and Ama play for 10 test CKB](https://drive.google.com/file/d/1ctTDj73i0odsWHDtMR8Y4S5tT0tuH7BU/view?usp=sharing) · [Watch two people play live](https://drive.google.com/file/d/1S6EjMV8uA3AvN-nrmHQIsQo-s0q9i9YF/view?usp=drivesdk) · [Check the payout receipt](#verify-a-testnet-payout)**
 
 [Try it](#try-phone-mode) · [Games and community](#a-games-night-in-lagos) · [System design](#how-a-bounty-works) · [Testing](#what-we-tested) · [Market](#who-would-pay) · [Roadmap](#product-roadmap) · [Team](#team) · [Local setup](#run-server-backed-app-locally)
 
@@ -20,7 +20,7 @@ New visitors see three plain-language choices before any technical setup: **Play
 
 **Challenge anyone:** from **Near you**, tap **Challenge anyone**, choose any phone-mode game and share the free invitation through WhatsApp, Telegram, SMS or the device share sheet. The recipient can open the link without location permission or an existing BeatMe account, choose a display name and accept. The link expires after one hour. The first version uses free play so a new player can experience the game before setting up a wallet.
 
-**Fiber evidence:** watch the [demo video](https://drive.google.com/file/d/1ctTDj73i0odsWHDtMR8Y4S5tT0tuH7BU/view?usp=sharing), then inspect the [recorded payout](#verify-a-testnet-payout). The video uses test wallets and scripted moves. The public interface and Fiber payment flow are live testnet functionality. Testnet CKB has no real-world value.
+**Fiber evidence:** watch the [demo video](https://drive.google.com/file/d/1ctTDj73i0odsWHDtMR8Y4S5tT0tuH7BU/view?usp=sharing) or the [live two-player recording](https://drive.google.com/file/d/1S6EjMV8uA3AvN-nrmHQIsQo-s0q9i9YF/view?usp=drivesdk), then inspect the [recorded payout](#verify-a-testnet-payout). The Kunle and Ama demo video uses test wallets and scripted moves; the live recording shows two people playing the game. The public interface and Fiber payment flow are live testnet functionality. Testnet CKB has no real-world value.
 
 **Repository review:** start with [Technical implementation](TECHNICAL.md), [Security](#security-and-responsible-rollout), and [the team](#team). Planned or unverified work is labeled separately from recorded testnet evidence.
 
@@ -38,12 +38,12 @@ Our first audience is adults who already meet to play at campus clubs, cafés an
 
 ## Try phone mode
 
-| If you have… | What to do | What you should see |
-| --- | --- | --- |
-| One phone | Open **Offline practice**, pick a game and read the rules. Tap **Maybe later** if the node guide opens first. | A board you can play against the computer. Free practice needs no funding. |
-| Two phones or separate Chrome profiles | Choose distinct names. In **Near you**, share an approximate location or use **Online now**. Challenge your friend, choose **Free** and a clock. On the second device, open **Games**, accept and press **Continue** on both rule popups. | Each move appears on the other board. At the end, each player sees their own result. |
-| A friend who has not opened BeatMe | Tap **Challenge anyone**, choose one of the seven games and share the free link. The recipient opens it, accepts and continues through the rules popup. | The recipient joins without location permission or wallet setup. The invitation expires after one hour. |
-| Two funded testnet channels | Check **My node** on both devices. Choose a small prize such as 5 test CKB that the challenger can send and the opponent can receive. Keep both tabs open. | The bounty locks before play. After settlement the result shows what happened to the payment. |
+| If you have…                           | What to do                                                                                                                                                                                                                                | What you should see                                                                                     |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| One phone                              | Open **Offline practice**, pick a game and read the rules. Tap **Maybe later** if the node guide opens first.                                                                                                                             | A board you can play against the computer. Free practice needs no funding.                              |
+| Two phones or separate Chrome profiles | Choose distinct names. In **Near you**, share an approximate location or use **Online now**. Challenge your friend, choose **Free** and a clock. On the second device, open **Games**, accept and press **Continue** on both rule popups. | Each move appears on the other board. At the end, each player sees their own result.                    |
+| A friend who has not opened BeatMe     | Tap **Challenge anyone**, choose one of the seven games and share the free link. The recipient opens it, accepts and continues through the rules popup.                                                                                   | The recipient joins without location permission or wallet setup. The invitation expires after one hour. |
+| Two funded testnet channels            | Check **My node** on both devices. Choose a small prize such as 5 test CKB that the challenger can send and the opponent can receive. Keep both tabs open.                                                                                | The bounty locks before play. After settlement the result shows what happened to the payment.           |
 
 For a new channel, phone mode starts the browser node when online. Fund its displayed address with 500 test CKB, then open the configured 400 CKB channel. Automatic grants require a configured treasury. A player can create receiving capacity by sending test CKB to the hub. For a 100 CKB prize, the challenger needs 101 CKB of spending capacity including the fee allowance, and the opponent needs room to receive 100 CKB. Testnet tokens have no cash value. [Open the app](https://beatme-phone-mode.vercel.app/play) · [Get test CKB](https://faucet.nervos.org).
 
@@ -105,11 +105,11 @@ Expected digest: `9f9abbd1036251d2003f89962f25eb58cc82ddef137cb9447e61fda42f652d
 
 ## What we tested
 
-| Team-run test | What we learned or changed |
-| --- | --- |
+| Team-run test    | What we learned or changed                                                                                                                                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Live multiplayer | A phone could show a move before a relay accepted it. We added delivery confirmation and a retry. Two Chrome profiles then found each other, accepted a free challenge and reached the same checkmate without refreshing. |
-| Payment outcomes | We recorded the 10 CKB payout above, a separate 5 CKB cancellation with funds returned, and have since verified the 100 CKB flow across four devices. |
-| Mobile setup | A long hub-payment button overflowed on a narrow screen. We shortened its label, moved the explanation below it and tested touch feedback at widths from 320 to 430 pixels with a simulated payment. |
+| Payment outcomes | We recorded the 10 CKB payout above, a separate 5 CKB cancellation with funds returned, and have since verified the 100 CKB flow across four devices.                                                                     |
+| Mobile setup     | A long hub-payment button overflowed on a narrow screen. We shortened its label, moved the explanation below it and tested touch feedback at widths from 320 to 430 pixels with a simulated payment.                      |
 
 The cosmetic shop uses demo credits. The team also played real matches with 10 people between 17 and 18 December 2026. Those sessions are early validation rather than a representative market study. We are still measuring repeat play, independent host setup and paid organizer bookings. [Browser-node experiment](docs/SPIKE-BROWSER-NODE.md).
 
@@ -155,15 +155,15 @@ flowchart LR
     API -- "CCC SDK" --> CKB
 ```
 
-| Package | Responsibility |
-| --- | --- |
-| [`apps/web`](apps/web) | The React PWA: landing page, Games, Wallet and Profile tabs, ten server-backed boards, and i18n |
-| [`apps/server`](apps/server) | Fastify API, wallet and bounty services, referee, and WebSocket game server; not in the public deployment |
-| [`packages/games`](packages/games) | Ten game modules: rules, legal moves, and hidden-information views |
-| [`packages/engine`](packages/engine) | The interface every game implements and the shared move pipeline |
-| [`packages/shared`](packages/shared) | Types and schemas shared by the server and app, including the bounty state machine |
-| [`infra/fiber`](infra/fiber) | Scripts that run the Fiber testnet nodes |
-| [`spikes/fiber-browser`](spikes/fiber-browser) | Browser Fiber-node prototype and recovery limitations |
+| Package                                        | Responsibility                                                                                            |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| [`apps/web`](apps/web)                         | The React PWA: landing page, Games, Wallet and Profile tabs, ten server-backed boards, and i18n           |
+| [`apps/server`](apps/server)                   | Fastify API, wallet and bounty services, referee, and WebSocket game server; not in the public deployment |
+| [`packages/games`](packages/games)             | Ten game modules: rules, legal moves, and hidden-information views                                        |
+| [`packages/engine`](packages/engine)           | The interface every game implements and the shared move pipeline                                          |
+| [`packages/shared`](packages/shared)           | Types and schemas shared by the server and app, including the bounty state machine                        |
+| [`infra/fiber`](infra/fiber)                   | Scripts that run the Fiber testnet nodes                                                                  |
+| [`spikes/fiber-browser`](spikes/fiber-browser) | Browser Fiber-node prototype and recovery limitations                                                     |
 
 <details>
 <summary><strong>Try to break it: what happens when…</strong></summary>
@@ -185,11 +185,11 @@ Players already arrange matches in WhatsApp groups, play on a physical board and
 
 Our research so far is desk research and product testing. DataReportal provides context on internet access in Nigeria. US Chess reports roughly 1,300 affiliated organizations in one country for one game. Neither figure measures willingness to pay for BeatMe. Our working model assumes a host pays the local equivalent of US$5 for registration, brackets and published results at 12 events a year. These organizer tools and prices are proposals. [DataReportal](https://datareportal.com/reports/digital-2026-nigeria) · [US Chess](https://new.uschess.org/about).
 
-| Planning estimate | Assumption | Illustrative annual event revenue |
-| --- | --- | ---: |
-| Total addressable market | 10,000 adult clubs, venues and independent hosts worldwide at $60 per year | $600,000 |
-| Serviceable market | 500 reachable organizers in Nigeria and English-speaking diaspora communities | $30,000 |
-| Obtainable market | 50 paying organizers by year two, assuming 200 qualified prospects and 25% conversion | $3,000 run rate |
+| Planning estimate        | Assumption                                                                            | Illustrative annual event revenue |
+| ------------------------ | ------------------------------------------------------------------------------------- | --------------------------------: |
+| Total addressable market | 10,000 adult clubs, venues and independent hosts worldwide at $60 per year            |                          $600,000 |
+| Serviceable market       | 500 reachable organizers in Nigeria and English-speaking diaspora communities         |                           $30,000 |
+| Obtainable market        | 50 paying organizers by year two, assuming 200 qualified prospects and 25% conversion |                   $3,000 run rate |
 
 At a hypothetical $2 in direct costs per $5 event, $3 remains for acquisition, development and overhead. We will measure actual support time, payment costs, hosting and recruitment spend. A second paid booking tells us more about sustainability than a first event subsidized by the team. Recurring venue subscriptions and sponsor-funded leagues could follow. A disclosed fee on settled real-value prizes is a later option where permitted.
 
@@ -207,23 +207,23 @@ For real-value adult prizes in Lagos, we would seek local counsel on classificat
 
 ## Product roadmap
 
-| Next step | Evidence we want before expanding |
-| --- | --- |
-| Harden recovery after the verified 100 CKB payment and refund | Both phones recover a consistent result after an interrupted connection and can account for the funds. |
-| Pilot local events and add club-selected boards and translated rules | A host runs a second event independently, and returning players agree on the rules. |
-| Connect clubs across cities and countries using hosted rooms, invites and fixtures in local time | Two clubs complete a fixture, reconnect successfully and schedule another. |
-| Pilot local-currency purchases of CKB for eligible adults | Confirm partner coverage, visible fees, deposits and refunds in each market. NGN, USD, EUR and GBP are candidates. |
+| Next step                                                                                        | Evidence we want before expanding                                                                                  |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| Harden recovery after the verified 100 CKB payment and refund                                    | Both phones recover a consistent result after an interrupted connection and can account for the funds.             |
+| Pilot local events and add club-selected boards and translated rules                             | A host runs a second event independently, and returning players agree on the rules.                                |
+| Connect clubs across cities and countries using hosted rooms, invites and fixtures in local time | Two clubs complete a fixture, reconnect successfully and schedule another.                                         |
+| Pilot local-currency purchases of CKB for eligible adults                                        | Confirm partner coverage, visible fees, deposits and refunds in each market. NGN, USD, EUR and GBP are candidates. |
 
 Lagos gives us a first community to learn from. Chess and draughts give a diaspora club a way to join immediately, and its players can nominate the next regional game. [Full roadmap](ROADMAP.md).
 
 ## Team
 
-| Team member | Role |
-| --- | --- |
-| Daodu Destiny | Full Stack Engineer |
-| Ryan James | Games Designer |
-| Akinwamide Racheal | Product Manager |
-| Badejo Emmanuel | Backend Developer and Tester |
+| Team member        | Role                         |
+| ------------------ | ---------------------------- |
+| Daodu Destiny      | Full Stack Engineer          |
+| Ryan James         | Games Designer               |
+| Akinwamide Racheal | Product Manager              |
+| Badejo Emmanuel    | Backend Developer and Tester |
 
 ## Run server-backed app locally
 
@@ -240,14 +240,14 @@ pnpm dev                                            # API on :4000, app on :5173
 
 Open [the local app](http://localhost:5173) and choose **Use a test wallet**. To reproduce a browser match, start the required services before running the corresponding command. [Fiber node setup](infra/fiber/README.md).
 
-| Command                                                         | What it does                                                              |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `pnpm check`                                                    | Formatting, lint, types, all tests and the production build               |
-| `pnpm test`                                                     | All automated tests                                                       |
-| `node e2e/full-flow.mjs`                                        | Server-backed CKB testnet browser flow (needs services running and `vite preview`) |
+| Command                                                         | What it does                                                                                              |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `pnpm check`                                                    | Formatting, lint, types, all tests and the production build                                               |
+| `pnpm test`                                                     | All automated tests                                                                                       |
+| `node e2e/full-flow.mjs`                                        | Server-backed CKB testnet browser flow (needs services running and `vite preview`)                        |
 | `node e2e/phone-mode.mjs free`                                  | Phone-mode UI flow in two Windows Chrome profiles; needs `vite preview` on :4173 and the referee on :8787 |
-| `node e2e/phone-mode.mjs paid`                                  | Same flow with testnet bounties; also needs funded nodes and open channels |
-| `pnpm --filter @beatme/server stress:server` then `stress:load` | The load test                                                             |
+| `node e2e/phone-mode.mjs paid`                                  | Same flow with testnet bounties; also needs funded nodes and open channels                                |
+| `pnpm --filter @beatme/server stress:server` then `stress:load` | The load test                                                                                             |
 
 ## Developer references
 
